@@ -1,0 +1,26 @@
+[Unit]
+Description=zwpy production web app (FastAPI + uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zwpy
+Group=zwpy
+WorkingDirectory=/opt/zwpy
+Environment=ZWPY_ENV=prod
+Environment=ZWPY_DATA_DIR=/var/lib/zwpy
+EnvironmentFile=/etc/zwpy/env
+ExecStart=/opt/zwpy/.venv/bin/uvicorn zwpy.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/zwpy
+
+[Install]
+WantedBy=multi-user.target

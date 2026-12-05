@@ -6,16 +6,22 @@ import sqlite3
 from collections.abc import Iterator
 from typing import Any
 
+from fastapi import HTTPException, Request
+
+from zwpy.auth import get_optional_user
 from zwpy.db import open_user_db
 
 
-def get_current_user() -> dict[str, Any]:
-    """Single-user local dev seam.
+def get_current_user(request: Request) -> dict[str, Any]:
+    """Authenticate via signed HttpOnly session cookie when auth is configured.
 
-    Replace with HttpOnly session cookie / bearer token / Tailscale identity header
-    when deploying to a VPS without touching any route handler signatures.
+    When `ZWPY_AUTH_PASSWORD_HASH` is unset (local dev / pytest), returns a local
+    placeholder user so tests and local scripts work with zero configuration.
     """
-    return {"user_id": "local", "display_name": "Local User"}
+    user = get_optional_user(request)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return user
 
 
 def get_db() -> Iterator[sqlite3.Connection]:

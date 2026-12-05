@@ -12,11 +12,25 @@ import sqlite3
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from zwpy.api.deps import get_current_user, get_db
+from zwpy.auth import (
+    clear_login_failures,
+    create_session_token,
+    get_app_env,
+    get_client_ip,
+    get_cookie_name,
+    get_optional_user,
+    get_session_ttl_seconds,
+    is_auth_enabled,
+    is_login_rate_limited,
+    record_login_failure,
+    should_set_secure_cookie,
+    verify_credentials,
+)
 from zwpy.audio import (
     DEFAULT_VOICE,
     AudioGenerationError,
@@ -89,6 +103,11 @@ class SettingsPatchIn(BaseModel):
     updates: dict[str, Any]
 
 
+class LoginIn(BaseModel):
+    password: str = Field(min_length=1, max_length=256)
+    username: str | None = Field(default=None, max_length=64)
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -111,12 +130,89 @@ def _sanitize_fts_query(q: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Health & Stats
+# Auth & Health & Stats
 # ---------------------------------------------------------------------------
 
 
+@router.get("/auth/me")
+def auth_me(request: Request) -> dict[str, Any]:
+    """Return authentication status and environment label without raising 401."""
+    user = get_optional_user(request)
+    return {
+        "auth_enabled": is_auth_enabled(),
+        "authenticated": user is not None,
+        "user": user,
+        "env": get_app_env(),
+    }
+
+
+@router.post("/auth/login")
+def auth_login(
+    body: LoginIn,
+    request: Request,
+    response: Response,
+) -> dict[str, Any]:
+    """Verify credentials and set an HttpOnly signed session cookie."""
+    if not is_auth_enabled():
+        return {
+            "auth_enabled": False,
+            "authenticated": True,
+            "user": {"user_id": "local", "display_name": "Local User"},
+            "env": get_app_env(),
+        }
+
+    client_ip = get_client_ip(request)
+    if is_login_rate_limited(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many login attempts. Please wait a few minutes and try again.",
+        )
+
+    user = verify_credentials(body.username, body.password)
+    if user is None:
+        record_login_failure(client_ip)
+        raise HTTPException(status_code=401, detail="Invalid password")
+
+    clear_login_failures(client_ip)
+    ttl = get_session_ttl_seconds()
+    token = create_session_token(user, ttl_seconds=ttl)
+    response.set_cookie(
+        key=get_cookie_name(),
+        value=token,
+        max_age=ttl,
+        httponly=True,
+        samesite="lax",
+        secure=should_set_secure_cookie(request),
+        path="/",
+    )
+    return {
+        "auth_enabled": True,
+        "authenticated": True,
+        "user": user,
+        "env": get_app_env(),
+    }
+
+
+@router.post("/auth/logout")
+def auth_logout(request: Request, response: Response) -> dict[str, Any]:
+    """Clear the session cookie."""
+    response.delete_cookie(
+        key=get_cookie_name(),
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=should_set_secure_cookie(request),
+    )
+    return {"authenticated": False, "env": get_app_env()}
+
+
 @router.get("/health")
-def health(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+def health(
+    request: Request,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    if is_auth_enabled() and get_optional_user(request) is None:
+        return {"status": "ok", "env": get_app_env()}
     meta = {
         r["key"]: r["value"]
         for r in conn.execute("SELECT key, value FROM ref.ref_meta").fetchall()
@@ -125,6 +221,7 @@ def health(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     event_count = conn.execute("SELECT COUNT(*) FROM exposure_events").fetchone()[0]
     return {
         "status": "ok",
+        "env": get_app_env(),
         "ref_meta": meta,
         "ref_concepts": concept_count,
         "user_events": event_count,
@@ -951,8 +1048,10 @@ async def get_audio(
     text: str | None = Query(None, max_length=200),
     voice: str = Query(DEFAULT_VOICE),
     speed: float = Query(1.0, ge=0.5, le=2.0),
+    user: dict[str, Any] = Depends(get_current_user),
 ) -> FileResponse:
     """Serve cached .mp3 audio with immutable Cache-Control, generating on miss."""
+    _ = user
     if not re.fullmatch(r"[0-9a-f]{16,32}", asset_key):
         raise HTTPException(status_code=400, detail="Invalid asset_key")
 
@@ -962,7 +1061,7 @@ async def get_audio(
         return FileResponse(
             cached,
             media_type="audio/mpeg",
-            headers={"Cache-Control": "public, max-age=31536000, immutable"},
+            headers={"Cache-Control": "private, max-age=31536000, immutable"},
         )
 
     if not text:
@@ -982,5 +1081,5 @@ async def get_audio(
     return FileResponse(
         path,
         media_type="audio/mpeg",
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers={"Cache-Control": "private, max-age=31536000, immutable"},
     )

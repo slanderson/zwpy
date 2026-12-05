@@ -1,0 +1,9 @@
+zwpy.spenseranderson.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000
+}
+
+dev.zwpy.spenseranderson.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8001
+}

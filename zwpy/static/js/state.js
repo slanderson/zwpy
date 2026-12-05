@@ -1,8 +1,18 @@
 // @ts-check
 import { signal } from "@preact/signals";
-import { api } from "./api.js";
+import { api, setUnauthorizedHandler } from "./api.js";
 
 const QUEUE_KEY = "zwpy_offline_event_queue_v1";
+
+export const authState = signal(
+  /** @type {{ loading: boolean, authEnabled: boolean, authenticated: boolean, user: any, env: string }} */ ({
+    loading: true,
+    authEnabled: false,
+    authenticated: false,
+    user: null,
+    env: "local",
+  }),
+);
 
 export const activeTab = signal("study"); // 'study' | 'stroke' | 'tracks'
 export const toastMessage = signal("");
@@ -104,7 +114,10 @@ export async function submitEvent(event) {
     const res = await api.postEvents([fullEvent]);
     mergeStates(res.updated || []);
     return { ok: true, event: fullEvent, updated: res.updated || [] };
-  } catch {
+  } catch (err) {
+    if (err && err.status === 401) {
+      return { ok: false, event: fullEvent, updated: [] };
+    }
     const q = loadQueue();
     q.push(fullEvent);
     saveQueue(q);
@@ -192,11 +205,56 @@ export function jumpToStudyTrack(trackId, stage = "", skill = "reading") {
   activeTab.value = "study";
 }
 
-// Wire offline queue auto-flush hooks
+export async function checkAuth() {
+  try {
+    const res = await api.authMe();
+    authState.value = {
+      loading: false,
+      authEnabled: Boolean(res.auth_enabled),
+      authenticated: Boolean(res.authenticated),
+      user: res.user || null,
+      env: res.env || "local",
+    };
+    if (res.authenticated) {
+      flushEventQueue();
+    }
+  } catch {
+    authState.value = {
+      ...authState.value,
+      loading: false,
+    };
+  }
+}
+
+export async function signOut() {
+  try {
+    await api.logout();
+  } catch {
+    // clear client state regardless
+  }
+  authState.value = {
+    ...authState.value,
+    authenticated: false,
+    user: null,
+  };
+}
+
+// Wire offline queue auto-flush hooks & global 401 handler
 if (typeof window !== "undefined") {
-  window.addEventListener("online", () => flushEventQueue());
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") flushEventQueue();
+  setUnauthorizedHandler(() => {
+    authState.value = {
+      ...authState.value,
+      authEnabled: true,
+      authenticated: false,
+      user: null,
+    };
   });
-  flushEventQueue();
+  window.addEventListener("online", () => {
+    if (authState.value.authenticated) flushEventQueue();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && authState.value.authenticated) {
+      flushEventQueue();
+    }
+  });
 }

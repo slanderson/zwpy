@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 from pathlib import Path
 
 import uvicorn
 
+from zwpy.auth import generate_auth_secret, hash_password
 from zwpy.db import backup_user_db, check_orphan_concepts, open_user_db
 from zwpy.engine.replay import replay_all
 from zwpy.etl.build_ref import build_ref_db
@@ -30,6 +32,10 @@ def main() -> None:
 
     sub.add_parser("check-orphans", help="Verify zero orphaned concept_keys in user.db")
     sub.add_parser("replay-all", help="Recompute all mastery & FSRS projections from events")
+    sub.add_parser(
+        "hash-password",
+        help="Prompt for a password and print ZWPY_AUTH_PASSWORD_HASH + ZWPY_AUTH_SECRET",
+    )
 
     args = parser.parse_args()
 
@@ -62,6 +68,17 @@ def main() -> None:
             print(f"Recomputed {n} (concept_key, skill) projections.")
         finally:
             conn.close()
+    elif args.cmd == "hash-password":
+        pw1 = getpass.getpass("Password: ")
+        if not pw1:
+            print("Password cannot be empty.")
+            raise SystemExit(1)
+        pw2 = getpass.getpass("Confirm password: ")
+        if pw1 != pw2:
+            print("Passwords do not match.")
+            raise SystemExit(1)
+        print(f"ZWPY_AUTH_PASSWORD_HASH={hash_password(pw1)}")
+        print(f"ZWPY_AUTH_SECRET={generate_auth_secret()}")
 
 
 if __name__ == "__main__":

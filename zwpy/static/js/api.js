@@ -1,8 +1,15 @@
 // @ts-check
 /** Thin fetch client for zwpy's UI-agnostic /api/v1/ JSON endpoints. */
 
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(fn) {
+  unauthorizedHandler = fn;
+}
+
 async function request(path, options = {}) {
   const res = await fetch(path, {
+    credentials: "same-origin",
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });
@@ -14,12 +21,24 @@ async function request(path, options = {}) {
     } catch {
       // ignore non-json error body
     }
-    throw new Error(detail);
+    if (res.status === 401 && unauthorizedHandler && !path.startsWith("/api/v1/auth/")) {
+      unauthorizedHandler();
+    }
+    const err = /** @type {Error & { status?: number }} */ (new Error(detail));
+    err.status = res.status;
+    throw err;
   }
   return res.json();
 }
 
 export const api = {
+  authMe: () => request("/api/v1/auth/me"),
+  login: (password, username = null) =>
+    request("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify(username ? { password, username } : { password }),
+    }),
+  logout: () => request("/api/v1/auth/logout", { method: "POST" }),
   health: () => request("/api/v1/health"),
   stats: () => request("/api/v1/stats"),
   getSettings: () => request("/api/v1/settings"),

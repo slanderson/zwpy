@@ -4,12 +4,16 @@ import { useEffect, useRef } from "preact/hooks";
 import { html } from "./html.js";
 import {
   activeTab,
+  authState,
+  checkAuth,
   inspectorOpen,
   pendingQueueCount,
   runDictionarySearch,
   searchQuery,
+  signOut,
   toastMessage,
 } from "./state.js";
+import { LoginView } from "./components/LoginView.js";
 import { StudyView } from "./components/StudyView.js";
 import { StrokeView } from "./components/StrokeView.js";
 import { TracksView } from "./components/TracksView.js";
@@ -18,6 +22,10 @@ import { DictionaryInspector } from "./components/DictionaryInspector.js";
 function App() {
   const topSearchRef = useRef(null);
   const drawerSearchRef = useRef(null);
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
 
   // Global desktop shortcuts: '/' focuses dictionary search, 'Esc' closes mobile drawer
   useEffect(() => {
@@ -42,6 +50,14 @@ function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const auth = authState.value;
+  if (auth.loading) {
+    return html`<div class="login-shell"><div class="login-loading">Loading…</div></div>`;
+  }
+  if (auth.authEnabled && !auth.authenticated) {
+    return html`<${LoginView} />`;
+  }
+
   const tab = activeTab.value;
 
   return html`
@@ -49,6 +65,7 @@ function App() {
       <div class="brand">
         <span class="brand-mark">字</span>
         <span>zwpy</span>
+        ${auth.env === "dev" && html`<span class="env-badge">DEV</span>`}
       </div>
 
       <nav class="nav-tabs" aria-label="Primary">
@@ -94,6 +111,17 @@ function App() {
         >
           Dictionary
         </button>
+
+        ${auth.authEnabled &&
+        html`
+          <button
+            class="btn btn-sm btn-ghost"
+            title="Sign out"
+            onClick=${() => signOut()}
+          >
+            Sign out
+          </button>
+        `}
       </div>
     </header>
 

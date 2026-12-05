@@ -1,0 +1,202 @@
+// @ts-check
+import { signal } from "@preact/signals";
+import { api } from "./api.js";
+
+const QUEUE_KEY = "zwpy_offline_event_queue_v1";
+
+export const activeTab = signal("study"); // 'study' | 'stroke' | 'tracks'
+export const toastMessage = signal("");
+
+// Reactive mastery cache keyed by `${concept_key}::${skill}` so dictionary drawer,
+// flashcards, and track browser stay instantly synchronized.
+export const conceptStates = signal(/** @type {Record<string, any>} */ ({}));
+
+// Unified Dictionary Inspector state
+export const inspectorOpen = signal(false);
+export const inspectorMode = signal("search"); // 'search' | 'lookup' | 'concept'
+export const searchQuery = signal("");
+export const searchResults = signal(/** @type {any[]} */ ([]));
+export const lookupData = signal(/** @type {any} */ (null));
+export const conceptDetail = signal(/** @type {any} */ (null));
+export const inspectorLoading = signal(false);
+
+// Study & Stroke cross-view handoff signals
+export const studyFilter = signal({ skill: "reading", trackId: "", stage: "" });
+export const strokeTargetChar = signal(/** @type {string | null} */ (null));
+export const pendingQueueCount = signal(0);
+export const stateVersion = signal(0);
+
+let toastTimer = null;
+export function showToast(msg, ms = 2400) {
+  toastMessage.value = msg;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastMessage.value = "";
+  }, ms);
+}
+
+export function uuid4() {
+  if (crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export function getLiveState(conceptKey, skill = "reading", fallback = null) {
+  const map = conceptStates.value;
+  return map[`${conceptKey}::${skill}`] || fallback;
+}
+
+export function mergeStates(updatedList) {
+  if (!updatedList || !updatedList.length) return;
+  const next = { ...conceptStates.value };
+  for (const u of updatedList) {
+    next[`${u.concept_key}::${u.skill}`] = {
+      ...u.state,
+      ...(u.card || {}),
+    };
+  }
+  conceptStates.value = next;
+  stateVersion.value += 1;
+}
+
+// Persistent offline-safe event queue
+function loadQueue() {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveQueue(q) {
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+  } catch {
+    // ignore storage quota errors
+  }
+  pendingQueueCount.value = q.length;
+}
+
+export async function flushEventQueue() {
+  const queue = loadQueue();
+  pendingQueueCount.value = queue.length;
+  if (!queue.length) return;
+  try {
+    const res = await api.postEvents(queue);
+    saveQueue([]);
+    mergeStates(res.updated || []);
+  } catch {
+    // Keep queued for next online / visibilitychange / action flush
+  }
+}
+
+export async function submitEvent(event) {
+  const fullEvent = {
+    event_id: event.event_id || uuid4(),
+    occurred_at: event.occurred_at || new Date().toISOString(),
+    ...event,
+  };
+  try {
+    const res = await api.postEvents([fullEvent]);
+    mergeStates(res.updated || []);
+    return { ok: true, event: fullEvent, updated: res.updated || [] };
+  } catch {
+    const q = loadQueue();
+    q.push(fullEvent);
+    saveQueue(q);
+    showToast("Saved offline — will sync when online");
+    return { ok: false, event: fullEvent, updated: [] };
+  }
+}
+
+// Single reusable <audio> element unlocked by direct user gesture on iOS Safari
+let sharedAudio = null;
+export function playAudio(url) {
+  if (!url) return;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+    sharedAudio.preload = "auto";
+  }
+  sharedAudio.pause();
+  sharedAudio.src = url;
+  const p = sharedAudio.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      showToast("Audio unavailable (offline or blocked by browser)");
+    });
+  }
+}
+
+// Unified dictionary lookup triggers (strictly neutral — never records friction)
+export async function openTapLookup(text, index) {
+  inspectorOpen.value = true;
+  inspectorMode.value = "lookup";
+  inspectorLoading.value = true;
+  try {
+    const data = await api.tapLookup(text, index);
+    lookupData.value = data;
+  } catch (err) {
+    showToast(`Lookup failed: ${err.message}`);
+  } finally {
+    inspectorLoading.value = false;
+  }
+}
+
+export async function openConceptDetail(conceptKey) {
+  inspectorOpen.value = true;
+  inspectorMode.value = "concept";
+  inspectorLoading.value = true;
+  try {
+    const data = await api.getConcept(conceptKey);
+    conceptDetail.value = data;
+  } catch (err) {
+    showToast(`Could not load concept: ${err.message}`);
+  } finally {
+    inspectorLoading.value = false;
+  }
+}
+
+export async function runDictionarySearch(q) {
+  searchQuery.value = q;
+  inspectorOpen.value = true;
+  inspectorMode.value = "search";
+  if (!q.trim()) {
+    searchResults.value = [];
+    return;
+  }
+  inspectorLoading.value = true;
+  try {
+    const res = await api.searchDictionary(q.trim());
+    searchResults.value = res.results || [];
+  } catch (err) {
+    showToast(`Search failed: ${err.message}`);
+  } finally {
+    inspectorLoading.value = false;
+  }
+}
+
+export function jumpToStrokePractice(ch) {
+  strokeTargetChar.value = ch;
+  activeTab.value = "stroke";
+  if (window.innerWidth <= 960) {
+    inspectorOpen.value = false;
+  }
+}
+
+export function jumpToStudyTrack(trackId, stage = "", skill = "reading") {
+  studyFilter.value = { skill, trackId, stage };
+  activeTab.value = "study";
+}
+
+// Wire offline queue auto-flush hooks
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => flushEventQueue());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") flushEventQueue();
+  });
+  flushEventQueue();
+}

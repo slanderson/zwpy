@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="zwpy" />
+    <meta name="theme-color" content="#1e293b" />
+    <title>zwpy — Chinese Learning</title>
+    <link rel="manifest" href="/static/manifest.json" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "preact": "/static/vendor/preact.module.js",
+          "preact/hooks": "/static/vendor/hooks.module.js",
+          "htm": "/static/vendor/htm.module.js",
+          "@preact/signals-core": "/static/vendor/signals-core.module.js",
+          "@preact/signals": "/static/vendor/signals.module.js"
+        }
+      }
+    </script>
+    <script src="/static/vendor/hanzi-writer.min.js" defer></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/static/js/app.js"></script>
+  </body>
+</html>

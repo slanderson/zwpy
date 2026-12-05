@@ -1,0 +1,316 @@
+"""Batch study session builder with timezone rollover, daily caps, and refresh queues."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from zwpy.db import get_settings
+from zwpy.engine.mastery import RETIRE_SUGGEST_STABILITY_DAYS
+
+
+def compute_study_day_window(
+    tz_name: str = "America/Los_Angeles",
+    rollover_hour: int = 4,
+    now_utc: datetime | None = None,
+) -> tuple[datetime, datetime]:
+    """Return (day_start_utc, day_end_utc) using Anki-style rollover hour."""
+    now = now_utc or datetime.now(timezone.utc)
+    try:
+        tz = ZoneInfo(tz_name)
+    except Exception:
+        tz = timezone.utc
+    local_now = now.astimezone(tz)
+    rollover_today = local_now.replace(
+        hour=rollover_hour, minute=0, second=0, microsecond=0
+    )
+    if local_now < rollover_today:
+        start_local = rollover_today - timedelta(days=1)
+    else:
+        start_local = rollover_today
+    end_local = start_local + timedelta(days=1)
+    return (start_local.astimezone(timezone.utc), end_local.astimezone(timezone.utc))
+
+
+def _format_utc(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _hydrate_lexeme_card(
+    conn: sqlite3.Connection,
+    concept_key: str,
+    skill: str,
+    queue_bucket: str,
+    state_row: dict[str, Any] | None,
+    card_row: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    lx = conn.execute(
+        """
+        SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
+               l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
+               l.freq_rank, l.is_chengyu, c.badges_json
+        FROM ref.lexemes l
+        JOIN ref.concepts c ON c.concept_key = l.concept_key
+        WHERE l.concept_key = ?
+        """,
+        (concept_key,),
+    ).fetchone()
+    if not lx:
+        return None
+
+    note_row = conn.execute(
+        "SELECT note_md FROM user_notes WHERE concept_key = ?", (concept_key,)
+    ).fetchone()
+
+    stability = card_row["stability"] if card_row else None
+    prior_fam = bool(state_row["prior_familiarity"]) if state_row else False
+
+    return {
+        "concept_key": lx["concept_key"],
+        "kind": "lexeme",
+        "skill": skill,
+        "queue_bucket": queue_bucket,  # 'due', 'refresh', or 'new'
+        "prompt_type": "flashcard_audio" if skill == "listening" else "flashcard_hanzi",
+        "simplified": lx["simplified"],
+        "traditional": lx["traditional"],
+        "pinyin_num": lx["pinyin_num"],
+        "pinyin_marked": lx["pinyin_marked"],
+        "definitions": json.loads(lx["definitions_json"]),
+        "pos": lx["pos"],
+        "classifiers": json.loads(lx["classifiers_json"]),
+        "is_separable": bool(lx["is_separable"]),
+        "is_chengyu": bool(lx["is_chengyu"]),
+        "badges": json.loads(lx["badges_json"]),
+        "note_md": note_row["note_md"] if note_row else "",
+        "state": {
+            "status": state_row["status"] if state_row else "unseen",
+            "mastery_score": state_row["mastery_score"] if state_row else 0.0,
+            "srs_active": bool(state_row["srs_active"]) if state_row else False,
+            "prior_familiarity": prior_fam,
+            "exposure_count": state_row["exposure_count"] if state_row else 0,
+            "reps": card_row["reps"] if card_row else 0,
+            "lapses": card_row["lapses"] if card_row else 0,
+            "stability": stability,
+            "effective_due_at": card_row["effective_due_at"] if card_row else None,
+            "suggest_retire": bool(
+                stability is not None and stability >= RETIRE_SUGGEST_STABILITY_DAYS
+            ),
+        },
+        "audio_text": lx["simplified"],
+    }
+
+
+def _hydrate_char_card(
+    conn: sqlite3.Connection,
+    concept_key: str,
+    skill: str,
+    queue_bucket: str,
+    state_row: dict[str, Any] | None,
+    card_row: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    ch = conn.execute(
+        """
+        SELECT ch.concept_key, ch.char, ch.readings_json, ch.trad_variants_json,
+               ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
+               c.badges_json, c.primary_pinyin
+        FROM ref.characters ch
+        JOIN ref.concepts c ON c.concept_key = ch.concept_key
+        WHERE ch.concept_key = ?
+        """,
+        (concept_key,),
+    ).fetchone()
+    if not ch:
+        return None
+    etym = json.loads(ch["etymology_json"])
+    return {
+        "concept_key": ch["concept_key"],
+        "kind": "char",
+        "skill": skill,
+        "queue_bucket": queue_bucket,
+        "prompt_type": "stroke_guided",
+        "char": ch["char"],
+        "simplified": ch["char"],
+        "pinyin_marked": ch["primary_pinyin"],
+        "radical": ch["radical"],
+        "decomposition": ch["decomposition"],
+        "stroke_count": ch["stroke_count"],
+        "definition": etym.get("definition", ""),
+        "etymology": etym,
+        "badges": json.loads(ch["badges_json"]),
+        "state": {
+            "status": state_row["status"] if state_row else "unseen",
+            "mastery_score": state_row["mastery_score"] if state_row else 0.0,
+            "srs_active": bool(state_row["srs_active"]) if state_row else False,
+            "prior_familiarity": bool(state_row["prior_familiarity"]) if state_row else False,
+            "reps": card_row["reps"] if card_row else 0,
+            "stability": card_row["stability"] if card_row else None,
+            "effective_due_at": card_row["effective_due_at"] if card_row else None,
+        },
+        "audio_text": ch["char"],
+    }
+
+
+def build_study_session(
+    conn: sqlite3.Connection,
+    *,
+    skill: str = "reading",
+    track_id: str | None = None,
+    stage: str | None = None,
+    limit: int = 30,
+    now_utc: datetime | None = None,
+) -> dict[str, Any]:
+    """Build a batch-fetched study session with due reviews, refresh cards, and new cards."""
+    settings = get_settings(conn)
+    now = now_utc or datetime.now(timezone.utc)
+    now_iso = _format_utc(now)
+    day_start, _day_end = compute_study_day_window(
+        tz_name=settings.get("timezone", "America/Los_Angeles"),
+        rollover_hour=int(settings.get("day_rollover_hour", 4)),
+        now_utc=now,
+    )
+    day_start_iso = _format_utc(day_start)
+
+    daily_new_limit = int(settings.get("daily_new_limit", 20))
+    daily_review_limit = int(settings.get("daily_review_limit", 100))
+
+    # Count today's active reviews & newly started cards for this skill
+    reviews_today = conn.execute(
+        """
+        SELECT COUNT(*) FROM exposure_events
+        WHERE skill = ? AND event_type IN ('srs_review', 'stroke_quiz')
+          AND occurred_at >= ?
+          AND event_id NOT IN (
+              SELECT retracted_event_id FROM exposure_events
+              WHERE event_type = 'retract' AND retracted_event_id IS NOT NULL
+          )
+        """,
+        (skill, day_start_iso),
+    ).fetchone()[0]
+
+    new_today = conn.execute(
+        """
+        SELECT COUNT(DISTINCT concept_key) FROM exposure_events e
+        WHERE e.skill = ? AND e.event_type IN ('srs_review', 'stroke_quiz')
+          AND e.occurred_at >= ?
+          AND NOT EXISTS (
+              SELECT 1 FROM exposure_events prev
+              WHERE prev.concept_key = e.concept_key AND prev.skill = e.skill
+                AND prev.event_type IN ('srs_review', 'stroke_quiz')
+                AND prev.occurred_at < ?
+          )
+        """,
+        (skill, day_start_iso, day_start_iso),
+    ).fetchone()[0]
+
+    remaining_reviews = max(0, daily_review_limit - reviews_today)
+    remaining_new = max(0, daily_new_limit - new_today)
+
+    # 1. Due active SRS cards (prioritize normal learning/reviews, then prior-familiarity refresh cards)
+    due_rows = conn.execute(
+        """
+        SELECT css.*, sc.fsrs_state, sc.stability, sc.difficulty,
+               sc.fsrs_due_at, sc.effective_due_at, sc.last_review_at, sc.reps, sc.lapses
+        FROM concept_skill_state css
+        JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
+        WHERE css.skill = ? AND css.srs_active = 1
+          AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
+        ORDER BY css.prior_familiarity ASC, COALESCE(sc.effective_due_at, '') ASC
+        LIMIT ?
+        """,
+        (skill, now_iso, min(limit, remaining_reviews)),
+    ).fetchall()
+
+    cards: list[dict[str, Any]] = []
+    included_keys: set[str] = set()
+    hydrate = _hydrate_char_card if skill == "writing" else _hydrate_lexeme_card
+
+    for row in due_rows:
+        rd = dict(row)
+        bucket = "refresh" if rd["prior_familiarity"] else "due"
+        card = hydrate(conn, rd["concept_key"], skill, bucket, rd, rd)
+        if card:
+            cards.append(card)
+            included_keys.add(rd["concept_key"])
+
+    # 2. Fill remaining session slots with unseen items from the selected curriculum track
+    active_track = track_id or (
+        "ref:hsk30_chars_writing"
+        if skill == "writing"
+        else settings.get("active_track_id", "ref:hsk30_vocab_revised")
+    )
+    active_stage = stage
+    new_slots = min(max(0, limit - len(cards)), remaining_new)
+
+    if new_slots > 0 and active_track:
+        is_user_track = active_track.startswith("usr:")
+        tbl = "user_track_items" if is_user_track else "ref.curriculum_items"
+        params: list[Any] = [skill, active_track]
+        stage_clause = ""
+        if active_stage:
+            stage_clause = "AND ti.stage = ?"
+            params.append(active_stage)
+        params.append(new_slots + len(included_keys))
+
+        new_rows = conn.execute(
+            f"""
+            SELECT ti.concept_key
+            FROM {tbl} ti
+            LEFT JOIN concept_skill_state css
+                ON css.concept_key = ti.concept_key AND css.skill = ?
+            WHERE ti.track_id = ? {stage_clause}
+              AND (css.status IS NULL OR css.status = 'unseen')
+            ORDER BY CAST(ti.stage AS INTEGER) ASC, ti.stage ASC, ti.order_index ASC
+            LIMIT ?
+            """,
+            params,
+        ).fetchall()
+
+        for r in new_rows:
+            if len(cards) >= limit:
+                break
+            ckey = r["concept_key"]
+            if ckey in included_keys:
+                continue
+            card = hydrate(conn, ckey, skill, "new", None, None)
+            if card:
+                cards.append(card)
+                included_keys.add(ckey)
+
+    # Summary stats for UI header
+    total_due = conn.execute(
+        """
+        SELECT COUNT(*) FROM concept_skill_state css
+        JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
+        WHERE css.skill = ? AND css.srs_active = 1
+          AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
+        """,
+        (skill, now_iso),
+    ).fetchone()[0]
+
+    total_refresh = conn.execute(
+        """
+        SELECT COUNT(*) FROM concept_skill_state css
+        JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
+        WHERE css.skill = ? AND css.srs_active = 1 AND css.prior_familiarity = 1
+          AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
+        """,
+        (skill, now_iso),
+    ).fetchone()[0]
+
+    return {
+        "skill": skill,
+        "track_id": active_track,
+        "stage": active_stage,
+        "counts": {
+            "due_total": total_due,
+            "refresh_due": total_refresh,
+            "reviews_today": reviews_today,
+            "new_today": new_today,
+            "daily_new_limit": daily_new_limit,
+            "returned": len(cards),
+        },
+        "cards": cards,
+    }

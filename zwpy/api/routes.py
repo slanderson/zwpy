@@ -1,0 +1,986 @@
+"""UI-agnostic JSON /api/v1/ endpoints for zwpy.
+
+Note: All SQLite-touching endpoints use plain `def` (not `async def`) so FastAPI
+runs them in its worker threadpool without blocking the event loop.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from zwpy.api.deps import get_current_user, get_db
+from zwpy.audio import (
+    DEFAULT_VOICE,
+    AudioGenerationError,
+    build_audio_url,
+    compute_asset_key,
+    ensure_audio_file_async,
+)
+from zwpy.canon import is_hanzi, pinyin_num_to_marked
+from zwpy.config import get_audio_cache_dir
+from zwpy.db import get_settings, update_settings, utc_now_iso
+from zwpy.engine.replay import VALID_EVENT_TYPES, VALID_SKILLS, ingest_events_batch, replay_all
+from zwpy.engine.segment import lookup_at_index
+from zwpy.engine.session import build_study_session
+
+router = APIRouter(prefix="/api/v1", tags=["v1"])
+
+
+# ---------------------------------------------------------------------------
+# Pydantic request models
+# ---------------------------------------------------------------------------
+
+
+class EventIn(BaseModel):
+    event_id: str | None = None
+    concept_key: str
+    skill: str
+    event_type: str
+    prompt_type: str = ""
+    outcome: str = ""
+    source_text_id: str | None = None
+    duration_ms: int | None = None
+    retracted_event_id: str | None = None
+    meta: dict[str, Any] = Field(default_factory=dict)
+    occurred_at: str | None = None
+
+
+class EventsBatchIn(BaseModel):
+    events: list[EventIn]
+
+
+class TapLookupIn(BaseModel):
+    text: str
+    index: int = Field(ge=0)
+
+
+class NoteUpdateIn(BaseModel):
+    note_md: str
+
+
+class BulkTrackActionIn(BaseModel):
+    action: str  # 'retire' | 'refresh' | 'queue' | 'known' | 'unseen'
+    skill: str = "reading"
+    stage: str | None = None
+    concept_keys: list[str] | None = None
+    only_unseen: bool = True
+
+
+class CustomTrackCreateIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    description: str = ""
+
+
+class CustomTrackAddItemIn(BaseModel):
+    concept_key: str
+    target_skill: str = "reading"
+    stage: str = "1"
+
+
+class SettingsPatchIn(BaseModel):
+    updates: dict[str, Any]
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _attach_audio_url(item: dict[str, Any], voice: str, speed: float) -> dict[str, Any]:
+    text = item.get("audio_text") or item.get("simplified") or item.get("char")
+    if text:
+        item["audio_url"] = build_audio_url(text, voice=voice, speed=speed)
+    return item
+
+
+def _sanitize_fts_query(q: str) -> str:
+    """Build a safe FTS5 prefix query from arbitrary user input."""
+    cleaned = re.sub(r'["\'()*^:+~\\-]', " ", q).strip()
+    tokens = [t for t in cleaned.split() if t]
+    if not tokens:
+        return ""
+    return " ".join(f'"{tok}"*' for tok in tokens)
+
+
+# ---------------------------------------------------------------------------
+# Health & Stats
+# ---------------------------------------------------------------------------
+
+
+@router.get("/health")
+def health(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    meta = {
+        r["key"]: r["value"]
+        for r in conn.execute("SELECT key, value FROM ref.ref_meta").fetchall()
+    }
+    concept_count = conn.execute("SELECT COUNT(*) FROM ref.concepts").fetchone()[0]
+    event_count = conn.execute("SELECT COUNT(*) FROM exposure_events").fetchone()[0]
+    return {
+        "status": "ok",
+        "ref_meta": meta,
+        "ref_concepts": concept_count,
+        "user_events": event_count,
+    }
+
+
+@router.get("/stats")
+def get_stats(
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    by_skill: dict[str, dict[str, int]] = {}
+    rows = conn.execute(
+        """
+        SELECT skill, status, prior_familiarity, COUNT(*) AS cnt
+        FROM concept_skill_state
+        GROUP BY skill, status, prior_familiarity
+        """
+    ).fetchall()
+    for r in rows:
+        sk = r["skill"]
+        bucket = by_skill.setdefault(
+            sk, {"queued": 0, "refresh": 0, "learning": 0, "known": 0, "retired": 0}
+        )
+        if r["prior_familiarity"] and r["status"] == "queued":
+            bucket["refresh"] += r["cnt"]
+        elif r["status"] in bucket:
+            bucket[r["status"]] += r["cnt"]
+
+    total_events = conn.execute("SELECT COUNT(*) FROM exposure_events").fetchone()[0]
+    return {
+        "by_skill": by_skill,
+        "total_events": total_events,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Study Session & Events
+# ---------------------------------------------------------------------------
+
+
+@router.get("/session")
+def get_session(
+    skill: str = Query("reading"),
+    track_id: str | None = Query(None),
+    stage: str | None = Query(None),
+    limit: int = Query(30, ge=1, le=100),
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    if skill not in VALID_SKILLS:
+        raise HTTPException(status_code=400, detail=f"Invalid skill: {skill}")
+    settings = get_settings(conn)
+    voice = settings.get("tts_voice", DEFAULT_VOICE)
+    speed = float(settings.get("tts_speed", 1.0))
+
+    session = build_study_session(
+        conn, skill=skill, track_id=track_id, stage=stage, limit=limit
+    )
+    for card in session["cards"]:
+        _attach_audio_url(card, voice, speed)
+    return session
+
+
+@router.post("/events")
+def post_events(
+    body: EventsBatchIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    payload = []
+    for ev in body.events:
+        if ev.skill not in VALID_SKILLS:
+            raise HTTPException(status_code=400, detail=f"Invalid skill: {ev.skill}")
+        if ev.event_type not in VALID_EVENT_TYPES:
+            raise HTTPException(
+                status_code=400, detail=f"Invalid event_type: {ev.event_type}"
+            )
+        payload.append(ev.model_dump())
+
+    results = ingest_events_batch(conn, payload)
+    return {
+        "ingested": len(payload),
+        "updated": [
+            {
+                "concept_key": r.state.concept_key,
+                "skill": r.state.skill,
+                "state": {
+                    "status": r.state.status,
+                    "mastery_score": r.state.mastery_score,
+                    "srs_active": bool(r.state.srs_active),
+                    "prior_familiarity": bool(r.state.prior_familiarity),
+                    "exposure_count": r.state.exposure_count,
+                    "friction_count": r.state.friction_count,
+                    "last_exposed_at": r.state.last_exposed_at,
+                },
+                "card": (
+                    {
+                        "fsrs_state": r.card.fsrs_state,
+                        "stability": r.card.stability,
+                        "difficulty": r.card.difficulty,
+                        "fsrs_due_at": r.card.fsrs_due_at,
+                        "effective_due_at": r.card.effective_due_at,
+                        "reps": r.card.reps,
+                        "lapses": r.card.lapses,
+                    }
+                    if r.card
+                    else None
+                ),
+            }
+            for r in results
+        ],
+    }
+
+
+@router.post("/replay-all")
+def post_replay_all(
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    recomputed = replay_all(conn)
+    return {"recomputed_pairs": recomputed}
+
+
+# ---------------------------------------------------------------------------
+# Dictionary Search, Tap Lookup & Concept Detail
+# ---------------------------------------------------------------------------
+
+
+@router.get("/dictionary/search")
+def dictionary_search(
+    q: str = Query("", max_length=120),
+    limit: int = Query(25, ge=1, le=80),
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    query = q.strip()
+    if not query:
+        return {"query": "", "results": []}
+
+    settings = get_settings(conn)
+    voice = settings.get("tts_voice", DEFAULT_VOICE)
+    speed = float(settings.get("tts_speed", 1.0))
+
+    has_cjk = any(is_hanzi(ch) for ch in query)
+    results_map: dict[str, dict[str, Any]] = {}
+    ordered_keys: list[str] = []
+
+    def _add_rows(rows: list[sqlite3.Row]) -> None:
+        for r in rows:
+            ck = r["concept_key"]
+            if ck in results_map:
+                continue
+            item = {
+                "concept_key": ck,
+                "simplified": r["simplified"],
+                "traditional": r["traditional"],
+                "pinyin_num": r["pinyin_num"],
+                "pinyin_marked": r["pinyin_marked"],
+                "definitions": json.loads(r["definitions_json"]),
+                "pos": r["pos"],
+                "classifiers": json.loads(r["classifiers_json"]),
+                "is_separable": bool(r["is_separable"]),
+                "is_chengyu": bool(r["is_chengyu"]),
+                "badges": json.loads(r["badges_json"]),
+                "reading_state": {
+                    "status": r["status"] or "unseen",
+                    "mastery_score": r["mastery_score"] or 0.0,
+                    "srs_active": bool(r["srs_active"]),
+                    "prior_familiarity": bool(r["prior_familiarity"]),
+                    "stability": r["stability"],
+                },
+            }
+            _attach_audio_url(item, voice, speed)
+            results_map[ck] = item
+            ordered_keys.append(ck)
+
+    base_select = """
+        SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
+               l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
+               l.freq_rank, l.is_chengyu, c.badges_json,
+               css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
+               sc.stability
+        FROM ref.lexemes l
+        JOIN ref.concepts c ON c.concept_key = l.concept_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = l.concept_key AND css.skill = 'reading'
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
+    """
+
+    # 1. Exact Hanzi or exact toneless pinyin matches first (feels super snappy!)
+    if has_cjk:
+        exact_rows = conn.execute(
+            base_select
+            + """
+            WHERE l.simplified = ? OR l.traditional = ?
+            ORDER BY (l.sense_tag IS NOT NULL) ASC, COALESCE(l.freq_rank, 999999) ASC
+            LIMIT ?
+            """,
+            (query, query, limit),
+        ).fetchall()
+        _add_rows(exact_rows)
+
+        if len(ordered_keys) < limit:
+            prefix_rows = conn.execute(
+                base_select
+                + """
+                WHERE l.simplified LIKE ? OR l.traditional LIKE ?
+                ORDER BY LENGTH(l.simplified) ASC, COALESCE(l.freq_rank, 999999) ASC
+                LIMIT ?
+                """,
+                (f"{query}%", f"{query}%", limit),
+            ).fetchall()
+            _add_rows(prefix_rows)
+    else:
+        q_plain = re.sub(r"\s+", "", query.lower()).replace("u:", "v").replace("ü", "v")
+        exact_py = conn.execute(
+            base_select
+            + """
+            WHERE l.pinyin_plain = ?
+            ORDER BY (l.sense_tag IS NOT NULL) ASC, COALESCE(l.freq_rank, 999999) ASC
+            LIMIT ?
+            """,
+            (q_plain, limit),
+        ).fetchall()
+        _add_rows(exact_py)
+
+    # 2. FTS5 search (handles multi-word pinyin, numbered pinyin, and English definitions)
+    if len(ordered_keys) < limit:
+        fts_q = _sanitize_fts_query(query.replace("u:", "v").replace("ü", "v"))
+        if fts_q:
+            fts_rows = conn.execute(
+                """
+                SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
+                       l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
+                       l.freq_rank, l.is_chengyu, c.badges_json,
+                       css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
+                       sc.stability
+                FROM ref.lexemes_fts f
+                JOIN ref.lexemes l ON l.concept_key = f.concept_key
+                JOIN ref.concepts c ON c.concept_key = l.concept_key
+                LEFT JOIN concept_skill_state css
+                    ON css.concept_key = l.concept_key AND css.skill = 'reading'
+                LEFT JOIN srs_cards sc
+                    ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
+                WHERE f.lexemes_fts MATCH ?
+                ORDER BY COALESCE(l.freq_rank, 999999) ASC, LENGTH(l.simplified) ASC
+                LIMIT ?
+                """,
+                (fts_q, limit),
+            ).fetchall()
+            _add_rows(fts_rows)
+
+    return {
+        "query": query,
+        "results": [results_map[k] for k in ordered_keys[:limit]],
+    }
+
+
+@router.post("/dictionary/lookup")
+def dictionary_tap_lookup(
+    body: TapLookupIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Strictly neutral two-level tap lookup (word candidates + constituent characters)."""
+    _ = user
+    settings = get_settings(conn)
+    voice = settings.get("tts_voice", DEFAULT_VOICE)
+    speed = float(settings.get("tts_speed", 1.0))
+
+    res = lookup_at_index(conn, body.text, body.index)
+    for cand in res["candidates"]:
+        _attach_audio_url(cand, voice, speed)
+    for ch in res["characters"]:
+        _attach_audio_url(ch, voice, speed)
+    return res
+
+
+@router.get("/concepts/{concept_key:path}")
+def get_concept_detail(
+    concept_key: str,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    # Resolve alias if present
+    alias = conn.execute(
+        "SELECT canonical_key FROM ref.concept_aliases WHERE alias_key = ?",
+        (concept_key,),
+    ).fetchone()
+    if alias:
+        concept_key = alias["canonical_key"]
+
+    concept = conn.execute(
+        "SELECT * FROM ref.concepts WHERE concept_key = ?", (concept_key,)
+    ).fetchone()
+    if not concept:
+        raise HTTPException(status_code=404, detail=f"Concept not found: {concept_key}")
+
+    settings = get_settings(conn)
+    voice = settings.get("tts_voice", DEFAULT_VOICE)
+    speed = float(settings.get("tts_speed", 1.0))
+
+    states: dict[str, Any] = {}
+    for srow in conn.execute(
+        """
+        SELECT css.*, sc.fsrs_state, sc.stability, sc.difficulty,
+               sc.fsrs_due_at, sc.effective_due_at, sc.reps, sc.lapses
+        FROM concept_skill_state css
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = css.concept_key AND sc.skill = css.skill
+        WHERE css.concept_key = ?
+        """,
+        (concept_key,),
+    ).fetchall():
+        states[srow["skill"]] = {
+            "status": srow["status"],
+            "mastery_score": srow["mastery_score"],
+            "srs_active": bool(srow["srs_active"]),
+            "prior_familiarity": bool(srow["prior_familiarity"]),
+            "exposure_count": srow["exposure_count"],
+            "friction_count": srow["friction_count"],
+            "stability": srow["stability"],
+            "effective_due_at": srow["effective_due_at"],
+            "reps": srow["reps"] or 0,
+            "lapses": srow["lapses"] or 0,
+        }
+
+    note_row = conn.execute(
+        "SELECT note_md, updated_at FROM user_notes WHERE concept_key = ?",
+        (concept_key,),
+    ).fetchone()
+
+    detail: dict[str, Any] = {
+        "concept_key": concept["concept_key"],
+        "kind": concept["kind"],
+        "display": concept["display"],
+        "primary_pinyin": concept["primary_pinyin"],
+        "badges": json.loads(concept["badges_json"]),
+        "states": states,
+        "note_md": note_row["note_md"] if note_row else "",
+    }
+
+    if concept["kind"] == "lexeme":
+        lx = conn.execute(
+            "SELECT * FROM ref.lexemes WHERE concept_key = ?", (concept_key,)
+        ).fetchone()
+        if lx:
+            detail["lexeme"] = {
+                "simplified": lx["simplified"],
+                "traditional": lx["traditional"],
+                "pinyin_num": lx["pinyin_num"],
+                "pinyin_marked": lx["pinyin_marked"],
+                "definitions": json.loads(lx["definitions_json"]),
+                "pos": lx["pos"],
+                "classifiers": json.loads(lx["classifiers_json"]),
+                "is_separable": bool(lx["is_separable"]),
+                "is_chengyu": bool(lx["is_chengyu"]),
+                "freq_rank": lx["freq_rank"],
+            }
+            detail["audio_url"] = build_audio_url(
+                lx["simplified"], voice=voice, speed=speed
+            )
+            # Constituent characters
+            chars = conn.execute(
+                """
+                SELECT wc.position, wc.contextual_pinyin, ch.concept_key, ch.char,
+                       ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
+                       c.primary_pinyin, c.badges_json,
+                       w_css.status AS writing_status
+                FROM ref.word_characters wc
+                JOIN ref.characters ch ON ch.concept_key = wc.char_key
+                JOIN ref.concepts c ON c.concept_key = ch.concept_key
+                LEFT JOIN concept_skill_state w_css
+                    ON w_css.concept_key = ch.concept_key AND w_css.skill = 'writing'
+                WHERE wc.lexeme_key = ?
+                ORDER BY wc.position ASC
+                """,
+                (concept_key,),
+            ).fetchall()
+            detail["characters"] = [
+                {
+                    "concept_key": r["concept_key"],
+                    "char": r["char"],
+                    "pinyin": pinyin_num_to_marked(r["contextual_pinyin"])
+                    or r["primary_pinyin"],
+                    "radical": r["radical"],
+                    "decomposition": r["decomposition"],
+                    "stroke_count": r["stroke_count"],
+                    "etymology": json.loads(r["etymology_json"]),
+                    "badges": json.loads(r["badges_json"]),
+                    "writing_status": r["writing_status"] or "unseen",
+                }
+                for r in chars
+            ]
+
+    elif concept["kind"] == "char":
+        ch = conn.execute(
+            "SELECT * FROM ref.characters WHERE concept_key = ?", (concept_key,)
+        ).fetchone()
+        if ch:
+            detail["character"] = {
+                "char": ch["char"],
+                "readings": [
+                    pinyin_num_to_marked(p) for p in json.loads(ch["readings_json"])
+                ],
+                "trad_variants": json.loads(ch["trad_variants_json"]),
+                "radical": ch["radical"],
+                "decomposition": ch["decomposition"],
+                "stroke_count": ch["stroke_count"],
+                "etymology": json.loads(ch["etymology_json"]),
+            }
+            detail["audio_url"] = build_audio_url(ch["char"], voice=voice, speed=speed)
+            # Sample common words containing this character
+            sample_words = conn.execute(
+                """
+                SELECT DISTINCT l.concept_key, l.simplified, l.pinyin_marked, l.definitions_json,
+                       c.badges_json, css.status
+                FROM ref.word_characters wc
+                JOIN ref.lexemes l ON l.concept_key = wc.lexeme_key
+                JOIN ref.concepts c ON c.concept_key = l.concept_key
+                LEFT JOIN concept_skill_state css
+                    ON css.concept_key = l.concept_key AND css.skill = 'reading'
+                WHERE wc.char_key = ?
+                ORDER BY COALESCE(l.freq_rank, 999999) ASC
+                LIMIT 12
+                """,
+                (concept_key,),
+            ).fetchall()
+            detail["example_words"] = [
+                {
+                    "concept_key": r["concept_key"],
+                    "simplified": r["simplified"],
+                    "pinyin_marked": r["pinyin_marked"],
+                    "definitions": json.loads(r["definitions_json"])[:3],
+                    "badges": json.loads(r["badges_json"]),
+                    "status": r["status"] or "unseen",
+                }
+                for r in sample_words
+            ]
+
+    return detail
+
+
+@router.put("/concepts/{concept_key:path}/note")
+def save_concept_note(
+    concept_key: str,
+    body: NoteUpdateIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    now = utc_now_iso()
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO user_notes (concept_key, note_md, updated_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(concept_key) DO UPDATE SET note_md = excluded.note_md, updated_at = excluded.updated_at
+            """,
+            (concept_key, body.note_md, now),
+        )
+    return {"concept_key": concept_key, "note_md": body.note_md, "updated_at": now}
+
+
+# ---------------------------------------------------------------------------
+# Curriculum Tracks, Bulk Onboarding/Refresh & Custom Lists
+# ---------------------------------------------------------------------------
+
+
+@router.get("/tracks")
+def list_tracks(
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    tracks_out: list[dict[str, Any]] = []
+
+    ref_tracks = conn.execute(
+        "SELECT track_id, name, description, source FROM ref.curriculum_tracks"
+    ).fetchall()
+    for t in ref_tracks:
+        tid = t["track_id"]
+        stage_rows = conn.execute(
+            """
+            SELECT ci.stage, ci.target_skill,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN css.status IS NULL OR css.status = 'unseen' THEN 1 ELSE 0 END) AS unseen,
+                   SUM(CASE WHEN css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0 THEN 1 ELSE 0 END) AS queued,
+                   SUM(CASE WHEN css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 1 THEN 1 ELSE 0 END) AS refresh,
+                   SUM(CASE WHEN css.status = 'learning' THEN 1 ELSE 0 END) AS learning,
+                   SUM(CASE WHEN css.status = 'known' THEN 1 ELSE 0 END) AS known,
+                   SUM(CASE WHEN css.status = 'retired' THEN 1 ELSE 0 END) AS retired
+            FROM ref.curriculum_items ci
+            LEFT JOIN concept_skill_state css
+                ON css.concept_key = ci.concept_key AND css.skill = ci.target_skill
+            WHERE ci.track_id = ?
+            GROUP BY ci.stage, ci.target_skill
+            ORDER BY CAST(ci.stage AS INTEGER) ASC, ci.stage ASC
+            """,
+            (tid,),
+        ).fetchall()
+        tracks_out.append(
+            {
+                "track_id": tid,
+                "name": t["name"],
+                "description": t["description"],
+                "source": t["source"],
+                "is_custom": False,
+                "stages": [dict(r) for r in stage_rows],
+            }
+        )
+
+    usr_tracks = conn.execute(
+        "SELECT track_id, name, description, created_at FROM user_tracks ORDER BY created_at DESC"
+    ).fetchall()
+    for t in usr_tracks:
+        tid = t["track_id"]
+        stage_rows = conn.execute(
+            """
+            SELECT ti.stage, ti.target_skill,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN css.status IS NULL OR css.status = 'unseen' THEN 1 ELSE 0 END) AS unseen,
+                   SUM(CASE WHEN css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0 THEN 1 ELSE 0 END) AS queued,
+                   SUM(CASE WHEN css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 1 THEN 1 ELSE 0 END) AS refresh,
+                   SUM(CASE WHEN css.status = 'learning' THEN 1 ELSE 0 END) AS learning,
+                   SUM(CASE WHEN css.status = 'known' THEN 1 ELSE 0 END) AS known,
+                   SUM(CASE WHEN css.status = 'retired' THEN 1 ELSE 0 END) AS retired
+            FROM user_track_items ti
+            LEFT JOIN concept_skill_state css
+                ON css.concept_key = ti.concept_key AND css.skill = ti.target_skill
+            WHERE ti.track_id = ?
+            GROUP BY ti.stage, ti.target_skill
+            """,
+            (tid,),
+        ).fetchall()
+        tracks_out.append(
+            {
+                "track_id": tid,
+                "name": t["name"],
+                "description": t["description"],
+                "source": "Custom Track",
+                "is_custom": True,
+                "stages": [dict(r) for r in stage_rows],
+            }
+        )
+
+    return {"tracks": tracks_out}
+
+
+@router.get("/tracks/{track_id}/items")
+def get_track_items(
+    track_id: str,
+    stage: str | None = Query(None),
+    status: str = Query("all"),
+    q: str = Query(""),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    is_custom = track_id.startswith("usr:")
+    tbl = "user_track_items" if is_custom else "ref.curriculum_items"
+
+    where = ["ti.track_id = ?"]
+    params: list[Any] = [track_id]
+    if stage:
+        where.append("ti.stage = ?")
+        params.append(stage)
+    if status == "unseen":
+        where.append("(css.status IS NULL OR css.status = 'unseen')")
+    elif status == "refresh":
+        where.append("css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 1")
+    elif status in ("queued", "learning", "known", "retired"):
+        where.append("css.status = ?")
+        params.append(status)
+    if q.strip():
+        where.append("(c.display LIKE ? OR c.primary_pinyin LIKE ? OR COALESCE(l.definitions_json, '') LIKE ?)")
+        like = f"%{q.strip()}%"
+        params.extend([like, like, like])
+
+    where_sql = " AND ".join(where)
+    total = conn.execute(
+        f"""
+        SELECT COUNT(*)
+        FROM {tbl} ti
+        JOIN ref.concepts c ON c.concept_key = ti.concept_key
+        LEFT JOIN ref.lexemes l ON l.concept_key = ti.concept_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = ti.concept_key AND css.skill = ti.target_skill
+        WHERE {where_sql}
+        """,
+        params,
+    ).fetchone()[0]
+
+    rows = conn.execute(
+        f"""
+        SELECT ti.stage, ti.order_index, ti.concept_key, ti.target_skill,
+               c.kind, c.display, c.primary_pinyin, c.badges_json,
+               l.traditional, l.definitions_json, l.pos,
+               ch.radical, ch.stroke_count, ch.etymology_json,
+               css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
+               sc.stability
+        FROM {tbl} ti
+        JOIN ref.concepts c ON c.concept_key = ti.concept_key
+        LEFT JOIN ref.lexemes l ON l.concept_key = ti.concept_key
+        LEFT JOIN ref.characters ch ON ch.concept_key = ti.concept_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = ti.concept_key AND css.skill = ti.target_skill
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = ti.concept_key AND sc.skill = ti.target_skill
+        WHERE {where_sql}
+        ORDER BY CAST(ti.stage AS INTEGER) ASC, ti.stage ASC, ti.order_index ASC
+        LIMIT ? OFFSET ?
+        """,
+        [*params, limit, offset],
+    ).fetchall()
+
+    items = []
+    for r in rows:
+        defs: list[str] = []
+        if r["definitions_json"]:
+            defs = json.loads(r["definitions_json"])[:3]
+        elif r["etymology_json"]:
+            et = json.loads(r["etymology_json"])
+            if et.get("definition"):
+                defs = [et["definition"]]
+        items.append(
+            {
+                "stage": r["stage"],
+                "order_index": r["order_index"],
+                "concept_key": r["concept_key"],
+                "target_skill": r["target_skill"],
+                "kind": r["kind"],
+                "display": r["display"],
+                "traditional": r["traditional"] or r["display"],
+                "pinyin": r["primary_pinyin"],
+                "definitions": defs,
+                "badges": json.loads(r["badges_json"]),
+                "stroke_count": r["stroke_count"],
+                "state": {
+                    "status": r["status"] or "unseen",
+                    "mastery_score": r["mastery_score"] or 0.0,
+                    "srs_active": bool(r["srs_active"]),
+                    "prior_familiarity": bool(r["prior_familiarity"]),
+                    "stability": r["stability"],
+                },
+            }
+        )
+
+    return {"track_id": track_id, "stage": stage, "total": total, "items": items}
+
+
+@router.post("/tracks/{track_id}/bulk-action")
+def bulk_track_action(
+    track_id: str,
+    body: BulkTrackActionIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Bulk-mark a track stage (or explicit concept_keys) as retired/refresh/queued/known."""
+    _ = user
+    action_map = {
+        "retire": ("retired", {}),
+        "retired": ("retired", {}),
+        "known": ("known", {}),
+        "refresh": ("refresh", {"prior_familiarity": True}),
+        "queue": ("queued", {}),
+        "queued": ("queued", {}),
+        "unseen": ("unseen", {}),
+    }
+    if body.action not in action_map:
+        raise HTTPException(status_code=400, detail=f"Invalid action: {body.action}")
+    if body.skill not in VALID_SKILLS:
+        raise HTTPException(status_code=400, detail=f"Invalid skill: {body.skill}")
+
+    outcome, meta = action_map[body.action]
+    target_keys: list[str] = []
+
+    if body.concept_keys is not None:
+        target_keys = list(dict.fromkeys(body.concept_keys))
+    else:
+        is_custom = track_id.startswith("usr:")
+        tbl = "user_track_items" if is_custom else "ref.curriculum_items"
+        params: list[Any] = [body.skill, track_id]
+        stage_clause = ""
+        if body.stage:
+            stage_clause = "AND ti.stage = ?"
+            params.append(body.stage)
+        unseen_clause = ""
+        if body.only_unseen:
+            unseen_clause = "AND (css.status IS NULL OR css.status = 'unseen')"
+        rows = conn.execute(
+            f"""
+            SELECT ti.concept_key
+            FROM {tbl} ti
+            LEFT JOIN concept_skill_state css
+                ON css.concept_key = ti.concept_key AND css.skill = ?
+            WHERE ti.track_id = ? {stage_clause} {unseen_clause}
+            ORDER BY CAST(ti.stage AS INTEGER) ASC, ti.stage ASC, ti.order_index ASC
+            """,
+            params,
+        ).fetchall()
+        target_keys = [r["concept_key"] for r in rows]
+
+    now = utc_now_iso()
+    events = [
+        {
+            "event_id": str(uuid.uuid4()),
+            "concept_key": ck,
+            "skill": body.skill,
+            "event_type": "manual_status",
+            "prompt_type": "bulk_track_action",
+            "outcome": outcome,
+            "meta": {**meta, "track_id": track_id, "stage": body.stage},
+            "occurred_at": now,
+        }
+        for ck in target_keys
+    ]
+    ingest_events_batch(conn, events)
+    return {
+        "track_id": track_id,
+        "stage": body.stage,
+        "action": body.action,
+        "affected": len(target_keys),
+    }
+
+
+@router.post("/tracks/custom")
+def create_custom_track(
+    body: CustomTrackCreateIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    tid = f"usr:{uuid.uuid4().hex[:10]}"
+    now = utc_now_iso()
+    with conn:
+        conn.execute(
+            "INSERT INTO user_tracks (track_id, name, description, created_at) VALUES (?, ?, ?, ?)",
+            (tid, body.name.strip(), body.description.strip(), now),
+        )
+    return {
+        "track_id": tid,
+        "name": body.name.strip(),
+        "description": body.description.strip(),
+        "created_at": now,
+    }
+
+
+@router.post("/tracks/{track_id}/items")
+def add_custom_track_item(
+    track_id: str,
+    body: CustomTrackAddItemIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    if not track_id.startswith("usr:"):
+        raise HTTPException(status_code=400, detail="Can only add items to usr:* tracks")
+    if body.target_skill not in VALID_SKILLS:
+        raise HTTPException(status_code=400, detail=f"Invalid skill: {body.target_skill}")
+    exists = conn.execute(
+        "SELECT 1 FROM ref.concepts WHERE concept_key = ?", (body.concept_key,)
+    ).fetchone()
+    if not exists:
+        raise HTTPException(status_code=404, detail="Concept not found in ref.db")
+    max_ord = conn.execute(
+        "SELECT COALESCE(MAX(order_index), 0) FROM user_track_items WHERE track_id = ?",
+        (track_id,),
+    ).fetchone()[0]
+    with conn:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO user_track_items
+                (track_id, stage, order_index, concept_key, target_skill)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (track_id, body.stage, max_ord + 1, body.concept_key, body.target_skill),
+        )
+    return {"track_id": track_id, "concept_key": body.concept_key, "added": True}
+
+
+# ---------------------------------------------------------------------------
+# Settings
+# ---------------------------------------------------------------------------
+
+
+@router.get("/settings")
+def read_settings(
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    return get_settings(conn)
+
+
+@router.patch("/settings")
+def patch_settings(
+    body: SettingsPatchIn,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    _ = user
+    return update_settings(conn, body.updates)
+
+
+# ---------------------------------------------------------------------------
+# Audio (TTS Cache)
+# ---------------------------------------------------------------------------
+
+
+@router.get("/audio/{asset_key}")
+async def get_audio(
+    asset_key: str,
+    text: str | None = Query(None, max_length=200),
+    voice: str = Query(DEFAULT_VOICE),
+    speed: float = Query(1.0, ge=0.5, le=2.0),
+) -> FileResponse:
+    """Serve cached .mp3 audio with immutable Cache-Control, generating on miss."""
+    if not re.fullmatch(r"[0-9a-f]{16,32}", asset_key):
+        raise HTTPException(status_code=400, detail="Invalid asset_key")
+
+    cache_dir = get_audio_cache_dir()
+    cached = cache_dir / f"{asset_key}.mp3"
+    if cached.exists() and cached.stat().st_size > 0:
+        return FileResponse(
+            cached,
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        )
+
+    if not text:
+        raise HTTPException(status_code=404, detail="Audio asset not cached and no text supplied")
+
+    expected_key = compute_asset_key(text, voice=voice, speed=speed)
+    if expected_key != asset_key:
+        raise HTTPException(status_code=400, detail="asset_key does not match parameters")
+
+    try:
+        path = await ensure_audio_file_async(
+            text, voice=voice, speed=speed, cache_dir=cache_dir
+        )
+    except AudioGenerationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    return FileResponse(
+        path,
+        media_type="audio/mpeg",
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )

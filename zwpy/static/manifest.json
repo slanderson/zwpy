@@ -1,0 +1,15 @@
+{
+  "name": "zwpy — Chinese Learning",
+  "short_name": "zwpy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e293b'/><text x='50' y='68' text-anchor='middle' font-size='56' fill='%23f7f5f0' font-family='sans-serif'>字</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

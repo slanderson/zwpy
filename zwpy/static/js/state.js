@@ -32,6 +32,7 @@ export const inspectorLoading = signal(false);
 
 // Study & Stroke cross-view handoff signals
 export const studyFilter = signal({ skill: "reading", trackId: "", stage: "" });
+export const strokeFilter = signal({ trackId: "", stage: "" });
 export const strokeTargetChar = signal(/** @type {string | null} */ (null));
 export const pendingQueueCount = signal(0);
 export const stateVersion = signal(0);
@@ -128,7 +129,20 @@ export async function submitEvent(event) {
 
 // Single reusable <audio> element unlocked by direct user gesture on iOS Safari
 let sharedAudio = null;
-export function playAudio(url) {
+const prefetchedAudioUrls = new Set();
+
+export function prefetchAudioUrls(urls) {
+  if (!urls || !urls.length) return;
+  for (const url of urls) {
+    if (!url || prefetchedAudioUrls.has(url)) continue;
+    prefetchedAudioUrls.add(url);
+    fetch(url, { credentials: "same-origin" }).catch(() => {
+      prefetchedAudioUrls.delete(url);
+    });
+  }
+}
+
+export function playAudio(url, { silent = false } = {}) {
   if (!url) return;
   if (!sharedAudio) {
     sharedAudio = new Audio();
@@ -139,7 +153,9 @@ export function playAudio(url) {
   const p = sharedAudio.play();
   if (p && typeof p.catch === "function") {
     p.catch(() => {
-      showToast("Audio unavailable (offline or blocked by browser)");
+      if (!silent) {
+        showToast("Audio unavailable (offline or blocked by browser)");
+      }
     });
   }
 }
@@ -198,6 +214,12 @@ export function jumpToStrokePractice(ch) {
   if (window.innerWidth <= 960) {
     inspectorOpen.value = false;
   }
+}
+
+export function jumpToStrokeTrack(trackId, stage = "") {
+  strokeTargetChar.value = null;
+  strokeFilter.value = { trackId, stage };
+  activeTab.value = "stroke";
 }
 
 export function jumpToStudyTrack(trackId, stage = "", skill = "reading") {

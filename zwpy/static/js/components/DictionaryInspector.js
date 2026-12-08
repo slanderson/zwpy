@@ -121,9 +121,8 @@ export function DictionaryInspector({ inputRef }) {
     ></div>
     <aside class=${`inspector-pane ${inspectorOpen.value ? "open" : ""}`}>
       <div class="inspector-header">
-        <strong style="font-size:15px;">Dictionary Inspector</strong>
+        <strong style="font-size:15px;">Dictionary</strong>
         <div style="display:flex; gap:6px; align-items:center;">
-          <span style="font-size:11.5px; color:var(--ink-muted);">Neutral lookup</span>
           <button
             class="btn btn-sm mobile-dict-toggle"
             onClick=${() => (inspectorOpen.value = false)}

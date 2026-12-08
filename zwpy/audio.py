@@ -13,6 +13,19 @@ from zwpy.config import get_audio_cache_dir
 
 DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural"
 
+# Per-(event_loop, asset_key) locks to prevent duplicate concurrent synthesis
+# racing on the same .mp3.tmp file during lookahead prefetching.
+_SYNTH_LOCKS: dict[tuple[int, str], asyncio.Lock] = {}
+
+
+def _get_synth_lock(asset_key: str) -> tuple[tuple[int, str], asyncio.Lock]:
+    loop_key = (id(asyncio.get_running_loop()), asset_key)
+    lock = _SYNTH_LOCKS.get(loop_key)
+    if lock is None:
+        lock = asyncio.Lock()
+        _SYNTH_LOCKS[loop_key] = lock
+    return loop_key, lock
+
 
 class AudioGenerationError(RuntimeError):
     """Raised when TTS synthesis fails (e.g. offline or upstream error)."""
@@ -65,22 +78,32 @@ async def ensure_audio_file_async(
     if out_path.exists() and out_path.stat().st_size > 0:
         return out_path
 
-    tmp_path = out_dir / f"{key}.mp3.tmp"
+    loop_key, lock = _get_synth_lock(key)
     try:
-        comm = edge_tts.Communicate(
-            cleaned,
-            voice=voice,
-            rate=_speed_to_rate(speed),
-        )
-        await comm.save(str(tmp_path))
-        if not tmp_path.exists() or tmp_path.stat().st_size == 0:
-            raise AudioGenerationError("TTS provider returned empty audio.")
-        tmp_path.replace(out_path)
-        return out_path
-    except Exception as exc:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-        raise AudioGenerationError(f"Failed to synthesize audio: {exc}") from exc
+        async with lock:
+            # Re-check after acquiring lock in case a concurrent request just finished
+            if out_path.exists() and out_path.stat().st_size > 0:
+                return out_path
+
+            tmp_path = out_dir / f"{key}.mp3.tmp"
+            try:
+                comm = edge_tts.Communicate(
+                    cleaned,
+                    voice=voice,
+                    rate=_speed_to_rate(speed),
+                )
+                await comm.save(str(tmp_path))
+                if not tmp_path.exists() or tmp_path.stat().st_size == 0:
+                    raise AudioGenerationError("TTS provider returned empty audio.")
+                tmp_path.replace(out_path)
+                return out_path
+            except Exception as exc:
+                if tmp_path.exists():
+                    tmp_path.unlink(missing_ok=True)
+                raise AudioGenerationError(f"Failed to synthesize audio: {exc}") from exc
+    finally:
+        if not lock.locked() and _SYNTH_LOCKS.get(loop_key) is lock:
+            _SYNTH_LOCKS.pop(loop_key, None)
 
 
 def ensure_audio_file(

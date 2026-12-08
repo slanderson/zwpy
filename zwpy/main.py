@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -21,6 +21,19 @@ def create_app() -> FastAPI:
         version="0.1.0",
         description="Personal concept-first Chinese learning web app",
     )
+
+    @app.middleware("http")
+    async def revalidate_app_assets(request: Request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if (
+            path == "/"
+            or path == "/static/styles.css"
+            or path == "/static/manifest.json"
+            or path.startswith("/static/js/")
+        ):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     app.include_router(api_v1_router)
 

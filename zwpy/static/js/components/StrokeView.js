@@ -5,10 +5,14 @@ import { api } from "../api.js";
 import {
   openConceptDetail,
   playAudio,
+  prefetchAudioUrls,
   showToast,
+  strokeFilter,
   strokeTargetChar,
   submitEvent,
 } from "../state.js";
+
+const AUDIO_PREFETCH_AHEAD = 4;
 
 /**
  * Tofu-Learn-style guided stroke practice using vendored HanziWriter
@@ -17,32 +21,43 @@ import {
 export function StrokeView() {
   const containerRef = useRef(null);
   const writerRef = useRef(null);
+  const lastAutoPlayedRef = useRef("");
 
+  const [trackId, setTrackId] = useState(strokeFilter.value.trackId || "");
+  const [stage, setStage] = useState(strokeFilter.value.stage || "");
   const [queue, setQueue] = useState(/** @type {any[]} */ ([]));
   const [queueIdx, setQueueIdx] = useState(0);
   const [currentChar, setCurrentChar] = useState(strokeTargetChar.value || "爱");
   const [charInfo, setCharInfo] = useState(/** @type {any} */ (null));
   const [customInput, setCustomInput] = useState("");
-  const [showOutline, setShowOutline] = useState(true);
+  const [showOutline, setShowOutline] = useState(false);
   const [highlightRadical, setHighlightRadical] = useState(true);
   const [mistakes, setMistakes] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [startedAt, setStartedAt] = useState(Date.now());
 
-  // Load writing queue on mount
+  // Sync external track/stage jumps from TracksView
+  useEffect(() => {
+    const f = strokeFilter.value;
+    if (f.trackId !== trackId) setTrackId(f.trackId);
+    if (f.stage !== stage) setStage(f.stage);
+  }, [strokeFilter.value]);
+
+  // Load writing queue whenever track/stage filter changes
   useEffect(() => {
     api
-      .getSession({ skill: "writing", limit: 20 })
+      .getSession({ skill: "writing", trackId, stage, limit: 20 })
       .then((res) => {
         const cards = res.cards || [];
         setQueue(cards);
+        setQueueIdx(0);
         if (!strokeTargetChar.value && cards.length > 0) {
           setCurrentChar(cards[0].char);
         }
       })
       .catch(() => {});
-  }, []);
+  }, [trackId, stage]);
 
   // React to external jumps (e.g. clicking "Practice Stroke" in Dictionary Inspector)
   useEffect(() => {
@@ -51,13 +66,36 @@ export function StrokeView() {
     }
   }, [strokeTargetChar.value]);
 
-  // Fetch character metadata
+  // Prefetch next N characters' audio in the writing queue
+  useEffect(() => {
+    if (!queue.length) return;
+    const urls = [];
+    for (let i = queueIdx; i < Math.min(queue.length, queueIdx + AUDIO_PREFETCH_AHEAD); i++) {
+      if (queue[i]?.audio_url) urls.push(queue[i].audio_url);
+    }
+    prefetchAudioUrls(urls);
+  }, [queue, queueIdx]);
+
+  // Fetch character metadata & auto-play audio on the front of each stroke card
   useEffect(() => {
     if (!currentChar) return;
+    let cancelled = false;
     api
       .getConcept(`char:${currentChar}`)
-      .then((d) => setCharInfo(d))
-      .catch(() => setCharInfo(null));
+      .then((d) => {
+        if (cancelled) return;
+        setCharInfo(d);
+        if (d?.audio_url && lastAutoPlayedRef.current !== currentChar) {
+          lastAutoPlayedRef.current = currentChar;
+          playAudio(d.audio_url, { silent: true });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCharInfo(null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [currentChar]);
 
   // Initialize HanziWriter with strict local charDataLoader
@@ -148,12 +186,23 @@ export function StrokeView() {
     }
   }
 
+  function selectQueueChar(index) {
+    const item = queue[index];
+    if (!item) return;
+    setQueueIdx(index);
+    strokeTargetChar.value = null;
+    if (item.audio_url) {
+      // Play inside user gesture handler so iOS Safari allows instant front-of-card audio
+      lastAutoPlayedRef.current = item.char;
+      playAudio(item.audio_url, { silent: true });
+    }
+    setCurrentChar(item.char);
+  }
+
   function nextInQueue() {
     if (queue.length > 0) {
       const next = (queueIdx + 1) % queue.length;
-      setQueueIdx(next);
-      strokeTargetChar.value = null;
-      setCurrentChar(queue[next].char);
+      selectQueueChar(next);
     } else {
       initWriter(currentChar, showOutline, highlightRadical);
     }
@@ -166,6 +215,7 @@ export function StrokeView() {
       showToast("Enter a Chinese character");
       return;
     }
+    lastAutoPlayedRef.current = "";
     strokeTargetChar.value = match;
     setCurrentChar(match);
     setCustomInput("");
@@ -176,11 +226,28 @@ export function StrokeView() {
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
-            <div style="font-size:20px; font-weight:600; display:flex; align-items:center; gap:10px;">
+            <div style="font-size:20px; font-weight:600; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <span>Stroke Practice</span>
               <span style="color:var(--accent);">${charInfo?.primary_pinyin || ""}</span>
               ${charInfo?.character?.stroke_count &&
               html`<span class="pill">${charInfo.character.stroke_count} strokes</span>`}
+              ${stage &&
+              html`
+                <span class="pill queued">
+                  Band ${stage}
+                  <button
+                    style="border:none; background:none; cursor:pointer; color:inherit; font-weight:700; padding:0 0 0 4px;"
+                    onClick=${() => {
+                      setTrackId("");
+                      setStage("");
+                      strokeFilter.value = { trackId: "", stage: "" };
+                    }}
+                    title="Clear writing band filter"
+                  >
+                    ×
+                  </button>
+                </span>
+              `}
             </div>
             <div style="font-size:13.5px; color:var(--ink-muted); margin-top:2px;">
               ${charInfo?.character?.etymology?.definition || "Draw strokes in order with mouse, trackpad, or touch"}
@@ -248,33 +315,6 @@ export function StrokeView() {
           </button>
         </div>
       </div>
-
-      ${queue.length > 0 &&
-      html`
-        <div class="panel" style="padding:14px 16px;">
-          <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:8px;">
-            HSK 3.0 Writing Queue (click any character to jump)
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            ${queue.map(
-              (c, i) => html`
-                <button
-                  key=${c.concept_key}
-                  class=${`btn btn-sm ${c.char === currentChar ? "btn-primary" : ""}`}
-                  style="font-family:var(--font-cjk); font-size:18px; min-width:40px;"
-                  onClick=${() => {
-                    setQueueIdx(i);
-                    strokeTargetChar.value = null;
-                    setCurrentChar(c.char);
-                  }}
-                >
-                  ${c.char}
-                </button>
-              `
-            )}
-          </div>
-        </div>
-      `}
     </div>
   `;
 }

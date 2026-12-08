@@ -35,9 +35,14 @@ def test_health_and_frontend_no_cdn(client):
 
     html_res = tc.get("/")
     assert html_res.status_code == 200
+    assert html_res.headers.get("cache-control") == "no-cache"
     assert "cdn.jsdelivr.net" not in html_res.text
     assert "unpkg.com" not in html_res.text
     assert "/static/vendor/preact.module.js" in html_res.text
+
+    js_res = tc.get("/static/js/app.js")
+    assert js_res.status_code == 200
+    assert js_res.headers.get("cache-control") == "no-cache"
 
 
 def test_dictionary_search_and_neutral_tap_lookup(client):
@@ -127,3 +132,96 @@ def test_local_hanzi_json_endpoint_serves_rad_strokes(client):
     assert len(data["strokes"]) == 10
     assert len(data["medians"]) == 10
     assert data["radStrokes"] == [0, 1, 2, 3]
+
+
+def test_session_button_previews_familiar_and_writing_stage_filter(client):
+    tc, _ = client
+    sess = tc.get("/api/v1/session", params={"skill": "reading", "limit": 3}).json()
+    assert sess["settings"]["show_familiar_button"] is True
+    card = sess["cards"][0]
+    previews = card["button_previews"]
+    assert previews["is_learning"] is True
+    assert previews["easy"]["graduates"] is True
+    assert previews["familiar"]["label"] == "21d"
+
+    # Grading 'again' returns learning state + updated step button_previews for in-session re-queueing
+    again_res = tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "concept_key": card["concept_key"],
+                    "skill": "reading",
+                    "event_type": "srs_review",
+                    "outcome": "again",
+                }
+            ]
+        },
+    ).json()
+    updated = again_res["updated"][0]
+    assert updated["card"]["fsrs_state"] == "learning"
+    assert updated["card"]["effective_due_at"] is not None
+    assert updated["button_previews"]["good"]["label"] == "10m"
+
+    # Grading 'familiar' graduates card to Review with >= 21d stability
+    fam_res = tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "concept_key": card["concept_key"],
+                    "skill": "reading",
+                    "event_type": "srs_review",
+                    "outcome": "familiar",
+                }
+            ]
+        },
+    ).json()
+    fam_updated = fam_res["updated"][0]
+    assert fam_updated["state"]["status"] == "known"
+    assert fam_updated["card"]["fsrs_state"] == "review"
+    assert fam_updated["card"]["stability"] >= 21.0
+
+    # Writing session respects stage filter (Band 1 vs Band 2 return distinct characters)
+    w1 = tc.get(
+        "/api/v1/session",
+        params={"skill": "writing", "track_id": "ref:hsk30_chars_writing", "stage": "1", "limit": 5},
+    ).json()
+    w2 = tc.get(
+        "/api/v1/session",
+        params={"skill": "writing", "track_id": "ref:hsk30_chars_writing", "stage": "2", "limit": 5},
+    ).json()
+    assert len(w1["cards"]) == 5 and len(w2["cards"]) == 5
+    assert {c["char"] for c in w1["cards"]}.isdisjoint({c["char"] for c in w2["cards"]})
+
+
+def test_audio_concurrent_synthesis_deduplicated_by_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import asyncio
+    from zwpy import audio
+
+    calls = 0
+
+    class FakeCommunicate:
+        def __init__(self, text: str, voice: str, rate: str):
+            self.text = text
+
+        async def save(self, out_file: str) -> None:
+            nonlocal calls
+            calls += 1
+            await asyncio.sleep(0.03)
+            Path(out_file).write_bytes(b"FAKE-MP3-DATA")
+
+    monkeypatch.setattr(audio.edge_tts, "Communicate", FakeCommunicate)
+
+    async def run_concurrent():
+        return await asyncio.gather(
+            *[
+                audio.ensure_audio_file_async("图书馆", cache_dir=tmp_path)
+                for _ in range(5)
+            ]
+        )
+
+    paths = asyncio.run(run_concurrent())
+    assert calls == 1
+    assert len(set(paths)) == 1
+    assert paths[0].exists() and paths[0].read_bytes() == b"FAKE-MP3-DATA"

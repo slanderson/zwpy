@@ -41,7 +41,14 @@ from zwpy.audio import (
 from zwpy.canon import is_hanzi, pinyin_num_to_marked
 from zwpy.config import get_audio_cache_dir
 from zwpy.db import get_settings, update_settings, utc_now_iso
-from zwpy.engine.replay import VALID_EVENT_TYPES, VALID_SKILLS, ingest_events_batch, replay_all
+from zwpy.engine.replay import (
+    VALID_EVENT_TYPES,
+    VALID_SKILLS,
+    ingest_events_batch,
+    parse_iso_utc,
+    preview_card_intervals,
+    replay_all,
+)
 from zwpy.engine.segment import lookup_at_index
 from zwpy.engine.session import build_study_session
 
@@ -306,14 +313,42 @@ def post_events(
         payload.append(ev.model_dump())
 
     results = ingest_events_batch(conn, payload)
-    return {
-        "ingested": len(payload),
-        "updated": [
+    desired_retention = float(get_settings(conn).get("desired_retention", 0.9))
+    updated_out = []
+    for r in results:
+        card_out = None
+        previews_out = None
+        if r.card:
+            card_out = {
+                "fsrs_state": r.card.fsrs_state,
+                "step": r.card.step,
+                "stability": r.card.stability,
+                "difficulty": r.card.difficulty,
+                "fsrs_due_at": r.card.fsrs_due_at,
+                "effective_due_at": r.card.effective_due_at,
+                "last_review_at": r.card.last_review_at,
+                "reps": r.card.reps,
+                "lapses": r.card.lapses,
+            }
+            preview_now = (
+                parse_iso_utc(r.card.effective_due_at)
+                if r.card.effective_due_at
+                and r.card.fsrs_state in ("learning", "relearning")
+                else None
+            )
+            previews_out = preview_card_intervals(
+                r.card,
+                prior_familiarity=bool(r.state.prior_familiarity),
+                desired_retention=desired_retention,
+                now_utc=preview_now,
+            )
+        updated_out.append(
             {
                 "concept_key": r.state.concept_key,
                 "skill": r.state.skill,
                 "state": {
                     "status": r.state.status,
+                    "fsrs_state": r.card.fsrs_state if r.card else "new",
                     "mastery_score": r.state.mastery_score,
                     "srs_active": bool(r.state.srs_active),
                     "prior_familiarity": bool(r.state.prior_familiarity),
@@ -321,22 +356,13 @@ def post_events(
                     "friction_count": r.state.friction_count,
                     "last_exposed_at": r.state.last_exposed_at,
                 },
-                "card": (
-                    {
-                        "fsrs_state": r.card.fsrs_state,
-                        "stability": r.card.stability,
-                        "difficulty": r.card.difficulty,
-                        "fsrs_due_at": r.card.fsrs_due_at,
-                        "effective_due_at": r.card.effective_due_at,
-                        "reps": r.card.reps,
-                        "lapses": r.card.lapses,
-                    }
-                    if r.card
-                    else None
-                ),
+                "card": card_out,
+                "button_previews": previews_out,
             }
-            for r in results
-        ],
+        )
+    return {
+        "ingested": len(payload),
+        "updated": updated_out,
     }
 
 

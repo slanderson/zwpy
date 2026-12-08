@@ -21,6 +21,7 @@ DEFAULT_USER_SETTINGS: dict[str, Any] = {
     "active_stage": "1",
     "tts_voice": "zh-CN-XiaoxiaoNeural",
     "tts_speed": 1.0,
+    "show_familiar_button": True,
 }
 
 MIGRATIONS: list[tuple[int, str, str]] = [

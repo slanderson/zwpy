@@ -389,7 +389,37 @@ body {
 .btn-hard { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 .btn-good { background: #dcfce7; border-color: #86efac; color: #166534; }
 .btn-easy { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.btn-familiar { background: #ccfbf1; border-color: #5eead4; color: #115e59; }
 .btn-retire { background: var(--purple-soft); border-color: #c4b5fd; color: var(--purple); }
+
+.btn-grade {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.grade-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.grade-ivl {
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.collapsible-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--ink);
+  flex-wrap: wrap;
+}
 
 .kbd {
   font-family: var(--font-mono);

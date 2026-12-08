@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from zwpy.db import get_settings
 from zwpy.engine.mastery import RETIRE_SUGGEST_STABILITY_DAYS
+from zwpy.engine.replay import preview_card_intervals
 
 
 def compute_study_day_window(
@@ -46,6 +47,9 @@ def _hydrate_lexeme_card(
     queue_bucket: str,
     state_row: dict[str, Any] | None,
     card_row: dict[str, Any] | None,
+    *,
+    desired_retention: float = 0.9,
+    now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
     lx = conn.execute(
         """
@@ -67,6 +71,12 @@ def _hydrate_lexeme_card(
 
     stability = card_row["stability"] if card_row else None
     prior_fam = bool(state_row["prior_familiarity"]) if state_row else False
+    previews = preview_card_intervals(
+        card_row,
+        prior_familiarity=prior_fam,
+        desired_retention=desired_retention,
+        now_utc=now_utc,
+    )
 
     return {
         "concept_key": lx["concept_key"],
@@ -87,6 +97,7 @@ def _hydrate_lexeme_card(
         "note_md": note_row["note_md"] if note_row else "",
         "state": {
             "status": state_row["status"] if state_row else "unseen",
+            "fsrs_state": previews["fsrs_state"],
             "mastery_score": state_row["mastery_score"] if state_row else 0.0,
             "srs_active": bool(state_row["srs_active"]) if state_row else False,
             "prior_familiarity": prior_fam,
@@ -99,6 +110,7 @@ def _hydrate_lexeme_card(
                 stability is not None and stability >= RETIRE_SUGGEST_STABILITY_DAYS
             ),
         },
+        "button_previews": previews,
         "audio_text": lx["simplified"],
     }
 
@@ -110,7 +122,11 @@ def _hydrate_char_card(
     queue_bucket: str,
     state_row: dict[str, Any] | None,
     card_row: dict[str, Any] | None,
+    *,
+    desired_retention: float = 0.9,
+    now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
+    _ = desired_retention, now_utc
     ch = conn.execute(
         """
         SELECT ch.concept_key, ch.char, ch.readings_json, ch.trad_variants_json,
@@ -175,6 +191,7 @@ def build_study_session(
 
     daily_new_limit = int(settings.get("daily_new_limit", 20))
     daily_review_limit = int(settings.get("daily_review_limit", 100))
+    desired_retention = float(settings.get("desired_retention", 0.9))
 
     # Count today's active reviews & newly started cards for this skill
     reviews_today = conn.execute(
@@ -211,7 +228,7 @@ def build_study_session(
     # 1. Due active SRS cards (prioritize normal learning/reviews, then prior-familiarity refresh cards)
     due_rows = conn.execute(
         """
-        SELECT css.*, sc.fsrs_state, sc.stability, sc.difficulty,
+        SELECT css.*, sc.fsrs_state, sc.step, sc.stability, sc.difficulty,
                sc.fsrs_due_at, sc.effective_due_at, sc.last_review_at, sc.reps, sc.lapses
         FROM concept_skill_state css
         JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
@@ -230,7 +247,16 @@ def build_study_session(
     for row in due_rows:
         rd = dict(row)
         bucket = "refresh" if rd["prior_familiarity"] else "due"
-        card = hydrate(conn, rd["concept_key"], skill, bucket, rd, rd)
+        card = hydrate(
+            conn,
+            rd["concept_key"],
+            skill,
+            bucket,
+            rd,
+            rd,
+            desired_retention=desired_retention,
+            now_utc=now,
+        )
         if card:
             cards.append(card)
             included_keys.add(rd["concept_key"])
@@ -274,7 +300,16 @@ def build_study_session(
             ckey = r["concept_key"]
             if ckey in included_keys:
                 continue
-            card = hydrate(conn, ckey, skill, "new", None, None)
+            card = hydrate(
+                conn,
+                ckey,
+                skill,
+                "new",
+                None,
+                None,
+                desired_retention=desired_retention,
+                now_utc=now,
+            )
             if card:
                 cards.append(card)
                 included_keys.add(ckey)
@@ -304,6 +339,9 @@ def build_study_session(
         "skill": skill,
         "track_id": active_track,
         "stage": active_stage,
+        "settings": {
+            "show_familiar_button": bool(settings.get("show_familiar_button", True)),
+        },
         "counts": {
             "due_total": total_due,
             "refresh_due": total_refresh,

@@ -7,6 +7,7 @@ by `(occurred_at, event_id)` using FSRS with `enable_fuzzing=False`.
 
 from __future__ import annotations
 
+import copy
 import json
 import sqlite3
 import uuid
@@ -18,6 +19,8 @@ import fsrs
 
 from zwpy.db import get_settings, utc_now_iso
 from zwpy.engine.mastery import (
+    FAMILIAR_MAX_DIFFICULTY,
+    FAMILIAR_STABILITY_FLOOR_DAYS,
     KNOWN_MIN_REPS,
     KNOWN_MIN_STABILITY_DAYS,
     PASSIVE_MASTERY_BOOST,
@@ -63,6 +66,108 @@ _STATE_TO_STR: dict[fsrs.State, str] = {
     fsrs.State.Review: "review",
     fsrs.State.Relearning: "relearning",
 }
+
+_STR_TO_STATE: dict[str, fsrs.State] = {v: k for k, v in _STATE_TO_STR.items()}
+
+
+def _interval_days_for_stability(scheduler: fsrs.Scheduler, stability: float) -> int:
+    """Compute whole-day interval from stability respecting scheduler desired_retention."""
+    next_ivl = getattr(scheduler, "_next_interval", None)
+    if callable(next_ivl):
+        return max(1, int(next_ivl(stability=stability)))
+    return max(1, round(stability))
+
+
+def format_interval_short(delta: timedelta) -> str:
+    """Format a scheduling delta concisely for button labels ('1m', '10m', '8d', '2.1mo')."""
+    secs = max(0.0, delta.total_seconds())
+    if secs < 60:
+        return "<1m"
+    if secs < 3600:
+        return f"{max(1, round(secs / 60))}m"
+    if secs < 86400:
+        return f"{max(1, round(secs / 3600))}h"
+    days = secs / 86400.0
+    if days < 45:
+        return f"{max(1, round(days))}d"
+    if days < 365:
+        months = round(days / 30.0, 1)
+        s = f"{months:.1f}".rstrip("0").rstrip(".")
+        return f"{s}mo"
+    years = round(days / 365.0, 1)
+    s = f"{years:.1f}".rstrip("0").rstrip(".")
+    return f"{s}y"
+
+
+def _apply_review_step(
+    scheduler: fsrs.Scheduler,
+    card: fsrs.Card,
+    outcome: str,
+    occurred_dt: datetime,
+    *,
+    had_prior_familiarity: bool,
+    duration_ms: int | None = None,
+) -> tuple[fsrs.Card, fsrs.Rating, bool, bool] | None:
+    """Apply one active review outcome to an fsrs.Card.
+
+    Returns (updated_card, rating, is_familiar, clear_prior_familiarity), or None if unknown outcome.
+    Shared by replay_events() and preview_card_intervals() so previews never drift.
+    """
+    is_familiar = outcome == "familiar"
+    rating = fsrs.Rating.Good if is_familiar else _RATING_MAP.get(outcome)
+    if rating is None:
+        return None
+
+    next_card, _log = scheduler.review_card(
+        copy.deepcopy(card),
+        rating,
+        review_datetime=occurred_dt,
+        review_duration=duration_ms,
+    )
+
+    clear_prior = False
+    if is_familiar:
+        boosted = max(next_card.stability or 0.0, FAMILIAR_STABILITY_FLOOR_DAYS)
+        base_diff = (
+            next_card.difficulty
+            if next_card.difficulty is not None
+            else FAMILIAR_MAX_DIFFICULTY
+        )
+        capped_diff = min(base_diff, FAMILIAR_MAX_DIFFICULTY)
+        ivl_days = _interval_days_for_stability(scheduler, boosted)
+        next_card = fsrs.Card(
+            card_id=next_card.card_id,
+            state=fsrs.State.Review,
+            step=None,
+            stability=boosted,
+            difficulty=capped_diff,
+            due=occurred_dt + timedelta(days=ivl_days),
+            last_review=occurred_dt,
+        )
+        clear_prior = True
+    elif rating in (fsrs.Rating.Again, fsrs.Rating.Hard):
+        clear_prior = True
+    elif had_prior_familiarity and rating in (fsrs.Rating.Good, fsrs.Rating.Easy):
+        # Fast-track rusty prior-knowledge words on first successful recall!
+        target_stab = (
+            PRIOR_FAMILIARITY_EASY_STABILITY_DAYS
+            if rating == fsrs.Rating.Easy
+            else PRIOR_FAMILIARITY_GOOD_STABILITY_DAYS
+        )
+        boosted = max(next_card.stability or 0.0, target_stab)
+        ivl_days = _interval_days_for_stability(scheduler, boosted)
+        next_card = fsrs.Card(
+            card_id=next_card.card_id,
+            state=fsrs.State.Review,
+            step=None,
+            stability=boosted,
+            difficulty=next_card.difficulty,
+            due=occurred_dt + timedelta(days=ivl_days),
+            last_review=occurred_dt,
+        )
+        clear_prior = True
+
+    return (next_card, rating, is_familiar, clear_prior)
 
 
 def parse_iso_utc(ts: str) -> datetime:
@@ -247,49 +352,31 @@ def replay_events(
             continue
 
         if etype in ("srs_review", "stroke_quiz"):
-            rating = _RATING_MAP.get(outcome)
-            if rating is None:
-                continue
-
             if card is None:
                 card = fsrs.Card(due=occurred_dt)
 
             had_prior_familiarity = bool(state.prior_familiarity == 1 and reps == 0)
-            was_review_before = reps > 0
+            was_in_review_state = card.state == fsrs.State.Review
 
-            # Run deterministic FSRS step
-            card, _log = scheduler.review_card(
+            step_res = _apply_review_step(
+                scheduler,
                 card,
-                rating,
-                review_datetime=occurred_dt,
-                review_duration=ev.get("duration_ms"),
+                outcome,
+                occurred_dt,
+                had_prior_familiarity=had_prior_familiarity,
+                duration_ms=ev.get("duration_ms"),
             )
+            if step_res is None:
+                continue
+
+            card, rating, is_familiar, clear_prior = step_res
             reps += 1
 
             if rating == fsrs.Rating.Again:
                 state.friction_count += 1
-                if was_review_before:
+                if was_in_review_state:
                     lapses += 1
-                state.prior_familiarity = 0
-            elif rating == fsrs.Rating.Hard:
-                state.prior_familiarity = 0
-            elif had_prior_familiarity and rating in (fsrs.Rating.Good, fsrs.Rating.Easy):
-                # Fast-track rusty prior-knowledge words on first successful recall!
-                target_stab = (
-                    PRIOR_FAMILIARITY_EASY_STABILITY_DAYS
-                    if rating == fsrs.Rating.Easy
-                    else PRIOR_FAMILIARITY_GOOD_STABILITY_DAYS
-                )
-                boosted = max(card.stability or 0.0, target_stab)
-                card = fsrs.Card(
-                    card_id=card.card_id,
-                    state=fsrs.State.Review,
-                    step=None,
-                    stability=boosted,
-                    difficulty=card.difficulty,
-                    due=occurred_dt + timedelta(days=round(boosted)),
-                    last_review=occurred_dt,
-                )
+            if clear_prior:
                 state.prior_familiarity = 0
 
             state.srs_active = 1
@@ -309,7 +396,7 @@ def replay_events(
             if (
                 rating in (fsrs.Rating.Good, fsrs.Rating.Easy)
                 and (card.stability or 0.0) >= KNOWN_MIN_STABILITY_DAYS
-                and (reps >= KNOWN_MIN_REPS or had_prior_familiarity)
+                and (reps >= KNOWN_MIN_REPS or had_prior_familiarity or is_familiar)
             ):
                 state.status = "known"
             else:
@@ -332,6 +419,86 @@ def replay_events(
         )
 
     return ReplayResult(state=state, card=card_proj)
+
+
+def preview_card_intervals(
+    card_data: dict[str, Any] | SrsCardProjection | None,
+    *,
+    prior_familiarity: bool = False,
+    desired_retention: float = 0.9,
+    now_utc: datetime | None = None,
+) -> dict[str, Any]:
+    """Simulate next intervals for Again/Hard/Good/Easy/Familiar without persisting."""
+    now = now_utc or datetime.now(timezone.utc)
+    scheduler = fsrs.Scheduler(
+        desired_retention=desired_retention,
+        enable_fuzzing=False,
+    )
+
+    if card_data is None:
+        fsrs_state_str = "new"
+        reps = 0
+        card = fsrs.Card(due=now)
+    else:
+        if isinstance(card_data, SrsCardProjection):
+            c_state = card_data.fsrs_state
+            c_step = card_data.step
+            c_stab = card_data.stability
+            c_diff = card_data.difficulty
+            c_due = card_data.fsrs_due_at
+            c_last = card_data.last_review_at
+            reps = card_data.reps
+        else:
+            c_state = card_data.get("fsrs_state") or "new"
+            c_step = card_data.get("step")
+            c_stab = card_data.get("stability")
+            c_diff = card_data.get("difficulty")
+            c_due = card_data.get("fsrs_due_at")
+            c_last = card_data.get("last_review_at")
+            reps = int(card_data.get("reps") or 0)
+
+        if reps == 0 and c_stab is None:
+            fsrs_state_str = "new"
+            card = fsrs.Card(due=now)
+        else:
+            fsrs_state_str = c_state
+            st_enum = _STR_TO_STATE.get(c_state, fsrs.State.Learning)
+            step_val = None if st_enum == fsrs.State.Review else (c_step if c_step is not None else 0)
+            card = fsrs.Card(
+                state=st_enum,
+                step=step_val,
+                stability=c_stab,
+                difficulty=c_diff,
+                due=parse_iso_utc(c_due) if c_due else now,
+                last_review=parse_iso_utc(c_last) if c_last else None,
+            )
+
+    had_prior = bool(prior_familiarity and reps == 0)
+    is_learning = fsrs_state_str in ("new", "learning", "relearning")
+
+    out: dict[str, Any] = {
+        "is_learning": is_learning,
+        "fsrs_state": fsrs_state_str,
+    }
+    for outcome in ("again", "hard", "good", "easy", "familiar"):
+        step_res = _apply_review_step(
+            scheduler,
+            card,
+            outcome,
+            now,
+            had_prior_familiarity=had_prior,
+        )
+        if step_res is None:
+            continue
+        next_card, _rating, _is_fam, _clear = step_res
+        delta = (next_card.due - now) if next_card.due else timedelta(0)
+        out[outcome] = {
+            "label": format_interval_short(delta),
+            "seconds": max(0, int(round(delta.total_seconds()))),
+            "graduates": bool(is_learning and next_card.state == fsrs.State.Review),
+            "next_state": _STATE_TO_STR.get(next_card.state, "learning"),
+        }
+    return out
 
 
 def _save_projection(conn: sqlite3.Connection, result: ReplayResult) -> None:

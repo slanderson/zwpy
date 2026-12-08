@@ -3,8 +3,8 @@ import { useEffect, useState } from "preact/hooks";
 import { html } from "../html.js";
 import { api } from "../api.js";
 import {
-  activeTab,
   jumpToStrokePractice,
+  jumpToStrokeTrack,
   jumpToStudyTrack,
   openConceptDetail,
   showToast,
@@ -13,10 +13,15 @@ import {
 } from "../state.js";
 import { StatusPill } from "./StatusPill.js";
 
+const PRIMARY_TRACK_ORDER = ["ref:hsk30_vocab_revised", "ref:hsk30_chars_writing"];
+
 export function TracksView() {
   const [tracks, setTracks] = useState(/** @type {any[]} */ ([]));
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState(/** @type {{trackId: string, stage: string, skill: string} | null} */ (null));
+  const [showOtherTracks, setShowOtherTracks] = useState(false);
+  const [selected, setSelected] = useState(
+    /** @type {{trackId: string, stage: string, skill: string} | null} */ (null)
+  );
   const [items, setItems] = useState(/** @type {any[]} */ ([]));
   const [itemsTotal, setItemsTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -106,17 +111,119 @@ export function TracksView() {
     showToast(`Updated "${item.display}" → ${outcome}`);
   }
 
+  function renderTrackCard(tr) {
+    const isWritingTrack = tr.track_id === "ref:hsk30_chars_writing";
+    return html`
+      <div key=${tr.track_id} class="track-card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <div>
+            <strong style="font-size:16px;">${tr.name}</strong>
+            <span style="margin-left:8px; font-size:12.5px; color:var(--ink-muted);">${tr.description}</span>
+          </div>
+          <span class="pill">${tr.track_id}</span>
+        </div>
+
+        ${(tr.stages || []).length === 0 &&
+        html`<div style="font-size:13px; color:var(--ink-muted); padding:8px 0;">No items in this track yet.</div>`}
+
+        ${(tr.stages || []).map((st) => {
+          const total = st.total || 1;
+          const pct = (n) => `${((n || 0) / total) * 100}%`;
+          const isLex = st.target_skill === "reading";
+          const isWrite = st.target_skill === "writing";
+          const stageLabel = isWritingTrack ? `Band ${st.stage}` : `Level ${st.stage}`;
+          return html`
+            <div key=${`${tr.track_id}:${st.stage}`} class="stage-row">
+              <div>
+                <strong>${stageLabel}</strong>
+                <div style="font-size:12px; color:var(--ink-muted);">${st.total} items</div>
+              </div>
+
+              <div>
+                <div class="progress-bar" title="Retired / Known / Learning / Refresh">
+                  <div class="seg-retired" style=${{ width: pct(st.retired) }}></div>
+                  <div class="seg-known" style=${{ width: pct(st.known) }}></div>
+                  <div class="seg-learning" style=${{ width: pct(st.learning) }}></div>
+                  <div class="seg-refresh" style=${{ width: pct(st.refresh) }}></div>
+                </div>
+                <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
+                  <span>Retired: ${st.retired}</span>
+                  <span>Known: ${st.known}</span>
+                  <span>Learning: ${st.learning}</span>
+                  <span>Refresh: ${st.refresh}</span>
+                  <span>Unseen: ${st.unseen}</span>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button
+                  class="btn btn-sm"
+                  onClick=${() =>
+                    setSelected({ trackId: tr.track_id, stage: st.stage, skill: st.target_skill })
+                  }
+                >
+                  Browse
+                </button>
+                ${(isLex || isWrite) &&
+                html`
+                  <button
+                    class="btn btn-sm btn-primary"
+                    onClick=${() =>
+                      isWrite
+                        ? jumpToStrokeTrack(tr.track_id, st.stage)
+                        : jumpToStudyTrack(tr.track_id, st.stage, "reading")
+                    }
+                  >
+                    Study
+                  </button>
+                `}
+                ${isLex &&
+                st.unseen > 0 &&
+                html`
+                  <button
+                    class="btn btn-sm btn-retire"
+                    disabled=${busyKey === `${tr.track_id}:${st.stage}:retire`}
+                    onClick=${() =>
+                      runBulk(
+                        tr.track_id,
+                        st.stage,
+                        st.target_skill,
+                        "retire",
+                        `Retired ${stageLabel}`
+                      )
+                    }
+                    title="Mark all unseen words in this level as Known & Retired"
+                  >
+                    ✓ Retire Level
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+        })}
+      </div>
+    `;
+  }
+
   if (loading) {
     return html`<div class="panel">Loading curriculum tracks...</div>`;
   }
+
+  const primaryTracks = PRIMARY_TRACK_ORDER.map((id) =>
+    tracks.find((t) => t.track_id === id)
+  ).filter(Boolean);
+  const customTracks = tracks.filter((t) => t.is_custom);
+  const secondaryTracks = tracks.filter(
+    (t) => !t.is_custom && !PRIMARY_TRACK_ORDER.includes(t.track_id)
+  );
 
   return html`
     <div>
       <div class="panel" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
-          <h2 style="margin:0; font-size:18px;">Curriculum Tracks & Fast Onboarding</h2>
+          <h2 style="margin:0; font-size:18px;">HSK 3.0 Curriculum Tracks</h2>
           <p style="margin:4px 0 0; font-size:13.5px; color:var(--ink-muted);">
-            Returning from HSK 2.0 Levels 4–5? Use <strong>Queue Refresh</strong> to fast-track rusty words (Good = 21d, Easy = 60d, or 1-tap Retire), or <strong>Retire Level</strong> for solid basics.
+            Mastery is shared globally across all tracks. Study your core HSK 3.0 vocabulary and writing tracks below, or expand legacy/reference syllabi at the bottom.
           </p>
         </div>
         <form onSubmit=${createCustom} style="display:flex; gap:6px;">
@@ -222,110 +329,34 @@ export function TracksView() {
         </div>
       `}
 
-      ${tracks.map(
-        (tr) => html`
-          <div key=${tr.track_id} class="track-card">
-            <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-              <div>
-                <strong style="font-size:16px;">${tr.name}</strong>
-                <span style="margin-left:8px; font-size:12.5px; color:var(--ink-muted);">${tr.description}</span>
-              </div>
-              <span class="pill">${tr.track_id}</span>
-            </div>
+      ${primaryTracks.map((tr) => renderTrackCard(tr))}
 
-            ${(tr.stages || []).map((st) => {
-              const total = st.total || 1;
-              const pct = (n) => `${((n || 0) / total) * 100}%`;
-              const isLex = st.target_skill === "reading";
-              const isWrite = st.target_skill === "writing";
-              return html`
-                <div key=${`${tr.track_id}:${st.stage}`} class="stage-row">
-                  <div>
-                    <strong>Level ${st.stage}</strong>
-                    <div style="font-size:12px; color:var(--ink-muted);">${st.total} items</div>
-                  </div>
+      ${customTracks.length > 0 &&
+      html`
+        <div style="margin:18px 0 8px; font-size:12.5px; font-weight:600; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.04em;">
+          Custom Lists
+        </div>
+        ${customTracks.map((tr) => renderTrackCard(tr))}
+      `}
 
-                  <div>
-                    <div class="progress-bar" title="Retired / Known / Learning / Refresh">
-                      <div class="seg-retired" style=${{ width: pct(st.retired) }}></div>
-                      <div class="seg-known" style=${{ width: pct(st.known) }}></div>
-                      <div class="seg-learning" style=${{ width: pct(st.learning) }}></div>
-                      <div class="seg-refresh" style=${{ width: pct(st.refresh) }}></div>
-                    </div>
-                    <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
-                      <span>Retired: ${st.retired}</span>
-                      <span>Known: ${st.known}</span>
-                      <span>Learning: ${st.learning}</span>
-                      <span>Refresh: ${st.refresh}</span>
-                      <span>Unseen: ${st.unseen}</span>
-                    </div>
-                  </div>
-
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button
-                      class="btn btn-sm"
-                      onClick=${() =>
-                        setSelected({ trackId: tr.track_id, stage: st.stage, skill: st.target_skill })
-                      }
-                    >
-                      Browse
-                    </button>
-                    ${(isLex || isWrite) &&
-                    html`
-                      <button
-                        class="btn btn-sm btn-primary"
-                        onClick=${() =>
-                          isWrite
-                            ? (activeTab.value = "stroke")
-                            : jumpToStudyTrack(tr.track_id, st.stage, "reading")
-                        }
-                      >
-                        Study
-                      </button>
-                    `}
-                    ${isLex &&
-                    st.unseen > 0 &&
-                    html`
-                      <button
-                        class="btn btn-sm"
-                        disabled=${busyKey === `${tr.track_id}:${st.stage}:refresh`}
-                        onClick=${() =>
-                          runBulk(
-                            tr.track_id,
-                            st.stage,
-                            st.target_skill,
-                            "refresh",
-                            `Queued Level ${st.stage} for Refresh`
-                          )
-                        }
-                        title="Queue unseen words in this level with Prior Knowledge fast-track"
-                      >
-                        ↻ Queue Refresh
-                      </button>
-                      <button
-                        class="btn btn-sm btn-retire"
-                        disabled=${busyKey === `${tr.track_id}:${st.stage}:retire`}
-                        onClick=${() =>
-                          runBulk(
-                            tr.track_id,
-                            st.stage,
-                            st.target_skill,
-                            "retire",
-                            `Retired Level ${st.stage}`
-                          )
-                        }
-                        title="Mark all unseen words in this level as Known & Retired"
-                      >
-                        ✓ Retire Level
-                      </button>
-                    `}
-                  </div>
-                </div>
-              `;
-            })}
-          </div>
-        `
-      )}
+      ${secondaryTracks.length > 0 &&
+      html`
+        <div style="margin-top:18px;">
+          <button
+            class="btn btn-sm btn-ghost collapsible-toggle"
+            onClick=${() => setShowOtherTracks((v) => !v)}
+            aria-expanded=${showOtherTracks}
+          >
+            <span>${showOtherTracks ? "▾" : "▸"}</span>
+            <span>Other & Legacy Tracks (${secondaryTracks.length})</span>
+            <span style="font-size:12px; color:var(--ink-muted); font-weight:400;">
+              HSK 2.0, HSK 3.0 (2021), Reading Chars, Grammar
+            </span>
+          </button>
+          ${showOtherTracks &&
+          html`<div style="margin-top:10px;">${secondaryTracks.map((tr) => renderTrackCard(tr))}</div>`}
+        </div>
+      `}
     </div>
   `;
 }

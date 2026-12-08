@@ -1,14 +1,22 @@
 """Tests for deterministic event replay, FSRS isolation, undo, and prior-familiarity."""
 
+from datetime import datetime, timezone
 from pathlib import Path
 
 from zwpy.db import open_user_db
 from zwpy.engine.mastery import (
+    FAMILIAR_MAX_DIFFICULTY,
+    FAMILIAR_STABILITY_FLOOR_DAYS,
     PRIOR_FAMILIARITY_EASY_STABILITY_DAYS,
     PRIOR_FAMILIARITY_GOOD_STABILITY_DAYS,
     REENTRY_INITIAL_STABILITY_DAYS,
 )
-from zwpy.engine.replay import ingest_events_batch, replay_all, replay_events
+from zwpy.engine.replay import (
+    ingest_events_batch,
+    preview_card_intervals,
+    replay_all,
+    replay_events,
+)
 
 KEY = "lex:图书馆|圖書館|tu2 shu1 guan3"
 
@@ -295,3 +303,184 @@ def test_retired_reentry_and_passive_context_seen_isolation():
     assert with_passive.card.fsrs_due_at == base.card.fsrs_due_at
     assert with_passive.card.effective_due_at > base.card.effective_due_at
     assert with_passive.state.exposure_count == 2  # 1 review + 1 deduplicated passive
+
+
+def test_familiar_action_graduates_with_floor_and_cap_and_is_retractable():
+    # Brand-new card marked Familiar -> Review state, S >= 21d, D <= 3.0, status == known
+    res_new = replay_events(
+        KEY,
+        "reading",
+        [
+            {
+                "event_id": "f1",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "familiar",
+                "occurred_at": "2026-12-01T08:00:00Z",
+            }
+        ],
+    )
+    assert res_new.state.status == "known"
+    assert res_new.state.srs_active == 1
+    assert res_new.card is not None
+    assert res_new.card.fsrs_state == "review"
+    assert (res_new.card.stability or 0.0) >= FAMILIAR_STABILITY_FLOOR_DAYS
+    assert (res_new.card.difficulty or 99.0) <= FAMILIAR_MAX_DIFFICULTY
+
+    # Card reviewed normally first (Learning), then marked Familiar -> still graduates cleanly
+    res_after_learning = replay_events(
+        KEY,
+        "reading",
+        [
+            {
+                "event_id": "e1",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "again",
+                "occurred_at": "2026-12-01T08:00:00Z",
+            },
+            {
+                "event_id": "e2",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "familiar",
+                "occurred_at": "2026-12-01T08:05:00Z",
+            },
+        ],
+    )
+    assert res_after_learning.state.status == "known"
+    assert res_after_learning.card is not None
+    assert res_after_learning.card.fsrs_state == "review"
+    assert (res_after_learning.card.stability or 0.0) >= FAMILIAR_STABILITY_FLOOR_DAYS
+    assert (res_after_learning.card.difficulty or 99.0) <= FAMILIAR_MAX_DIFFICULTY
+
+    # Retracting the familiar event cleanly restores the prior Learning state
+    res_undone = replay_events(
+        KEY,
+        "reading",
+        [
+            {
+                "event_id": "e1",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "again",
+                "occurred_at": "2026-12-01T08:00:00Z",
+            },
+            {
+                "event_id": "e2",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "familiar",
+                "occurred_at": "2026-12-01T08:05:00Z",
+            },
+            {
+                "event_id": "e3",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "retract",
+                "retracted_event_id": "e2",
+                "outcome": "undo",
+                "occurred_at": "2026-12-01T08:06:00Z",
+            },
+        ],
+    )
+    assert res_undone.state.status == "learning"
+    assert res_undone.card is not None
+    assert res_undone.card.fsrs_state == "learning"
+    assert res_undone.card.reps == 1
+
+
+def test_lapses_only_count_post_graduation_again():
+    # Again during initial Learning should NOT count as a lapse
+    res_learning = replay_events(
+        KEY,
+        "reading",
+        [
+            {
+                "event_id": "e1",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "good",
+                "occurred_at": "2026-12-01T08:00:00Z",
+            },
+            {
+                "event_id": "e2",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "again",
+                "occurred_at": "2026-12-01T08:10:00Z",
+            },
+        ],
+    )
+    assert res_learning.card is not None
+    assert res_learning.card.lapses == 0
+
+    # Graduating to Review, then hitting Again -> counts 1 lapse
+    res_lapsed = replay_events(
+        KEY,
+        "reading",
+        [
+            {
+                "event_id": "e1",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "easy",
+                "occurred_at": "2026-12-01T08:00:00Z",
+            },
+            {
+                "event_id": "e2",
+                "concept_key": KEY,
+                "skill": "reading",
+                "event_type": "srs_review",
+                "outcome": "again",
+                "occurred_at": "2026-12-09T08:00:00Z",
+            },
+        ],
+    )
+    assert res_lapsed.card is not None
+    assert res_lapsed.card.lapses == 1
+    assert res_lapsed.card.fsrs_state == "relearning"
+
+
+def test_preview_card_intervals_for_new_and_review_cards():
+    t0 = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+    new_prev = preview_card_intervals(None, desired_retention=0.9, now_utc=t0)
+    assert new_prev["is_learning"] is True
+    assert new_prev["again"]["label"] == "1m"
+    assert new_prev["good"]["label"] == "10m"
+    assert new_prev["good"]["graduates"] is False
+    assert new_prev["easy"]["label"] == "8d"
+    assert new_prev["easy"]["graduates"] is True
+    assert new_prev["familiar"]["label"] == "21d"
+    assert new_prev["familiar"]["graduates"] is True
+
+    # Review card S=10d, D=5.0 reviewed 10d later
+    t1 = datetime(2026, 12, 11, 8, 0, tzinfo=timezone.utc)
+    rev_prev = preview_card_intervals(
+        {
+            "fsrs_state": "review",
+            "step": None,
+            "stability": 10.0,
+            "difficulty": 5.0,
+            "fsrs_due_at": "2026-12-11T08:00:00.000000Z",
+            "last_review_at": "2026-12-01T08:00:00.000000Z",
+            "reps": 3,
+        },
+        desired_retention=0.9,
+        now_utc=t1,
+    )
+    assert rev_prev["is_learning"] is False
+    assert rev_prev["again"]["label"] == "10m"
+    assert rev_prev["hard"]["label"] == "23d"
+    assert rev_prev["good"]["label"] == "32d"
+    assert rev_prev["easy"]["label"] == "1.7mo"
+    # Familiar on a card whose Good is already 32d must never shrink it below 32d
+    assert rev_prev["familiar"]["label"] == "32d"

@@ -13,6 +13,13 @@ from __future__ import annotations
 PRIOR_FAMILIARITY_GOOD_STABILITY_DAYS = 21.0
 PRIOR_FAMILIARITY_EASY_STABILITY_DAYS = 60.0
 
+# First-class "Familiar" (gentle maintenance review) button heuristics.
+# Graduates the card to Review with a stability floor and low difficulty cap so
+# rusty-but-familiar words stay in SRS on a slow cadence instead of fresh-learner
+# pace or full retirement. Freely tunable anytime via replay_all().
+FAMILIAR_STABILITY_FLOOR_DAYS = 21.0
+FAMILIAR_MAX_DIFFICULTY = 3.0
+
 # Stability & repetition thresholds for status transitions
 KNOWN_MIN_STABILITY_DAYS = 14.0
 KNOWN_MIN_REPS = 2

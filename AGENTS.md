@@ -1,9 +1,9 @@
 # zwpy — Project Guidelines for Agents
 
-## Current Project Phase: Pre-Users Prototype
-- **No real users yet**: There is currently no real or valuable user study data in `user.db` (dev or prod).
-- **Change schemas & data freely**: Backwards compatibility, legacy shims, and data-preserving migrations for `user.db` are **not important right now**. Prefer clean, simple designs and recreate/reset `user.db` freely rather than carrying migration debt.
-- **When real use begins**: The user will explicitly tell you before using `zwpy` as a bona fide user. Before that milestone, automated off-site backups of `/var/lib/zwpy/user.db` (plus a verified restore test) must be put in place, and this note should be updated so real user data is preserved going forward.
+## Current Project Phase: Early Dogfooding (Best-Effort Data Preservation)
+- **Active personal use has begun**: The user is dogfooding prod (`/var/lib/zwpy/user.db`) and prefers not to lose study progress. Automated daily backups are live (`zwpy-backup.timer` → `slanderson/zwpy-backups` + 30 local `.db.gz` snapshots in `/var/backups/zwpy/`).
+- **Best-effort preservation, no architectural lock-in**: Do **not** casually wipe prod `user.db`, and put reasonable effort into migrating existing `exposure_events`, `user_notes`, and `user_settings` when schemas evolve. However, we are still early — do **not** let early schema choices lock us into bad designs or permanent legacy shims. Clean redesigns with pragmatic one-off migration scripts (even if slightly imperfect on minor metadata) are preferred over carrying long-term compatibility debt.
+- **Safe workflow**: Always test schema/replay/`ref.db` changes against a fresh `./scripts/clone-prod-db.sh` copy on dev first, verify `check-orphans` before deploying `--sync-ref`, and ensure a fresh prod backup exists before risky prod migrations.
 
 ## Auth & Multi-User Direction
 - Single-user password auth (no public signup/enrollment flow), implemented behind `zwpy/auth.py` and `zwpy/api/deps.py:get_current_user`.

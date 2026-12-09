@@ -95,13 +95,15 @@ function saveQueue(q) {
 export async function flushEventQueue() {
   const queue = loadQueue();
   pendingQueueCount.value = queue.length;
-  if (!queue.length) return;
+  if (!queue.length) return true;
   try {
     const res = await api.postEvents(queue);
     saveQueue([]);
     mergeStates(res.updated || []);
+    return true;
   } catch {
     // Keep queued for next online / visibilitychange / action flush
+    return false;
   }
 }
 
@@ -111,20 +113,43 @@ export async function submitEvent(event) {
     occurred_at: event.occurred_at || new Date().toISOString(),
     ...event,
   };
-  try {
-    const res = await api.postEvents([fullEvent]);
-    mergeStates(res.updated || []);
-    return { ok: true, event: fullEvent, updated: res.updated || [] };
-  } catch (err) {
-    if (err && err.status === 401) {
+  const queued = loadQueue();
+  const batch = queued.length ? [...queued, fullEvent] : [fullEvent];
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await api.postEvents(batch);
+      if (queued.length) saveQueue([]);
+      const allUpdated = res.updated || [];
+      mergeStates(allUpdated);
+      const matching = allUpdated.filter(
+        (u) => u.concept_key === fullEvent.concept_key && u.skill === fullEvent.skill
+      );
+      return {
+        ok: true,
+        event: fullEvent,
+        updated: matching.length ? matching : allUpdated,
+        allUpdated,
+      };
+    } catch (err) {
+      if (err && err.status === 401) {
+        return { ok: false, event: fullEvent, updated: [] };
+      }
+      // Retry once quickly on transient mobile/HTTP2 network blips before queuing offline
+      if (attempt === 0 && (!err || err.status == null || err.status >= 500)) {
+        await new Promise((r) => setTimeout(r, 300));
+        continue;
+      }
+      const q = loadQueue();
+      if (!q.some((e) => e.event_id === fullEvent.event_id)) {
+        q.push(fullEvent);
+        saveQueue(q);
+      }
+      showToast("Saved offline — will sync when online");
       return { ok: false, event: fullEvent, updated: [] };
     }
-    const q = loadQueue();
-    q.push(fullEvent);
-    saveQueue(q);
-    showToast("Saved offline — will sync when online");
-    return { ok: false, event: fullEvent, updated: [] };
   }
+  return { ok: false, event: fullEvent, updated: [] };
 }
 
 // Single reusable <audio> element unlocked by direct user gesture on iOS Safari

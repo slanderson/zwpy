@@ -10,6 +10,7 @@ export function setUnauthorizedHandler(fn) {
 async function request(path, options = {}) {
   const res = await fetch(path, {
     credentials: "same-origin",
+    cache: "no-store",
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });

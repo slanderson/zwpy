@@ -1,7 +1,7 @@
 // @ts-check
 import { useEffect, useRef, useState } from "preact/hooks";
 import { api } from "./api.js";
-import { prefetchAudioUrls, showToast, submitEvent, uuid4 } from "./state.js";
+import { flushEventQueue, prefetchAudioUrls, showToast, submitEvent, uuid4 } from "./state.js";
 
 const INTRA_DAY_REQUEUE_MAX_MS = 20 * 60 * 1000; // Re-queue learning/relearning cards due within 20 min
 const AUDIO_PREFETCH_AHEAD = 4;
@@ -80,6 +80,7 @@ export function useSessionQueue({
   const newQueueRef = useRef(newQueue);
   const learningQueueRef = useRef(learningQueue);
   const retiredKeysRef = useRef(new Set());
+  const needsBackfillRef = useRef(false);
 
   activeEntryRef.current = activeEntry;
   dueQueueRef.current = dueQueue;
@@ -90,6 +91,7 @@ export function useSessionQueue({
     const seq = ++sessionSeqRef.current;
     setLoading(true);
     try {
+      await flushEventQueue();
       const data = await api.getSession({ skill, trackId: tid, stage: stg });
       if (seq !== sessionSeqRef.current) return;
       const fetched = data.cards || [];
@@ -107,6 +109,7 @@ export function useSessionQueue({
       setBackfilling(false);
       retractedIdsRef.current.clear();
       retiredKeysRef.current.clear();
+      needsBackfillRef.current = false;
     } catch (err) {
       showToast(`Could not load session: ${err.message}`);
     } finally {
@@ -254,11 +257,52 @@ export function useSessionQueue({
     if (didFinishCard) setCompletedToday((n) => n + 1);
     if (isRetiringNew) {
       retiredKeysRef.current.add(gradedCard.concept_key);
+      needsBackfillRef.current = true;
       if (!next.entry) setBackfilling(true);
     }
     setCardStartedAt(now);
     if (onCardAdvance && next.entry?.card) {
       onCardAdvance(next.entry.card, { fromUserGesture: true });
+    }
+
+    async function backfillNewCards() {
+      try {
+        const fresh = await api.getSession({ skill, trackId, stage });
+        if (seqAtSubmit !== sessionSeqRef.current || retractedIdsRef.current.has(eventId)) {
+          return;
+        }
+        const seen = new Set(retiredKeysRef.current);
+        if (activeEntryRef.current?.card?.concept_key) {
+          seen.add(activeEntryRef.current.card.concept_key);
+        }
+        for (const c of dueQueueRef.current) seen.add(c.concept_key);
+        for (const c of newQueueRef.current) seen.add(c.concept_key);
+        for (const item of learningQueueRef.current) seen.add(item.card.concept_key);
+
+        const replacements = (fresh.cards || []).filter(
+          (c) => c.queue_bucket === "new" && !seen.has(c.concept_key)
+        );
+        if (replacements.length > 0) {
+          if (!activeEntryRef.current) {
+            const [first, ...rest] = replacements;
+            setActiveEntry({ card: first, source: "new" });
+            setNewQueue((q) => [...q, ...rest]);
+            setCardStartedAt(Date.now());
+            if (onCardAdvance) onCardAdvance(first, { fromUserGesture: false });
+          } else {
+            setNewQueue((q) => {
+              const existing = new Set(q.map((c) => c.concept_key));
+              const toAdd = replacements.filter((c) => !existing.has(c.concept_key));
+              return toAdd.length ? [...q, ...toAdd] : q;
+            });
+          }
+        }
+        needsBackfillRef.current = false;
+      } catch {
+        // Keep needsBackfillRef true so next online submit retries backfill
+      } finally {
+        if (seqAtSubmit === sessionSeqRef.current) setBackfilling(false);
+      }
     }
 
     const res = await submitEvent(ev);
@@ -272,45 +316,16 @@ export function useSessionQueue({
     const display = gradedCard.simplified || gradedCard.char || "";
     if (isRetire) {
       showToast(`Retired "${display}" (known, off SRS)`);
-      if (isRetiringNew) {
-        try {
-          const fresh = await api.getSession({ skill, trackId, stage });
-          if (seqAtSubmit !== sessionSeqRef.current || retractedIdsRef.current.has(eventId)) {
-            return res;
-          }
-          const seen = new Set(retiredKeysRef.current);
-          if (activeEntryRef.current?.card?.concept_key) {
-            seen.add(activeEntryRef.current.card.concept_key);
-          }
-          for (const c of dueQueueRef.current) seen.add(c.concept_key);
-          for (const c of newQueueRef.current) seen.add(c.concept_key);
-          for (const item of learningQueueRef.current) seen.add(item.card.concept_key);
-
-          const replacements = (fresh.cards || []).filter(
-            (c) => c.queue_bucket === "new" && !seen.has(c.concept_key)
-          );
-          if (replacements.length > 0) {
-            if (!activeEntryRef.current) {
-              const [first, ...rest] = replacements;
-              setActiveEntry({ card: first, source: "new" });
-              setNewQueue((q) => [...q, ...rest]);
-              setCardStartedAt(Date.now());
-              if (onCardAdvance) onCardAdvance(first, { fromUserGesture: false });
-            } else {
-              setNewQueue((q) => {
-                const existing = new Set(q.map((c) => c.concept_key));
-                const toAdd = replacements.filter((c) => !existing.has(c.concept_key));
-                return toAdd.length ? [...q, ...toAdd] : q;
-              });
-            }
-          }
-        } catch {
-          // Offline or transient error: skip immediate backfill
-        } finally {
-          if (seqAtSubmit === sessionSeqRef.current) setBackfilling(false);
-        }
+      if (res.ok && needsBackfillRef.current) {
+        await backfillNewCards();
+      } else if (isRetiringNew) {
+        setBackfilling(false);
       }
       return res;
+    }
+
+    if (res.ok && needsBackfillRef.current) {
+      backfillNewCards();
     }
 
     if (isFamiliar) {

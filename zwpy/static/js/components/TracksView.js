@@ -4,8 +4,6 @@ import { html } from "../html.js";
 import { api } from "../api.js";
 import {
   jumpToStrokePractice,
-  jumpToStrokeTrack,
-  jumpToStudyTrack,
   openConceptDetail,
   showToast,
   stateVersion,
@@ -28,6 +26,14 @@ export function TracksView() {
   const [searchText, setSearchText] = useState("");
   const [newTrackName, setNewTrackName] = useState("");
   const [busyKey, setBusyKey] = useState("");
+  const [openMenuKey, setOpenMenuKey] = useState(/** @type {string | null} */ (null));
+
+  useEffect(() => {
+    if (!openMenuKey) return;
+    const close = () => setOpenMenuKey(null);
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, [openMenuKey]);
 
   async function loadTracks() {
     try {
@@ -132,10 +138,54 @@ export function TracksView() {
           const isLex = st.target_skill === "reading";
           const isWrite = st.target_skill === "writing";
           const stageLabel = isWritingTrack ? `Band ${st.stage}` : `Level ${st.stage}`;
+          const menuKey = `${tr.track_id}:${st.stage}`;
+          const canRetire = (isLex || isWrite) && st.unseen > 0;
           return html`
-            <div key=${`${tr.track_id}:${st.stage}`} class="stage-row">
+            <div key=${menuKey} class="stage-row">
               <div>
-                <strong>${stageLabel}</strong>
+                <div class="stage-header">
+                  <strong>${stageLabel}</strong>
+                  ${canRetire &&
+                  html`
+                    <div class="stage-menu-wrap" onClick=${(e) => e.stopPropagation()}>
+                      <button
+                        class="btn btn-sm btn-ghost stage-more-btn"
+                        aria-label="More options for ${stageLabel}"
+                        aria-expanded=${openMenuKey === menuKey}
+                        title="More options"
+                        onClick=${() => setOpenMenuKey(openMenuKey === menuKey ? null : menuKey)}
+                      >
+                        ⋯
+                      </button>
+                      ${openMenuKey === menuKey &&
+                      html`
+                        <div class="stage-menu" role="menu">
+                          <button
+                            class="stage-menu-item danger"
+                            role="menuitem"
+                            disabled=${busyKey === `${menuKey}:retire`}
+                            onClick=${() => {
+                              setOpenMenuKey(null);
+                              const ok = window.confirm(
+                                `Are you sure you want to retire all ${st.unseen} unseen items in ${tr.name} (${stageLabel})? They will be marked retired and excluded from SRS.`
+                              );
+                              if (!ok) return;
+                              runBulk(
+                                tr.track_id,
+                                st.stage,
+                                st.target_skill,
+                                "retire",
+                                `Retired ${stageLabel}`
+                              );
+                            }}
+                          >
+                            ✓ Retire ${stageLabel} (${st.unseen} unseen)…
+                          </button>
+                        </div>
+                      `}
+                    </div>
+                  `}
+                </div>
                 <div style="font-size:12px; color:var(--ink-muted);">${st.total} items</div>
               </div>
 
@@ -164,39 +214,6 @@ export function TracksView() {
                 >
                   Browse
                 </button>
-                ${(isLex || isWrite) &&
-                html`
-                  <button
-                    class="btn btn-sm btn-primary"
-                    onClick=${() =>
-                      isWrite
-                        ? jumpToStrokeTrack(tr.track_id, st.stage)
-                        : jumpToStudyTrack(tr.track_id, st.stage, "reading")
-                    }
-                  >
-                    Study
-                  </button>
-                `}
-                ${isLex &&
-                st.unseen > 0 &&
-                html`
-                  <button
-                    class="btn btn-sm btn-retire"
-                    disabled=${busyKey === `${tr.track_id}:${st.stage}:retire`}
-                    onClick=${() =>
-                      runBulk(
-                        tr.track_id,
-                        st.stage,
-                        st.target_skill,
-                        "retire",
-                        `Retired ${stageLabel}`
-                      )
-                    }
-                    title="Mark all unseen words in this level as Known & Retired"
-                  >
-                    ✓ Retire Level
-                  </button>
-                `}
               </div>
             </div>
           `;

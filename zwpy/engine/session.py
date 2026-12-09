@@ -126,7 +126,6 @@ def _hydrate_char_card(
     desired_retention: float = 0.9,
     now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
-    _ = desired_retention, now_utc
     ch = conn.execute(
         """
         SELECT ch.concept_key, ch.char, ch.readings_json, ch.trad_variants_json,
@@ -141,6 +140,14 @@ def _hydrate_char_card(
     if not ch:
         return None
     etym = json.loads(ch["etymology_json"])
+    stability = card_row["stability"] if card_row else None
+    prior_fam = bool(state_row["prior_familiarity"]) if state_row else False
+    previews = preview_card_intervals(
+        card_row,
+        prior_familiarity=prior_fam,
+        desired_retention=desired_retention,
+        now_utc=now_utc,
+    )
     return {
         "concept_key": ch["concept_key"],
         "kind": "char",
@@ -158,13 +165,20 @@ def _hydrate_char_card(
         "badges": json.loads(ch["badges_json"]),
         "state": {
             "status": state_row["status"] if state_row else "unseen",
+            "fsrs_state": previews["fsrs_state"],
             "mastery_score": state_row["mastery_score"] if state_row else 0.0,
             "srs_active": bool(state_row["srs_active"]) if state_row else False,
-            "prior_familiarity": bool(state_row["prior_familiarity"]) if state_row else False,
+            "prior_familiarity": prior_fam,
+            "exposure_count": state_row["exposure_count"] if state_row else 0,
             "reps": card_row["reps"] if card_row else 0,
-            "stability": card_row["stability"] if card_row else None,
+            "lapses": card_row["lapses"] if card_row else 0,
+            "stability": stability,
             "effective_due_at": card_row["effective_due_at"] if card_row else None,
+            "suggest_retire": bool(
+                stability is not None and stability >= RETIRE_SUGGEST_STABILITY_DAYS
+            ),
         },
+        "button_previews": previews,
         "audio_text": ch["char"],
     }
 
@@ -175,10 +189,10 @@ def build_study_session(
     skill: str = "reading",
     track_id: str | None = None,
     stage: str | None = None,
-    limit: int = 30,
+    limit: int | None = None,
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
-    """Build a batch-fetched study session with due reviews, refresh cards, and new cards."""
+    """Build today's full study session (due reviews, refresh cards, and daily new cards)."""
     settings = get_settings(conn)
     now = now_utc or datetime.now(timezone.utc)
     now_iso = _format_utc(now)
@@ -189,8 +203,14 @@ def build_study_session(
     )
     day_start_iso = _format_utc(day_start)
 
-    daily_new_limit = int(settings.get("daily_new_limit", 20))
-    daily_review_limit = int(settings.get("daily_review_limit", 100))
+    if skill == "writing":
+        daily_new_limit = int(settings.get("writing_daily_new_limit", 5))
+        daily_review_limit = int(
+            settings.get("writing_daily_review_limit", settings.get("daily_review_limit", 100))
+        )
+    else:
+        daily_new_limit = int(settings.get("daily_new_limit", 20))
+        daily_review_limit = int(settings.get("daily_review_limit", 100))
     desired_retention = float(settings.get("desired_retention", 0.9))
 
     # Count today's active reviews & newly started cards for this skill
@@ -205,6 +225,37 @@ def build_study_session(
           )
         """,
         (skill, day_start_iso),
+    ).fetchone()[0]
+
+    # Unique cards finished today (graduated to Review due after now, or retired on a card)
+    completed_today = conn.execute(
+        """
+        SELECT COUNT(DISTINCT e.concept_key)
+        FROM exposure_events e
+        JOIN concept_skill_state css
+            ON css.concept_key = e.concept_key AND css.skill = e.skill
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = e.concept_key AND sc.skill = e.skill
+        WHERE e.skill = ?
+          AND (
+              e.event_type IN ('srs_review', 'stroke_quiz')
+              OR (
+                  e.event_type = 'manual_status'
+                  AND e.outcome = 'retired'
+                  AND e.prompt_type != 'bulk_track_action'
+              )
+          )
+          AND e.occurred_at >= ?
+          AND e.event_id NOT IN (
+              SELECT retracted_event_id FROM exposure_events
+              WHERE event_type = 'retract' AND retracted_event_id IS NOT NULL
+          )
+          AND (
+              css.status = 'retired'
+              OR (sc.fsrs_state = 'review' AND (sc.effective_due_at IS NULL OR sc.effective_due_at > ?))
+          )
+        """,
+        (skill, day_start_iso, now_iso),
     ).fetchone()[0]
 
     new_today = conn.execute(
@@ -224,6 +275,7 @@ def build_study_session(
 
     remaining_reviews = max(0, daily_review_limit - reviews_today)
     remaining_new = max(0, daily_new_limit - new_today)
+    effective_limit = min(limit, 500) if limit is not None else min(remaining_reviews + remaining_new, 500)
 
     # 1. Due active SRS cards (prioritize normal learning/reviews, then prior-familiarity refresh cards)
     due_rows = conn.execute(
@@ -237,7 +289,7 @@ def build_study_session(
         ORDER BY css.prior_familiarity ASC, COALESCE(sc.effective_due_at, '') ASC
         LIMIT ?
         """,
-        (skill, now_iso, min(limit, remaining_reviews)),
+        (skill, now_iso, min(effective_limit, remaining_reviews)),
     ).fetchall()
 
     cards: list[dict[str, Any]] = []
@@ -268,7 +320,7 @@ def build_study_session(
         else settings.get("active_track_id", "ref:hsk30_vocab_revised")
     )
     active_stage = stage
-    new_slots = min(max(0, limit - len(cards)), remaining_new)
+    new_slots = min(max(0, effective_limit - len(cards)), remaining_new)
 
     if new_slots > 0 and active_track:
         is_user_track = active_track.startswith("usr:")
@@ -295,7 +347,7 @@ def build_study_session(
         ).fetchall()
 
         for r in new_rows:
-            if len(cards) >= limit:
+            if len(cards) >= effective_limit:
                 break
             ckey = r["concept_key"]
             if ckey in included_keys:
@@ -346,6 +398,7 @@ def build_study_session(
             "due_total": total_due,
             "refresh_due": total_refresh,
             "reviews_today": reviews_today,
+            "completed_today": completed_today,
             "new_today": new_today,
             "daily_new_limit": daily_new_limit,
             "returned": len(cards),

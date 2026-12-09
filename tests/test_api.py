@@ -194,6 +194,79 @@ def test_session_button_previews_familiar_and_writing_stage_filter(client):
     ).json()
     assert len(w1["cards"]) == 5 and len(w2["cards"]) == 5
     assert {c["char"] for c in w1["cards"]}.isdisjoint({c["char"] for c in w2["cards"]})
+    # Writing cards also carry full FSRS button_previews
+    assert w1["cards"][0]["button_previews"]["familiar"]["label"] == "21d"
+
+
+def test_full_day_session_defaults_20_reading_and_5_writing(client):
+    tc, _ = client
+    # Omitting limit returns the entire day's allowance: 20 new reading, 5 new writing
+    r_sess = tc.get("/api/v1/session", params={"skill": "reading"}).json()
+    assert r_sess["counts"]["daily_new_limit"] == 20
+    assert len(r_sess["cards"]) == 20
+
+    w_sess = tc.get("/api/v1/session", params={"skill": "writing"}).json()
+    assert w_sess["counts"]["daily_new_limit"] == 5
+    assert len(w_sess["cards"]) == 5
+
+    # Limits are configurable via PATCH /api/v1/settings
+    patch = tc.patch("/api/v1/settings", json={"updates": {"writing_daily_new_limit": 8}})
+    assert patch.status_code == 200
+    w_sess2 = tc.get("/api/v1/session", params={"skill": "writing"}).json()
+    assert w_sess2["counts"]["daily_new_limit"] == 8
+    assert len(w_sess2["cards"]) == 8
+
+
+def test_completed_today_only_counts_finished_cards(client):
+    tc, _ = client
+    sess = tc.get("/api/v1/session", params={"skill": "reading"}).json()
+    c1, c2 = sess["cards"][0]["concept_key"], sess["cards"][1]["concept_key"]
+    assert sess["counts"]["completed_today"] == 0
+
+    # 1st Good on new card stays in Learning (10m) -> NOT counted as finished today
+    tc.post(
+        "/api/v1/events",
+        json={"events": [{"concept_key": c1, "skill": "reading", "event_type": "srs_review", "outcome": "good"}]},
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["completed_today"] == 0
+
+    # 2nd Good graduates c1 to Review (2d) -> now counts as 1 finished card (not 2!)
+    tc.post(
+        "/api/v1/events",
+        json={"events": [{"concept_key": c1, "skill": "reading", "event_type": "srs_review", "outcome": "good"}]},
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["completed_today"] == 1
+
+    # Retiring c2 directly on a card counts as finished -> 2
+    tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "concept_key": c2,
+                    "skill": "reading",
+                    "event_type": "manual_status",
+                    "prompt_type": "flashcard_hanzi",
+                    "outcome": "retired",
+                }
+            ]
+        },
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["completed_today"] == 2
+
+    # Lapsing c1 (Again -> Relearning) drops it out of finished until Relearning concludes
+    tc.post(
+        "/api/v1/events",
+        json={"events": [{"concept_key": c1, "skill": "reading", "event_type": "srs_review", "outcome": "again"}]},
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["completed_today"] == 1
+
+    # Passing Relearning (Good -> Review) brings it back to 2
+    tc.post(
+        "/api/v1/events",
+        json={"events": [{"concept_key": c1, "skill": "reading", "event_type": "srs_review", "outcome": "good"}]},
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["completed_today"] == 2
 
 
 def test_audio_concurrent_synthesis_deduplicated_by_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

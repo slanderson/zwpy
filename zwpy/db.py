@@ -16,6 +16,8 @@ DEFAULT_USER_SETTINGS: dict[str, Any] = {
     "desired_retention": 0.9,
     "daily_new_limit": 20,
     "daily_review_limit": 100,
+    "writing_daily_new_limit": 5,
+    "writing_daily_review_limit": 100,
     "script_preference": "simplified",
     "active_track_id": "ref:hsk30_vocab_revised",
     "active_stage": "1",

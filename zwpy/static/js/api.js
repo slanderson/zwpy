@@ -47,8 +47,9 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ updates }),
     }),
-  getSession: ({ skill = "reading", trackId = "", stage = "", limit = 30 } = {}) => {
-    const params = new URLSearchParams({ skill, limit: String(limit) });
+  getSession: ({ skill = "reading", trackId = "", stage = "", limit = null } = {}) => {
+    const params = new URLSearchParams({ skill });
+    if (limit != null) params.set("limit", String(limit));
     if (trackId) params.set("track_id", trackId);
     if (stage) params.set("stage", stage);
     return request(`/api/v1/session?${params.toString()}`);

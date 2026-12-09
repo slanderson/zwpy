@@ -280,7 +280,7 @@ def get_session(
     skill: str = Query("reading"),
     track_id: str | None = Query(None),
     stage: str | None = Query(None),
-    limit: int = Query(30, ge=1, le=100),
+    limit: int | None = Query(None, ge=1, le=500),
     user: dict[str, Any] = Depends(get_current_user),
     conn: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, Any]:

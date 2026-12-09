@@ -346,8 +346,9 @@ def build_study_session(
             params,
         ).fetchall()
 
+        added_new = 0
         for r in new_rows:
-            if len(cards) >= effective_limit:
+            if added_new >= new_slots or len(cards) >= effective_limit:
                 break
             ckey = r["concept_key"]
             if ckey in included_keys:
@@ -365,6 +366,7 @@ def build_study_session(
             if card:
                 cards.append(card)
                 included_keys.add(ckey)
+                added_new += 1
 
     # Summary stats for UI header
     total_due = conn.execute(

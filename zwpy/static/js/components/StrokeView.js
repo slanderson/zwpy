@@ -23,6 +23,7 @@ export function StrokeView() {
   const containerRef = useRef(null);
   const writerRef = useRef(null);
   const lastAutoPlayedRef = useRef("");
+  const highlightRadicalRef = useRef(true);
 
   const [trackId, setTrackId] = useState(strokeFilter.value.trackId || "");
   const [stage, setStage] = useState(strokeFilter.value.stage || "");
@@ -167,7 +168,7 @@ export function StrokeView() {
       showOutline: false,
       showCharacter: false,
       strokeColor: "#1f242c",
-      radicalColor: highlightRadical ? "#b83b2a" : "#1f242c",
+      radicalColor: highlightRadicalRef.current ? "#b83b2a" : "#1f242c",
       outlineColor: "#d6d0c4",
       drawingColor: "#1f242c",
       drawingWidth: 16,
@@ -200,7 +201,7 @@ export function StrokeView() {
         setCompleted(true);
       },
     });
-  }, [currentChar, highlightRadical, retrySeq]);
+  }, [currentChar, retrySeq]);
 
   function toggleOutline() {
     setShowOutline((prev) => {
@@ -210,6 +211,17 @@ export function StrokeView() {
         if (writerRef.current) writerRef.current.showOutline();
       } else if (writerRef.current) {
         writerRef.current.hideOutline();
+      }
+      return next;
+    });
+  }
+
+  function toggleRadicalColor() {
+    setHighlightRadical((prev) => {
+      const next = !prev;
+      highlightRadicalRef.current = next;
+      if (writerRef.current && typeof writerRef.current.updateColor === "function") {
+        writerRef.current.updateColor("radicalColor", next ? "#b83b2a" : "#1f242c");
       }
       return next;
     });
@@ -474,21 +486,64 @@ export function StrokeView() {
           ${loadError &&
           html`<div style="text-align:center; color:var(--accent); margin-top:10px; font-size:13.5px;">${loadError}</div>`}
 
-          <div style="text-align:center; margin-top:12px; font-size:13.5px; color:var(--ink-muted);">
+          <div style="text-align:center; margin-top:10px; font-size:13.5px; color:var(--ink-muted);">
             ${completed
               ? html`<strong style="color:var(--green);">✓ Completed! (${mistakes} mistake${mistakes === 1 ? "" : "s"})</strong>`
               : html`Mistakes: <strong>${mistakes}</strong> · Draw stroke by stroke (hints appear after 2 misses)`}
           </div>
+
+          ${!isFreePractice &&
+          completed &&
+          html`
+            <div style="margin-top:12px;">
+              <div class="grade-row">
+                <button
+                  class=${`btn btn-grade btn-again ${suggestedGrade === "again" ? "btn-suggested" : ""}`}
+                  onClick=${() => submitStrokeGrade("again")}
+                >
+                  <span class="grade-label">Again <span class="kbd">1</span></span>
+                  ${previews?.again?.label &&
+                  html`<span class="grade-ivl">${previews.again.label}</span>`}
+                </button>
+                <button
+                  class=${`btn btn-grade btn-hard ${suggestedGrade === "hard" ? "btn-suggested" : ""}`}
+                  onClick=${() => submitStrokeGrade("hard")}
+                >
+                  <span class="grade-label">Hard <span class="kbd">2</span></span>
+                  ${previews?.hard?.label &&
+                  html`<span class="grade-ivl">${previews.hard.label}</span>`}
+                </button>
+                <button
+                  class=${`btn btn-grade btn-good ${suggestedGrade === "good" ? "btn-suggested" : ""}`}
+                  onClick=${() => submitStrokeGrade("good")}
+                >
+                  <span class="grade-label">Good <span class="kbd">3</span></span>
+                  ${previews?.good?.label &&
+                  html`<span class="grade-ivl">${previews.good.label}</span>`}
+                </button>
+                <button
+                  class=${`btn btn-grade btn-easy ${suggestedGrade === "easy" ? "btn-suggested" : ""}`}
+                  onClick=${() => submitStrokeGrade("easy")}
+                  title=${isEarlyGraduate
+                    ? "Easy — skip remaining learning steps and graduate to Review (4)"
+                    : "Easy (4)"}
+                >
+                  <span class="grade-label">
+                    ${isEarlyGraduate ? "Graduate" : "Easy"} <span class="kbd">4</span>
+                  </span>
+                  ${previews?.easy?.label &&
+                  html`<span class="grade-ivl">${previews.easy.label}</span>`}
+                </button>
+              </div>
+            </div>
+          `}
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px;">
             <button class="btn btn-sm" onClick=${animateStroke}>▶ Animate Order</button>
             <button class="btn btn-sm" onClick=${toggleOutline}>
               ${showOutline ? "Hide Outline" : "Show Outline"}
             </button>
-            <button
-              class="btn btn-sm"
-              onClick=${() => setHighlightRadical((v) => !v)}
-            >
+            <button class="btn btn-sm" onClick=${toggleRadicalColor}>
               ${highlightRadical ? "Radical Color: On" : "Radical Color: Off"}
             </button>
             <button
@@ -507,49 +562,7 @@ export function StrokeView() {
 
           ${!isFreePractice &&
           html`
-            <div class="card-actions" style="margin-top:16px;">
-              ${completed &&
-              html`
-                <div class="grade-row">
-                  <button
-                    class=${`btn btn-grade btn-again ${suggestedGrade === "again" ? "btn-suggested" : ""}`}
-                    onClick=${() => submitStrokeGrade("again")}
-                  >
-                    <span class="grade-label">Again <span class="kbd">1</span></span>
-                    ${previews?.again?.label &&
-                    html`<span class="grade-ivl">${previews.again.label}</span>`}
-                  </button>
-                  <button
-                    class=${`btn btn-grade btn-hard ${suggestedGrade === "hard" ? "btn-suggested" : ""}`}
-                    onClick=${() => submitStrokeGrade("hard")}
-                  >
-                    <span class="grade-label">Hard <span class="kbd">2</span></span>
-                    ${previews?.hard?.label &&
-                    html`<span class="grade-ivl">${previews.hard.label}</span>`}
-                  </button>
-                  <button
-                    class=${`btn btn-grade btn-good ${suggestedGrade === "good" ? "btn-suggested" : ""}`}
-                    onClick=${() => submitStrokeGrade("good")}
-                  >
-                    <span class="grade-label">Good <span class="kbd">3</span></span>
-                    ${previews?.good?.label &&
-                    html`<span class="grade-ivl">${previews.good.label}</span>`}
-                  </button>
-                  <button
-                    class=${`btn btn-grade btn-easy ${suggestedGrade === "easy" ? "btn-suggested" : ""}`}
-                    onClick=${() => submitStrokeGrade("easy")}
-                    title=${isEarlyGraduate
-                      ? "Easy — skip remaining learning steps and graduate to Review (4)"
-                      : "Easy (4)"}
-                  >
-                    <span class="grade-label">
-                      ${isEarlyGraduate ? "Graduate" : "Easy"} <span class="kbd">4</span>
-                    </span>
-                    ${previews?.easy?.label &&
-                    html`<span class="grade-ivl">${previews.easy.label}</span>`}
-                  </button>
-                </div>
-              `}
+            <div class="card-actions" style="margin-top:12px; padding-top:10px;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <button
                   class="btn btn-sm btn-ghost"

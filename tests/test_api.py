@@ -216,6 +216,23 @@ def test_full_day_session_defaults_20_reading_and_5_writing(client):
     assert w_sess2["counts"]["daily_new_limit"] == 8
     assert len(w_sess2["cards"]) == 8
 
+    # Regression: due cards must NEVER inflate the number of new cards returned
+    # Mark 2 chars as queued/due (not counted as new_today) -> new cards must still equal 8, not 10
+    tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {"concept_key": "char:爱", "skill": "writing", "event_type": "manual_status", "outcome": "queued"},
+                {"concept_key": "char:八", "skill": "writing", "event_type": "manual_status", "outcome": "queued"},
+            ]
+        },
+    )
+    w_sess3 = tc.get("/api/v1/session", params={"skill": "writing"}).json()
+    due_cards = [c for c in w_sess3["cards"] if c["queue_bucket"] != "new"]
+    new_cards = [c for c in w_sess3["cards"] if c["queue_bucket"] == "new"]
+    assert len(due_cards) == 2
+    assert len(new_cards) == 8
+
 
 def test_completed_today_only_counts_finished_cards(client):
     tc, _ = client

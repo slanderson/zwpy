@@ -105,16 +105,57 @@ export function TracksView() {
     }
   }
 
-  async function setSingleStatus(item, outcome, meta = {}) {
+  async function queueSingleSrs(item) {
     await submitEvent({
       concept_key: item.concept_key,
       skill: item.target_skill || "reading",
       event_type: "manual_status",
       prompt_type: "track_browser",
-      outcome,
-      meta,
+      outcome: "queued",
     });
-    showToast(`Updated "${item.display}" → ${outcome}`);
+    showToast(`Added "${item.display}" to SRS queue`);
+  }
+
+  async function unretireSingle(item) {
+    await submitEvent({
+      concept_key: item.concept_key,
+      skill: item.target_skill || "reading",
+      event_type: "manual_status",
+      prompt_type: "track_browser",
+      outcome: "unretired",
+    });
+    showToast(`Un-retired "${item.display}" — restored previous state`);
+  }
+
+  async function markSingleFamiliar(item) {
+    const ok = window.confirm(
+      `Mark "${item.display}" as Familiar? It will graduate to a gentle 21-day review cadence.`
+    );
+    if (!ok) return;
+    const sk = item.target_skill || "reading";
+    await submitEvent({
+      concept_key: item.concept_key,
+      skill: sk,
+      event_type: sk === "writing" ? "stroke_quiz" : "srs_review",
+      prompt_type: "track_browser",
+      outcome: "familiar",
+    });
+    showToast(`Marked "${item.display}" Familiar → 21d`);
+  }
+
+  async function markSingleRetired(item) {
+    const ok = window.confirm(
+      `Retire "${item.display}" from active SRS? It will no longer appear in study sessions.`
+    );
+    if (!ok) return;
+    await submitEvent({
+      concept_key: item.concept_key,
+      skill: item.target_skill || "reading",
+      event_type: "manual_status",
+      prompt_type: "track_browser",
+      outcome: "retired",
+    });
+    showToast(`Retired "${item.display}" (off SRS)`);
   }
 
   function renderTrackCard(tr) {
@@ -190,17 +231,15 @@ export function TracksView() {
               </div>
 
               <div>
-                <div class="progress-bar" title="Retired / Known / Learning / Refresh">
+                <div class="progress-bar" title="Retired / Known / Studying">
                   <div class="seg-retired" style=${{ width: pct(st.retired) }}></div>
                   <div class="seg-known" style=${{ width: pct(st.known) }}></div>
-                  <div class="seg-learning" style=${{ width: pct(st.learning) }}></div>
-                  <div class="seg-refresh" style=${{ width: pct(st.refresh) }}></div>
+                  <div class="seg-studying" style=${{ width: pct(st.learning) }}></div>
                 </div>
                 <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
                   <span>Retired: ${st.retired}</span>
                   <span>Known: ${st.known}</span>
-                  <span>Learning: ${st.learning}</span>
-                  <span>Refresh: ${st.refresh}</span>
+                  <span>Studying: ${st.learning}</span>
                   <span>Unseen: ${st.unseen}</span>
                 </div>
               </div>
@@ -280,8 +319,8 @@ export function TracksView() {
               >
                 <option value="all">All statuses</option>
                 <option value="unseen">Unseen</option>
-                <option value="refresh">Refresh</option>
-                <option value="learning">Learning</option>
+                <option value="queued">Queued</option>
+                <option value="learning">Studying</option>
                 <option value="known">Known</option>
                 <option value="retired">Retired</option>
               </select>
@@ -301,8 +340,18 @@ export function TracksView() {
                 </tr>
               </thead>
               <tbody>
-                ${items.map(
-                  (it) => html`
+                ${items.map((it) => {
+                  const st = it.state || {};
+                  const status = st.status || "unseen";
+                  const isRetired = status === "retired";
+                  const isInSrs =
+                    Boolean(st.srs_active) ||
+                    status === "queued" ||
+                    status === "learning" ||
+                    status === "known";
+                  const isAlreadyFamiliar =
+                    typeof st.stability === "number" && st.stability >= 21;
+                  return html`
                     <tr key=${it.concept_key}>
                       <td>
                         <strong
@@ -317,18 +366,45 @@ export function TracksView() {
                       <td><${StatusPill} state=${it.state} /></td>
                       <td>
                         <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                          <button
-                            class="btn btn-sm"
-                            onClick=${() => setSingleStatus(it, "refresh", { prior_familiarity: true })}
-                          >
-                            ↻ Refresh
-                          </button>
-                          <button
-                            class="btn btn-sm btn-retire"
-                            onClick=${() => setSingleStatus(it, "retired")}
-                          >
-                            ✓ Retire
-                          </button>
+                          ${isRetired
+                            ? html`
+                                <button
+                                  class="btn btn-sm"
+                                  onClick=${() => unretireSingle(it)}
+                                  title="Restore previous state before retiring"
+                                >
+                                  ↩ Un-retire
+                                </button>
+                              `
+                            : html`
+                                ${!isInSrs &&
+                                html`
+                                  <button
+                                    class="btn btn-sm"
+                                    onClick=${() => queueSingleSrs(it)}
+                                    title="Add to the front of your New cards queue"
+                                  >
+                                    + SRS
+                                  </button>
+                                `}
+                                ${!isAlreadyFamiliar &&
+                                html`
+                                  <button
+                                    class="btn btn-sm btn-familiar"
+                                    onClick=${() => markSingleFamiliar(it)}
+                                    title="Graduate to a gentle 21-day review cadence"
+                                  >
+                                    ≈ Familiar
+                                  </button>
+                                `}
+                                <button
+                                  class="btn btn-sm btn-retire"
+                                  onClick=${() => markSingleRetired(it)}
+                                  title="Mark solid & retire from active SRS"
+                                >
+                                  ✓ Retire
+                                </button>
+                              `}
                           ${it.kind === "char" &&
                           html`
                             <button class="btn btn-sm" onClick=${() => jumpToStrokePractice(it.display)}>
@@ -338,8 +414,8 @@ export function TracksView() {
                         </div>
                       </td>
                     </tr>
-                  `
-                )}
+                  `;
+                })}
               </tbody>
             </table>
           </div>

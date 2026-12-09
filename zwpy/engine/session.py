@@ -285,7 +285,9 @@ def build_study_session(
     remaining_new = max(0, daily_new_limit - new_today)
     effective_limit = min(limit, 500) if limit is not None else min(remaining_reviews + remaining_new, 500)
 
-    # 1. Due active SRS cards (prioritize normal learning/reviews, then prior-familiarity refresh cards)
+    # 1. Due active SRS cards (prioritize normal learning/reviews, then prior-familiarity refresh cards).
+    #    Manually queued (+ SRS) cards (status='queued', prior_familiarity=0) belong at the front of the
+    #    New block rather than mixed into Due reviews.
     due_rows = conn.execute(
         """
         SELECT css.*, sc.fsrs_state, sc.step, sc.stability, sc.difficulty,
@@ -293,6 +295,7 @@ def build_study_session(
         FROM concept_skill_state css
         JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
         WHERE css.skill = ? AND css.srs_active = 1
+          AND NOT (css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0)
           AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
         ORDER BY css.prior_familiarity ASC, COALESCE(sc.effective_due_at, '') ASC
         LIMIT ?
@@ -321,7 +324,9 @@ def build_study_session(
             cards.append(card)
             included_keys.add(rd["concept_key"])
 
-    # 2. Fill remaining session slots with unseen items from the selected curriculum track
+    # 2. Fill remaining new-card slots (capped by daily_new_limit - new_today):
+    #    2a. Manually queued (+ SRS) cards first, in FIFO order of when queued.
+    #    2b. Unseen items from the selected curriculum track for any leftover new slots.
     active_track = track_id or (
         "ref:hsk30_chars_writing"
         if skill == "writing"
@@ -329,8 +334,46 @@ def build_study_session(
     )
     active_stage = stage
     new_slots = min(max(0, effective_limit - len(cards)), remaining_new)
+    added_new = 0
 
-    if new_slots > 0 and active_track:
+    if new_slots > 0:
+        queued_rows = conn.execute(
+            """
+            SELECT css.*, sc.fsrs_state, sc.step, sc.stability, sc.difficulty,
+                   sc.fsrs_due_at, sc.effective_due_at, sc.last_review_at, sc.reps, sc.lapses
+            FROM concept_skill_state css
+            LEFT JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
+            WHERE css.skill = ? AND css.srs_active = 1
+              AND css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0
+            ORDER BY COALESCE(css.last_updated_at, '') ASC, css.concept_key ASC
+            LIMIT ?
+            """,
+            (skill, new_slots),
+        ).fetchall()
+
+        for row in queued_rows:
+            if added_new >= new_slots or len(cards) >= effective_limit:
+                break
+            rd = dict(row)
+            ckey = rd["concept_key"]
+            if ckey in included_keys:
+                continue
+            card = hydrate(
+                conn,
+                ckey,
+                skill,
+                "new",
+                rd,
+                rd if rd.get("fsrs_state") is not None else None,
+                desired_retention=desired_retention,
+                now_utc=now,
+            )
+            if card:
+                cards.append(card)
+                included_keys.add(ckey)
+                added_new += 1
+
+    if added_new < new_slots and active_track:
         is_user_track = active_track.startswith("usr:")
         tbl = "user_track_items" if is_user_track else "ref.curriculum_items"
         params: list[Any] = [skill, active_track]
@@ -338,7 +381,7 @@ def build_study_session(
         if active_stage:
             stage_clause = "AND ti.stage = ?"
             params.append(active_stage)
-        params.append(new_slots + len(included_keys))
+        params.append((new_slots - added_new) + len(included_keys))
 
         new_rows = conn.execute(
             f"""
@@ -354,7 +397,6 @@ def build_study_session(
             params,
         ).fetchall()
 
-        added_new = 0
         for r in new_rows:
             if added_new >= new_slots or len(cards) >= effective_limit:
                 break
@@ -382,6 +424,7 @@ def build_study_session(
         SELECT COUNT(*) FROM concept_skill_state css
         JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
         WHERE css.skill = ? AND css.srs_active = 1
+          AND NOT (css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0)
           AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
         """,
         (skill, now_iso),

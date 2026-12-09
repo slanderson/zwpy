@@ -3,16 +3,14 @@ import { html } from "../html.js";
 
 export function StatusPill({ state }) {
   const status = state?.status || "unseen";
-  const isRefresh = Boolean(state?.prior_familiarity && status === "queued");
-  const cls = isRefresh ? "refresh" : status;
-  const label = isRefresh
-    ? "Refresh"
-    : status === "unseen"
+  const cls = status === "learning" ? "studying" : status;
+  const label =
+    status === "unseen"
       ? "Unseen"
       : status === "queued"
         ? "Queued"
         : status === "learning"
-          ? "Learning"
+          ? "Studying"
           : status === "known"
             ? "Known"
             : "Retired";

@@ -20,28 +20,74 @@ import {
 } from "../state.js";
 import { StatusPill } from "./StatusPill.js";
 
-function ConceptActions({ conceptKey, skill = "reading", audioUrl = "", compact = false }) {
-  async function setStatus(outcome, label, extraMeta = {}) {
+function ConceptActions({
+  conceptKey,
+  display = "",
+  skill = "reading",
+  audioUrl = "",
+  state = null,
+}) {
+  const name = display || conceptKey;
+  const status = state?.status || "unseen";
+  const isRetired = status === "retired";
+  const isInSrs =
+    Boolean(state?.srs_active) ||
+    status === "queued" ||
+    status === "learning" ||
+    status === "known";
+  const isAlreadyFamiliar =
+    typeof state?.stability === "number" && state.stability >= 21;
+
+  async function queueSrs() {
     await submitEvent({
       concept_key: conceptKey,
       skill,
       event_type: "manual_status",
       prompt_type: "dictionary_drawer",
-      outcome,
-      meta: extraMeta,
+      outcome: "queued",
     });
-    showToast(label);
+    showToast(`Added "${name}" to SRS queue`);
   }
 
-  async function flagUnknown() {
+  async function unretire() {
     await submitEvent({
       concept_key: conceptKey,
       skill,
-      event_type: "flagged_unknown",
+      event_type: "manual_status",
       prompt_type: "dictionary_drawer",
-      outcome: "unknown",
+      outcome: "unretired",
     });
-    showToast("Flagged unknown — queued for review");
+    showToast(`Un-retired "${name}" — restored previous state`);
+  }
+
+  async function markFamiliar() {
+    const ok = window.confirm(
+      `Mark "${name}" as Familiar? It will graduate to a gentle 21-day review cadence.`
+    );
+    if (!ok) return;
+    await submitEvent({
+      concept_key: conceptKey,
+      skill,
+      event_type: skill === "writing" ? "stroke_quiz" : "srs_review",
+      prompt_type: "dictionary_drawer",
+      outcome: "familiar",
+    });
+    showToast(`Marked "${name}" Familiar → 21d`);
+  }
+
+  async function markRetired() {
+    const ok = window.confirm(
+      `Retire "${name}" from active SRS? It will no longer appear in study sessions.`
+    );
+    if (!ok) return;
+    await submitEvent({
+      concept_key: conceptKey,
+      skill,
+      event_type: "manual_status",
+      prompt_type: "dictionary_drawer",
+      outcome: "retired",
+    });
+    showToast(`Retired "${name}" (off SRS)`);
   }
 
   return html`
@@ -52,24 +98,37 @@ function ConceptActions({ conceptKey, skill = "reading", audioUrl = "", compact 
           ▶ Audio
         </button>
       `}
-      <button class="btn btn-sm" onClick=${() => setStatus("queued", "Added to SRS queue")}>
-        + SRS
-      </button>
-      <button
-        class="btn btn-sm"
-        onClick=${() => setStatus("refresh", "Queued for Refresh", { prior_familiarity: true })}
-      >
-        ↻ Refresh
-      </button>
-      <button class="btn btn-sm btn-retire" onClick=${() => setStatus("retired", "Marked known & retired")}>
-        ✓ Retire
-      </button>
-      ${!compact &&
-      html`
-        <button class="btn btn-sm" onClick=${flagUnknown} title="Explicitly flag as forgotten/unknown">
-          Flag Unknown
-        </button>
-      `}
+      ${isRetired
+        ? html`
+            <button class="btn btn-sm" onClick=${unretire} title="Restore previous state before retiring">
+              ↩ Un-retire
+            </button>
+          `
+        : html`
+            ${!isInSrs &&
+            html`
+              <button class="btn btn-sm" onClick=${queueSrs} title="Add to the front of your New cards queue">
+                + SRS
+              </button>
+            `}
+            ${!isAlreadyFamiliar &&
+            html`
+              <button
+                class="btn btn-sm btn-familiar"
+                onClick=${markFamiliar}
+                title="Graduate to a gentle 21-day review cadence"
+              >
+                ≈ Familiar
+              </button>
+            `}
+            <button
+              class="btn btn-sm btn-retire"
+              onClick=${markRetired}
+              title="Mark solid & retire from active SRS"
+            >
+              ✓ Retire
+            </button>
+          `}
     </div>
   `;
 }
@@ -193,8 +252,10 @@ export function DictionaryInspector({ inputRef }) {
                 </div>
                 <${ConceptActions}
                   conceptKey=${c.concept_key}
+                  display=${c.simplified}
                   skill="reading"
                   audioUrl=${c.audio_url}
+                  state=${live}
                 />
               </div>
             `;
@@ -283,9 +344,10 @@ export function DictionaryInspector({ inputRef }) {
                       </div>
                       <${ConceptActions}
                         conceptKey=${r.concept_key}
+                        display=${r.simplified}
                         skill="reading"
                         audioUrl=${r.audio_url}
-                        compact=${true}
+                        state=${live}
                       />
                     </div>
                   `;
@@ -322,8 +384,14 @@ export function DictionaryInspector({ inputRef }) {
               </div>
               <${ConceptActions}
                 conceptKey=${conceptDetail.value.concept_key}
+                display=${conceptDetail.value.display}
                 skill="reading"
                 audioUrl=${conceptDetail.value.audio_url}
+                state=${getLiveState(
+                  conceptDetail.value.concept_key,
+                  "reading",
+                  conceptDetail.value.states?.reading
+                )}
               />
             `}
 

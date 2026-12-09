@@ -258,6 +258,7 @@ def replay_events(
     reps = 0
     lapses = 0
     seen_passive_contexts: set[str] = set()
+    pre_retire_state: tuple[str, int, int, float] | None = None
 
     for ev in active_events:
         etype = ev["event_type"]
@@ -273,10 +274,32 @@ def replay_events(
 
         if etype == "manual_status":
             if outcome == "retired":
+                if state.status != "retired":
+                    pre_retire_state = (
+                        state.status,
+                        state.srs_active,
+                        state.prior_familiarity,
+                        state.mastery_score,
+                    )
                 state.status = "retired"
                 state.srs_active = 0
                 state.prior_familiarity = 0
                 state.mastery_score = clamp_score(max(state.mastery_score, 0.95))
+            elif outcome == "unretired":
+                if state.status == "retired":
+                    if pre_retire_state is not None:
+                        (
+                            state.status,
+                            state.srs_active,
+                            state.prior_familiarity,
+                            state.mastery_score,
+                        ) = pre_retire_state
+                        pre_retire_state = None
+                    else:
+                        state.status = "unseen"
+                        state.srs_active = 0
+                        state.prior_familiarity = 0
+                        state.mastery_score = 0.0
             elif outcome == "known":
                 state.status = "known"
                 state.srs_active = 0
@@ -292,12 +315,12 @@ def replay_events(
                     card = fsrs.Card(due=occurred_dt)
                 effective_due = occurred_dt
             elif outcome == "queued":
-                state.srs_active = 1
-                if state.status in ("unseen", "retired", "known"):
+                if state.status == "unseen" and not state.srs_active:
+                    state.srs_active = 1
+                    state.prior_familiarity = 0
                     state.status = "queued"
-                if card is None:
-                    card = fsrs.Card(due=occurred_dt)
-                if effective_due is None or state.status == "queued":
+                    if card is None:
+                        card = fsrs.Card(due=occurred_dt)
                     effective_due = occurred_dt
             elif outcome == "unseen":
                 state.status = "unseen"

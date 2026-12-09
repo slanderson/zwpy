@@ -179,7 +179,7 @@ def test_session_button_previews_familiar_and_writing_stage_filter(client):
         },
     ).json()
     fam_updated = fam_res["updated"][0]
-    assert fam_updated["state"]["status"] == "known"
+    assert fam_updated["state"]["status"] == "learning"  # 21d Studying until >= 30d Known
     assert fam_updated["card"]["fsrs_state"] == "review"
     assert fam_updated["card"]["stability"] >= 21.0
 
@@ -217,13 +217,25 @@ def test_full_day_session_defaults_20_reading_and_5_writing(client):
     assert len(w_sess2["cards"]) == 8
 
     # Regression: due cards must NEVER inflate the number of new cards returned
-    # Mark 2 chars as queued/due (not counted as new_today) -> new cards must still equal 8, not 10
+    # Give 2 chars a past review so they are genuinely due (not counted as new_today) -> new cards must still equal 8
     tc.post(
         "/api/v1/events",
         json={
             "events": [
-                {"concept_key": "char:爱", "skill": "writing", "event_type": "manual_status", "outcome": "queued"},
-                {"concept_key": "char:八", "skill": "writing", "event_type": "manual_status", "outcome": "queued"},
+                {
+                    "concept_key": "char:爱",
+                    "skill": "writing",
+                    "event_type": "stroke_quiz",
+                    "outcome": "again",
+                    "occurred_at": "2026-01-01T08:00:00Z",
+                },
+                {
+                    "concept_key": "char:八",
+                    "skill": "writing",
+                    "event_type": "stroke_quiz",
+                    "outcome": "again",
+                    "occurred_at": "2026-01-01T08:05:00Z",
+                },
             ]
         },
     )
@@ -232,6 +244,80 @@ def test_full_day_session_defaults_20_reading_and_5_writing(client):
     new_cards = [c for c in w_sess3["cards"] if c["queue_bucket"] == "new"]
     assert len(due_cards) == 2
     assert len(new_cards) == 8
+
+
+def test_queued_plus_srs_cards_appear_at_front_of_new_and_respect_limit(client):
+    tc, _ = client
+    # Pick 3 distinct words from the reading track (use ones further down so they aren't already #1/#2)
+    track_items = tc.get(
+        "/api/v1/tracks/ref:hsk30_vocab_revised/items",
+        params={"skill": "reading", "stage": "1", "limit": 60},
+    ).json()["items"]
+    due_key = track_items[30]["concept_key"]
+    queued_1 = track_items[40]["concept_key"]
+    queued_2 = track_items[45]["concept_key"]
+
+    # Create 1 genuinely due review card (newer timestamp) and 2 manually queued (+ SRS) cards (older timestamps)
+    tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "concept_key": due_key,
+                    "skill": "reading",
+                    "event_type": "srs_review",
+                    "outcome": "again",
+                    "occurred_at": "2026-01-05T08:00:00Z",
+                },
+                {
+                    "concept_key": queued_1,
+                    "skill": "reading",
+                    "event_type": "manual_status",
+                    "outcome": "queued",
+                    "occurred_at": "2026-01-01T08:00:00Z",
+                },
+                {
+                    "concept_key": queued_2,
+                    "skill": "reading",
+                    "event_type": "manual_status",
+                    "outcome": "queued",
+                    "occurred_at": "2026-01-02T08:00:00Z",
+                },
+            ]
+        },
+    )
+
+    sess = tc.get("/api/v1/session", params={"skill": "reading"}).json()
+    # Queued (+ SRS) cards must NOT count as due
+    assert sess["counts"]["due_total"] == 1
+    due_cards = [c for c in sess["cards"] if c["queue_bucket"] != "new"]
+    new_cards = [c for c in sess["cards"] if c["queue_bucket"] == "new"]
+    assert [c["concept_key"] for c in due_cards] == [due_key]
+    # Total new cards must respect daily_new_limit (20), with queued cards strictly at the front in FIFO order
+    assert len(new_cards) == 20
+    assert [new_cards[0]["concept_key"], new_cards[1]["concept_key"]] == [queued_1, queued_2]
+    assert new_cards[0]["state"]["status"] == "queued"
+    assert new_cards[0]["button_previews"]["is_learning"] is True
+
+    # Studying the first queued card consumes 1 new slot for today
+    tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "concept_key": queued_1,
+                    "skill": "reading",
+                    "event_type": "srs_review",
+                    "outcome": "easy",
+                }
+            ]
+        },
+    )
+    sess_after = tc.get("/api/v1/session", params={"skill": "reading"}).json()
+    new_after = [c for c in sess_after["cards"] if c["queue_bucket"] == "new"]
+    assert sess_after["counts"]["new_today"] == 1
+    assert len(new_after) == 19
+    assert new_after[0]["concept_key"] == queued_2
 
 
 def test_completed_today_only_counts_finished_cards(client):

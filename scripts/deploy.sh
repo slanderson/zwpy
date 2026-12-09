@@ -39,6 +39,15 @@ if [[ "$SKIP_TESTS" == "false" ]]; then
     uv run pytest -q
 fi
 
+DEPLOY_HELPER="/usr/local/bin/zwpy-deploy-prod"
+if [[ -x "$DEPLOY_HELPER" ]]; then
+    if [[ "$SYNC_REF" == "true" ]]; then
+        exec sudo -n "$DEPLOY_HELPER" --sync-ref
+    else
+        exec sudo -n "$DEPLOY_HELPER"
+    fi
+fi
+
 echo "==> Syncing app code to $OPT_DIR..."
 sudo rsync -av --delete \
     --exclude '.venv' \

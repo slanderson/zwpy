@@ -12,7 +12,9 @@
 ## Environments on This VPS
 - **Dev (live preview)**: `/home/spenser/dev/zwpy` → `https://dev.zwpy.spenseranderson.com` (user systemd service `zwpy-dev.service`, `127.0.0.1:8001` with `--reload`, uses `~/dev/zwpy/data/`, env `~/.config/zwpy/dev.env`).
 - **Prod**: `/opt/zwpy` + `/var/lib/zwpy` → `https://zwpy.spenseranderson.com` (system service `zwpy.service` as user `zwpy`, `127.0.0.1:8000`, env `/etc/zwpy/env`).
-- **Deploy**: Run `./scripts/deploy.sh` from `/home/spenser/dev/zwpy` (runs `pytest`, syncs code to `/opt/zwpy`, `uv sync`, restarts `zwpy.service`, smoke-tests `/api/v1/health`). Never overwrites `/var/lib/zwpy/user.db`.
+- **Deploy (requires explicit user approval)**: **Never deploy to prod without explicit user approval in chat.** When approved:
+  1. Run `uv run pytest -q` inside the sandbox first.
+  2. Invoke `sudo -n /usr/local/bin/zwpy-deploy-prod` (or `sudo -n /usr/local/bin/zwpy-deploy-prod --sync-ref` after running `check-orphans` if `ref.db` changed) — passwordless via `/etc/sudoers.d/zwpy-deploy`, never overwrites `/var/lib/zwpy/user.db`. (Alternatively run `./scripts/deploy.sh` from a user shell, which runs `pytest` then delegates to the helper.)
 - **Clone / Inspect Prod `user.db` (read-only on prod)**: Run `./scripts/clone-prod-db.sh` (passwordless via `/usr/local/bin/zwpy-snapshot-prod`, WAL-safe SQLite online backup).
   - **Default workflow**: After each app change, run `./scripts/clone-prod-db.sh` to refresh `~/dev/zwpy/data/user.db` from prod (and restart `zwpy-dev.service`) so the user can test against a clean, realistic copy of prod — unless we are intentionally preserving dev DB state for a specific test.
   - `./scripts/clone-prod-db.sh --dest /tmp/prod_inspect.db` writes a standalone read-only snapshot of prod without touching dev's `user.db` or restarting `zwpy-dev.service` (use this to inspect current prod user state).

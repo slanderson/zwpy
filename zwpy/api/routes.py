@@ -9,12 +9,16 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import tempfile
 import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
 from zwpy.api.deps import get_current_user, get_db
 from zwpy.auth import (
@@ -39,8 +43,8 @@ from zwpy.audio import (
     ensure_audio_file_async,
 )
 from zwpy.canon import is_hanzi, pinyin_num_to_marked
-from zwpy.config import get_audio_cache_dir
-from zwpy.db import get_settings, update_settings, utc_now_iso
+from zwpy.config import get_audio_cache_dir, get_user_db_path
+from zwpy.db import backup_user_db, get_settings, update_settings, utc_now_iso
 from zwpy.engine.replay import (
     VALID_EVENT_TYPES,
     VALID_SKILLS,
@@ -1061,6 +1065,38 @@ def patch_settings(
 ) -> dict[str, Any]:
     _ = user
     return update_settings(conn, body.updates)
+
+
+# ---------------------------------------------------------------------------
+# On-Demand WAL-Safe Backup Export
+# ---------------------------------------------------------------------------
+
+
+@router.get("/backup/export")
+def export_user_db_backup(
+    user: dict[str, Any] = Depends(get_current_user),
+) -> FileResponse:
+    """Stream a WAL-safe online snapshot of user.db for on-demand download."""
+    _ = user
+    src = get_user_db_path()
+    if not src.exists():
+        raise HTTPException(status_code=404, detail="user.db not initialized yet")
+
+    import os
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    fd, tmp_name = tempfile.mkstemp(prefix="zwpy_export_", suffix=".db")
+    os.close(fd)
+    dest = Path(tmp_name)
+    dest.unlink(missing_ok=True)
+    backup_user_db(src_path=src, dest_path=dest)
+    return FileResponse(
+        dest,
+        media_type="application/x-sqlite3",
+        filename=f"zwpy-user-{stamp}.db",
+        headers={"Cache-Control": "no-store"},
+        background=BackgroundTask(dest.unlink, missing_ok=True),
+    )
 
 
 # ---------------------------------------------------------------------------

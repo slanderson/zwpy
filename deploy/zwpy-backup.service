@@ -1,0 +1,23 @@
+[Unit]
+Description=zwpy daily SQLite backup (local rotation + private git off-site)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=zwpy
+Group=zwpy
+WorkingDirectory=/opt/zwpy
+Environment=ZWPY_APP_DIR=/opt/zwpy
+Environment=ZWPY_DATA_DIR=/var/lib/zwpy
+Environment=ZWPY_BACKUP_DIR=/var/backups/zwpy
+Environment=ZWPY_BACKUP_KEEP=30
+EnvironmentFile=-/etc/zwpy/backup.env
+ExecStart=/opt/zwpy/scripts/backup-prod-db.sh
+
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/zwpy /var/lib/zwpy

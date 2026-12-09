@@ -45,7 +45,7 @@ sudo rsync -av --delete \
     --exclude '.uv-cache' \
     --exclude '__pycache__' \
     --exclude '*.pyc' \
-    zwpy pyproject.toml uv.lock README.md "$OPT_DIR/"
+    zwpy scripts pyproject.toml uv.lock README.md "$OPT_DIR/"
 
 sudo chown -R zwpy:zwpy "$OPT_DIR"
 

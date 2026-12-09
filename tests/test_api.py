@@ -17,6 +17,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr("zwpy.config.get_user_db_path", lambda: tmp_path / "user.db")
     monkeypatch.setattr("zwpy.db.get_user_db_path", lambda: tmp_path / "user.db")
+    monkeypatch.setattr("zwpy.api.routes.get_user_db_path", lambda: tmp_path / "user.db")
     monkeypatch.setattr("zwpy.config.get_audio_cache_dir", lambda: tmp_path / "audio_cache")
     monkeypatch.setattr("zwpy.api.routes.get_audio_cache_dir", lambda: tmp_path / "audio_cache")
 
@@ -225,3 +226,22 @@ def test_audio_concurrent_synthesis_deduplicated_by_lock(tmp_path: Path, monkeyp
     assert calls == 1
     assert len(set(paths)) == 1
     assert paths[0].exists() and paths[0].read_bytes() == b"FAKE-MP3-DATA"
+
+
+def test_backup_export_streams_valid_sqlite_snapshot(client):
+    tc, tmp_path = client
+    # Trigger DB creation via health
+    assert tc.get("/api/v1/health").status_code == 200
+
+    res = tc.get("/api/v1/backup/export")
+    assert res.status_code == 200
+    assert res.headers.get("cache-control") == "no-store"
+    assert res.content.startswith(b"SQLite format 3\x00")
+
+    downloaded = tmp_path / "exported.db"
+    downloaded.write_bytes(res.content)
+    conn = open_user_db(downloaded, attach_ref=False)
+    try:
+        assert conn.execute("PRAGMA integrity_check;").fetchone()[0] == "ok"
+    finally:
+        conn.close()

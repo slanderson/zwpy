@@ -172,6 +172,7 @@ export function StrokeView() {
       outlineColor: "#d6d0c4",
       drawingColor: "#1f242c",
       drawingWidth: 16,
+      leniency: 1.35,
       showHintAfterMisses: 2,
       highlightOnComplete: true,
       highlightColor: "#16794c",

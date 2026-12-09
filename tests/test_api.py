@@ -285,6 +285,47 @@ def test_completed_today_only_counts_finished_cards(client):
     )
     assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["completed_today"] == 2
 
+    # Retiring a new card does NOT consume daily_new_limit (so a replacement new card is offered),
+    # and retracting an srs_review does not consume daily_new_limit either.
+    sess_after = tc.get("/api/v1/session", params={"skill": "reading"}).json()
+    assert sess_after["counts"]["new_today"] == 1  # only c1 counted; retired c2 did not burn new budget
+    new_keys = [c["concept_key"] for c in sess_after["cards"] if c["queue_bucket"] == "new"]
+    assert len(new_keys) == 19  # 20 daily_new_limit - 1 (c1) = 19 replacements remaining
+    assert c2 not in new_keys
+
+    # Retracting a new card's review restores its daily_new_limit slot
+    c3 = new_keys[0]
+    tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "event_id": "ev-c3-review",
+                    "concept_key": c3,
+                    "skill": "reading",
+                    "event_type": "srs_review",
+                    "outcome": "easy",
+                }
+            ]
+        },
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["new_today"] == 2
+    tc.post(
+        "/api/v1/events",
+        json={
+            "events": [
+                {
+                    "concept_key": c3,
+                    "skill": "reading",
+                    "event_type": "retract",
+                    "retracted_event_id": "ev-c3-review",
+                    "outcome": "undo",
+                }
+            ]
+        },
+    )
+    assert tc.get("/api/v1/session", params={"skill": "reading"}).json()["counts"]["new_today"] == 1
+
 
 def test_audio_concurrent_synthesis_deduplicated_by_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     import asyncio

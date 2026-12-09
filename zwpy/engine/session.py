@@ -260,14 +260,22 @@ def build_study_session(
 
     new_today = conn.execute(
         """
-        SELECT COUNT(DISTINCT concept_key) FROM exposure_events e
+        SELECT COUNT(DISTINCT e.concept_key) FROM exposure_events e
         WHERE e.skill = ? AND e.event_type IN ('srs_review', 'stroke_quiz')
           AND e.occurred_at >= ?
+          AND e.event_id NOT IN (
+              SELECT retracted_event_id FROM exposure_events
+              WHERE event_type = 'retract' AND retracted_event_id IS NOT NULL
+          )
           AND NOT EXISTS (
               SELECT 1 FROM exposure_events prev
               WHERE prev.concept_key = e.concept_key AND prev.skill = e.skill
                 AND prev.event_type IN ('srs_review', 'stroke_quiz')
                 AND prev.occurred_at < ?
+                AND prev.event_id NOT IN (
+                    SELECT retracted_event_id FROM exposure_events
+                    WHERE event_type = 'retract' AND retracted_event_id IS NOT NULL
+                )
           )
         """,
         (skill, day_start_iso, day_start_iso),

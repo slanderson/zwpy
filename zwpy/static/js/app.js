@@ -1,6 +1,6 @@
 // @ts-check
 import { render } from "preact";
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { html } from "./html.js";
 import {
   activeTab,
@@ -22,10 +22,18 @@ import { DictionaryInspector } from "./components/DictionaryInspector.js";
 function App() {
   const topSearchRef = useRef(null);
   const drawerSearchRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     checkAuth();
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, [menuOpen]);
 
   // Global desktop shortcuts: '/' focuses dictionary search, 'Esc' closes mobile drawer
   useEffect(() => {
@@ -62,9 +70,8 @@ function App() {
 
   return html`
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" title="zwpy">
         <span class="brand-mark">字</span>
-        <span>zwpy</span>
         ${auth.env === "dev" && html`<span class="env-badge">DEV</span>`}
       </div>
 
@@ -114,13 +121,32 @@ function App() {
 
         ${auth.authEnabled &&
         html`
-          <button
-            class="btn btn-sm btn-ghost"
-            title="Sign out"
-            onClick=${() => signOut()}
-          >
-            Sign out
-          </button>
+          <div class="topbar-menu-wrap" onClick=${(e) => e.stopPropagation()}>
+            <button
+              class="btn btn-sm btn-ghost topbar-more-btn"
+              aria-label="Account menu"
+              aria-expanded=${menuOpen}
+              title="More"
+              onClick=${() => setMenuOpen((v) => !v)}
+            >
+              ⋯
+            </button>
+            ${menuOpen &&
+            html`
+              <div class="topbar-menu" role="menu">
+                <button
+                  class="stage-menu-item"
+                  role="menuitem"
+                  onClick=${() => {
+                    setMenuOpen(false);
+                    signOut();
+                  }}
+                >
+                  Sign out
+                </button>
+              </div>
+            `}
+          </div>
         `}
       </div>
     </header>

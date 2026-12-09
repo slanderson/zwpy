@@ -18,7 +18,12 @@ export function StatusPill({ state }) {
             : "Retired";
   const stab =
     state?.stability != null && state.stability >= 1
-      ? ` · ${Math.round(state.stability)}d`
+      ? `${Math.round(state.stability)}d`
       : "";
-  return html`<span class=${`pill ${cls}`}>${label}${stab}</span>`;
+  return html`
+    <span class=${`pill pill-status ${cls}`}>
+      <span>${label}</span>
+      ${stab && html`<span class="pill-sep">·</span><span class="pill-stab">${stab}</span>`}
+    </span>
+  `;
 }

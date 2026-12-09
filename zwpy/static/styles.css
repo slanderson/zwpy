@@ -249,8 +249,55 @@ body {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   background: var(--surface-alt);
   color: var(--ink-muted);
+}
+
+.item-table .pill-status {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 1px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  line-height: 1.2;
+}
+
+.item-table .pill-sep {
+  display: none;
+}
+
+.item-table .pill-stab {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.item-table .btn-sm {
+  white-space: nowrap;
+}
+
+.topbar-menu-wrap {
+  position: relative;
+}
+
+.topbar-more-btn {
+  padding: 5px 8px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.topbar-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: 140px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 8px 24px rgba(31, 36, 44, 0.14);
+  padding: 4px;
 }
 
 .pill.unseen { background: var(--surface-alt); color: var(--ink-muted); }
@@ -630,15 +677,38 @@ body {
 
 @media (max-width: 960px) {
   .topbar {
-    flex-wrap: wrap;
-    padding: 8px 12px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 8px 10px;
     padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .brand {
+    gap: 5px;
+    margin-right: 0;
+    flex-shrink: 0;
+  }
+  .env-badge {
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+  .nav-tabs {
+    gap: 2px;
+  }
+  .nav-btn {
+    padding: 6px 8px;
+    font-size: 13.5px;
+  }
+  .topbar-right {
+    gap: 4px;
+    flex-shrink: 0;
   }
   .quick-search-wrap {
     display: none;
   }
   .mobile-dict-toggle {
     display: inline-flex;
+    padding: 5px 8px;
+    font-size: 12.5px;
   }
   .main-pane {
     padding: 14px 12px 72px;

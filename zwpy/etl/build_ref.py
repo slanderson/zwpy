@@ -659,6 +659,7 @@ def build_ref_db(
         hsk30_rows = list(csv.DictReader(f))
 
     stage_counters: dict[tuple[str, str], int] = defaultdict(int)
+    hsk30_key_min_stage: dict[str, str] = {}
     for row in hsk30_rows:
         simp = row["Simplified"].strip()
         trad = (row.get("Traditional") or simp).strip()
@@ -722,6 +723,11 @@ def build_ref_db(
 
         if matched_key not in hsk30_keys_by_simp[simp]:
             hsk30_keys_by_simp[simp].append(matched_key)
+        if (
+            matched_key not in hsk30_key_min_stage
+            or _stage_sort_key(level) < _stage_sort_key(hsk30_key_min_stage[matched_key])
+        ):
+            hsk30_key_min_stage[matched_key] = level
 
         stage_counters[("ref:hsk30_vocab_2021", level)] += 1
         curriculum_items.append(
@@ -818,7 +824,19 @@ def build_ref_db(
             return [_canonicalize_non_variant(form_keys[0][0])]
 
         if len(form_keys) > 1:
-            # Rule 1: Explicit PREFERRED_HSK_READINGS override (excluding variant/proper/archaic doublets)
+            # Rule 1: Intersect with hsk30.csv verified per-reading keys for this simplified form
+            # (prevents non-HSK bound readings like 分 fèn / 少 shào from entering HSK tracks).
+            if simp in hsk30_keys_by_simp:
+                hsk30_set = set(hsk30_keys_by_simp[simp])
+                matched = [_canonicalize_non_variant(k) for k, _ in form_keys if k in hsk30_set]
+                matched = list(dict.fromkeys(matched))
+                matched_clean = [k for k in matched if not _is_archaic_hsk_doublet(k, matched)]
+                if matched_clean:
+                    return matched_clean
+                if matched:
+                    return matched
+
+            # Rule 2: Explicit PREFERRED_HSK_READINGS fallback for headwords not in hsk30.csv
             if simp in PREFERRED_HSK_READINGS:
                 allowed = PREFERRED_HSK_READINGS[simp]
                 pref_all = [
@@ -838,17 +856,6 @@ def build_ref_db(
                 pref = pref_clean or pref_all
                 if pref:
                     return list(dict.fromkeys(pref))
-
-            # Rule 2: Intersect with hsk30.csv verified keys for this simplified form
-            if simp in hsk30_keys_by_simp:
-                hsk30_set = set(hsk30_keys_by_simp[simp])
-                matched = [_canonicalize_non_variant(k) for k, _ in form_keys if k in hsk30_set]
-                matched = list(dict.fromkeys(matched))
-                matched_clean = [k for k in matched if not _is_archaic_hsk_doublet(k, matched)]
-                if matched_clean:
-                    return matched_clean
-                if matched:
-                    return matched
 
             # Rule 3: Filter out proper nouns & archaic/variant-only glosses
             all_canon = list(dict.fromkeys(_canonicalize_non_variant(k) for k, _ in form_keys))
@@ -902,6 +909,18 @@ def build_ref_db(
         if not resolved_keys:
             continue
 
+        # complete.json tags levels by bare simplified headword (earliest level only).
+        # When a polyphonic headword has readings introduced at different levels in official
+        # hsk30.csv (e.g. 好 hǎo in L1 vs 好 hào in L4), keep higher-level secondary readings
+        # at their official HSK 3.0 stage instead of dumping them into Level 1.
+        known_2021_ranks = [
+            _stage_sort_key(hsk30_key_min_stage[rk])
+            for rk in resolved_keys
+            if rk in hsk30_key_min_stage
+        ]
+        min_2021_rank = min(known_2021_ranks) if known_2021_ranks else None
+        old_level_count = sum(1 for lv in raw_levels if lv.startswith("old-"))
+
         for lvl in raw_levels:
             track_id: str | None = None
             stage: str | None = None
@@ -918,16 +937,28 @@ def build_ref_db(
                 continue
 
             for rk in resolved_keys:
-                dedup_sig = (track_id, stage, rk)
+                target_stage = stage
+                if min_2021_rank is not None and rk in hsk30_key_min_stage:
+                    k_stage = hsk30_key_min_stage[rk]
+                    k_rank = _stage_sort_key(k_stage)
+                    if k_rank > min_2021_rank:
+                        if track_id == "ref:hsk30_vocab_revised":
+                            if k_rank > _stage_sort_key(stage):
+                                target_stage = k_stage
+                        elif track_id == "ref:hsk20_vocab" and old_level_count == 1:
+                            # Don't drag a later-level reading (e.g. 好 hào) into an earlier HSK 2.0 level
+                            continue
+
+                dedup_sig = (track_id, target_stage, rk)
                 if dedup_sig in seen_track_entries:
                     continue
                 seen_track_entries.add(dedup_sig)
-                stage_counters[(track_id, stage)] += 1
+                stage_counters[(track_id, target_stage)] += 1
                 curriculum_items.append(
                     (
                         track_id,
-                        stage,
-                        stage_counters[(track_id, stage)],
+                        target_stage,
+                        stage_counters[(track_id, target_stage)],
                         rk,
                         "reading",
                         "[]",

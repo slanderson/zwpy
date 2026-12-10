@@ -159,6 +159,50 @@ def test_hsk15_has_no_archaic_or_variant_duplicate_flashcards(client: TestClient
         assert not (keys & bad_keys), f"HSK3-L{stage} unexpectedly contains {keys & bad_keys}"
 
 
+def test_hsk30_revised_splits_polyphonic_readings_by_official_stage(client: TestClient):
+    l1 = {
+        it["concept_key"]
+        for it in client.get(
+            "/api/v1/tracks/ref:hsk30_vocab_revised/items",
+            params={"stage": "1", "limit": 500},
+        ).json()["items"]
+    }
+    l3 = {
+        it["concept_key"]
+        for it in client.get(
+            "/api/v1/tracks/ref:hsk30_vocab_revised/items",
+            params={"stage": "3", "limit": 500},
+        ).json()["items"]
+    }
+    l4_p1 = client.get(
+        "/api/v1/tracks/ref:hsk30_vocab_revised/items",
+        params={"stage": "4", "limit": 500, "offset": 0},
+    ).json()["items"]
+    l4_p2 = client.get(
+        "/api/v1/tracks/ref:hsk30_vocab_revised/items",
+        params={"stage": "4", "limit": 500, "offset": 500},
+    ).json()["items"]
+    l4 = {it["concept_key"] for it in l4_p1 + l4_p2}
+    # Level 1 has 好 hǎo, 分 fēn, 少 shǎo, 只 zhǐ, 喂(喂) wèi, and both 还 hái/huán
+    assert "lex:好|好|hao3" in l1
+    assert "lex:分|分|fen1" in l1
+    assert "lex:少|少|shao3" in l1
+    assert "lex:只|只|zhi3" in l1
+    assert "lex:喂|喂|wei4" in l1
+    assert "lex:还|還|hai2" in l1
+    assert "lex:还|還|huan2" in l1
+
+    # Higher-level or non-HSK secondary readings must NOT leak into Level 1
+    assert "lex:好|好|hao4" not in l1
+    assert "lex:好|好|hao4" in l4
+    assert "lex:分|分|fen4" not in l1
+    assert "lex:少|少|shao4" not in l1
+    assert "lex:只|隻|zhi1" not in l1
+    assert "lex:只|隻|zhi1" in l3
+    assert "lex:喂|餵|wei4" not in l1
+    assert "lex:喂|餵|wei4" in l4
+
+
 def test_session_card_includes_senses_and_other_readings(client: TestClient):
     # Queue lex:还|還|hai2 and fetch a session
     client.post(

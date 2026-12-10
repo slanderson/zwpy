@@ -1,13 +1,20 @@
 """Reproducible ETL pipeline that builds data/ref.db and data/hanzi_json/*.json.
 
-Reads raw open-source datasets from RAW_DATA_DIR (default: agent_workspace/data_eval):
+Reads raw open-source datasets from RAW_DATA_DIR (default: raw_data/):
   - cedict_ts.u8.gz
   - makemeahanzi/{dictionary.txt, graphics.txt}
   - hsk30/{hsk30.csv, hsk30-chars.csv, hsk30-grammar.csv}
   - complete-hsk-vocabulary/complete.json
+  - kaikki/kaikki.org-dictionary-Chinese.jsonl.gz  (optional Stage A enrichment)
+  - subtlex/SUBTLEX-CH-WF                          (optional spoken frequency ranks)
+
+Optionally overlays committed Stage B / Stage C curated JSONL from ETL_DATA_DIR
+(default: etl_data/):
+  - curated_senses.jsonl
+  - curated_examples.jsonl
 
 Run with:
-    .venv/bin/python -m zwpy.etl.build_ref
+    uv run python -m zwpy.etl.build_ref
 """
 
 from __future__ import annotations
@@ -37,18 +44,31 @@ from zwpy.canon import (
     pinyin_plain_and_spaced,
 )
 from zwpy.config import (
+    get_etl_data_dir,
     get_hanzi_json_dir,
     get_raw_data_dir,
     get_ref_db_path,
     get_ref_manifest_path,
 )
+from zwpy.etl.frequency import load_subtlex_ch
+from zwpy.etl.kaikki import (
+    build_cedict_fallback_senses,
+    is_surname_only_cedict,
+    is_variant_only_cedict,
+    load_kaikki_index,
+    match_kaikki_for_lexeme,
+    normalize_hsk_pos,
+    normalize_marked_pinyin,
+    strip_pinyin_tones,
+)
 from zwpy.etl.overrides import (
+    CURATED_SENSE_OVERRIDES,
     PREFERRED_HSK_READINGS,
     SECONDARY_GLOSS_MARKERS,
     SYNTHETIC_LEXEMES,
 )
 
-REF_SCHEMA_VERSION = "1"
+REF_SCHEMA_VERSION = "2"
 
 _CEDICT_LINE_RE = re.compile(r"^(\S+)\s+(\S+)\s+\[([^\]]+)\]\s+/(.+)/\s*$")
 _CEDICT_KEY_RE = re.compile(r"^([^|\[]+)\|([^\[]+)\[([^\]]+)\]$")
@@ -190,14 +210,19 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             pinyin_spaced TEXT NOT NULL,
             sense_tag TEXT,
             definitions_json TEXT NOT NULL,
+            senses_json TEXT NOT NULL DEFAULT '[]',
+            sense_source TEXT NOT NULL DEFAULT 'cedict',
             pos TEXT NOT NULL DEFAULT '',
             classifiers_json TEXT NOT NULL DEFAULT '[]',
             is_separable INTEGER NOT NULL DEFAULT 0,
             separable_split_idx INTEGER,
             freq_rank INTEGER,
+            reading_rank INTEGER NOT NULL DEFAULT 99,
+            reading_tier TEXT NOT NULL DEFAULT 'core',
             is_chengyu INTEGER NOT NULL DEFAULT 0
         );
         CREATE INDEX idx_lexemes_simplified ON lexemes(simplified);
+        CREATE INDEX idx_lexemes_simp_rank ON lexemes(simplified, reading_rank);
         CREATE INDEX idx_lexemes_traditional ON lexemes(traditional);
         CREATE INDEX idx_lexemes_pinyin_plain ON lexemes(pinyin_plain);
 
@@ -208,6 +233,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             pinyin_plain,
             pinyin_spaced,
             pinyin_num,
+            core_glosses,
             definitions
         );
 
@@ -409,11 +435,18 @@ def _load_cedict(raw_dir: Path) -> dict[str, dict[str, Any]]:
                 "pinyin_spaced": spaced,
                 "sense_tag": sense_tag,
                 "definitions": clean_defs,
+                "senses": [],
+                "sense_source": "cedict",
                 "pos": "",
                 "classifiers": classifiers,
                 "is_separable": 0,
                 "separable_split_idx": None,
                 "freq_rank": None,
+                "reading_rank": 99,
+                "reading_tier": "core",
+                "kaikki_match_mode": "",
+                "curated_reading_rank": None,
+                "curated_reading_tier": None,
                 "is_chengyu": is_chengyu,
                 "raw_is_proper": has_uppercase_pinyin(raw_py),
             }
@@ -523,15 +556,64 @@ def _ensure_synthetic_lexeme(
             "pinyin_spaced": spaced,
             "sense_tag": None,
             "definitions": definitions,
-            "pos": pos,
+            "senses": [],
+            "sense_source": "cedict",
+            "pos": normalize_hsk_pos(pos),
             "classifiers": [],
             "is_separable": 0,
             "separable_split_idx": None,
             "freq_rank": None,
+            "reading_rank": 99,
+            "reading_tier": "core",
+            "kaikki_match_mode": "",
+            "curated_reading_rank": None,
+            "curated_reading_tier": None,
             "is_chengyu": 0,
             "raw_is_proper": False,
         }
     return key
+
+
+def _load_curated_senses_jsonl(etl_dir: Path) -> dict[str, dict[str, Any]]:
+    """Load Stage B curated senses JSONL keyed by concept_key if present."""
+    path = etl_dir / "curated_senses.jsonl"
+    if not path.exists():
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            ck = obj.get("concept_key")
+            if ck:
+                out[ck] = obj
+    return out
+
+
+def _load_curated_examples_jsonl(etl_dir: Path) -> dict[tuple[str, str], dict[str, str]]:
+    """Load Stage C curated examples JSONL keyed by (concept_key, sense_id) if present."""
+    path = etl_dir / "curated_examples.jsonl"
+    if not path.exists():
+        return {}
+    out: dict[tuple[str, str], dict[str, str]] = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            ck = obj.get("concept_key")
+            sid = str(obj.get("sense_id", ""))
+            ex = obj.get("example")
+            if ck and sid and isinstance(ex, dict) and ex.get("zh"):
+                out[(ck, sid)] = {
+                    "zh": str(ex["zh"]).strip(),
+                    "pinyin": str(ex.get("pinyin") or "").strip(),
+                    "en": str(ex.get("en") or "").strip(),
+                }
+    return out
 
 
 def build_ref_db(
@@ -539,14 +621,17 @@ def build_ref_db(
     ref_db_path: Path | None = None,
     hanzi_out_dir: Path | None = None,
     manifest_path: Path | None = None,
+    etl_dir: Path | None = None,
     write_hanzi_json: bool = True,
     allow_removals: bool = False,
+    skip_kaikki: bool = False,
 ) -> dict[str, int]:
     """Build ref.db atomically and return summary counts."""
     raw_dir = raw_dir or get_raw_data_dir()
     ref_db_path = ref_db_path or get_ref_db_path()
     hanzi_out_dir = hanzi_out_dir or get_hanzi_json_dir()
     manifest_path = manifest_path or get_ref_manifest_path()
+    etl_dir = etl_dir or get_etl_data_dir()
 
     ref_db_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_db_path = ref_db_path.with_suffix(".db.tmp")
@@ -630,7 +715,7 @@ def build_ref_db(
 
         lx = lexemes[matched_key]
         if pos and not lx["pos"]:
-            lx["pos"] = pos
+            lx["pos"] = normalize_hsk_pos(pos)
         if is_sep:
             lx["is_separable"] = 1
             lx["separable_split_idx"] = split_idx
@@ -689,37 +774,98 @@ def build_ref_db(
                     lx["is_chengyu"] = 1
                 form_keys.append((resolved, form))
 
+        def _canonicalize_non_variant(k: str) -> str:
+            """If k is a CC-CEDICT 'variant of ...' stub, prefer a non-variant sibling with the same (simp, pinyin)."""
+            lx_k = lexemes[k]
+            if not is_variant_only_cedict(lx_k):
+                return k
+            for cand_k in lexemes_by_simp.get(lx_k["simplified"], []):
+                if cand_k == k:
+                    continue
+                cand_lx = lexemes[cand_k]
+                if (
+                    cand_lx["pinyin_num"] == lx_k["pinyin_num"]
+                    and not cand_lx["sense_tag"]
+                    and not is_variant_only_cedict(cand_lx)
+                    and not is_surname_only_cedict(cand_lx)
+                ):
+                    return cand_k
+            return k
+
+        def _is_archaic_hsk_doublet(k: str, peers: list[str]) -> bool:
+            """Return True if k is an archaic/onomatopoeia/variant Traditional doublet when a clean peer exists."""
+            lx_k = lexemes[k]
+            defs_low = [d.strip().lower() for d in lx_k["definitions"]]
+            joined = " ; ".join(defs_low)
+            has_same_py_peer = any(
+                p != k and lexemes[p]["pinyin_num"] == lx_k["pinyin_num"] for p in peers
+            )
+            if not has_same_py_peer:
+                return False
+            if is_variant_only_cedict(lx_k) or any(
+                m in joined for m in ("variant of ", "old variant of ", "archaic variant of ")
+            ):
+                return True
+            if defs_low and defs_low[0].startswith(("(classical)", "(literary)", "(archaic)", "(onom.)")):
+                return True
+            # Explicit archaic character doublets in HSK 1-5 that share simplified+pinyin with a common word
+            if lx_k["traditional"] in ("秖", "龢", "叚", "噹", "鱻"):
+                return True
+            return False
+
         # Disambiguate which form(s) belong to the HSK track entry
         if len(form_keys) == 1:
-            return [form_keys[0][0]]
+            return [_canonicalize_non_variant(form_keys[0][0])]
 
         if len(form_keys) > 1:
-            # Rule 1: Explicit PREFERRED_HSK_READINGS override
+            # Rule 1: Explicit PREFERRED_HSK_READINGS override (excluding variant/proper/archaic doublets)
             if simp in PREFERRED_HSK_READINGS:
                 allowed = PREFERRED_HSK_READINGS[simp]
-                pref = [k for k, _ in form_keys if lexemes[k]["pinyin_num"] in allowed]
+                pref_all = [
+                    _canonicalize_non_variant(k)
+                    for k, _ in form_keys
+                    if lexemes[k]["pinyin_num"] in allowed
+                ]
+                pref_all = list(dict.fromkeys(pref_all))
+                pref_clean = [
+                    k
+                    for k in pref_all
+                    if not lexemes[k]["sense_tag"]
+                    and not is_variant_only_cedict(lexemes[k])
+                    and not is_surname_only_cedict(lexemes[k])
+                    and not _is_archaic_hsk_doublet(k, pref_all)
+                ]
+                pref = pref_clean or pref_all
                 if pref:
                     return list(dict.fromkeys(pref))
 
             # Rule 2: Intersect with hsk30.csv verified keys for this simplified form
             if simp in hsk30_keys_by_simp:
                 hsk30_set = set(hsk30_keys_by_simp[simp])
-                matched = [k for k, _ in form_keys if k in hsk30_set]
+                matched = [_canonicalize_non_variant(k) for k, _ in form_keys if k in hsk30_set]
+                matched = list(dict.fromkeys(matched))
+                matched_clean = [k for k in matched if not _is_archaic_hsk_doublet(k, matched)]
+                if matched_clean:
+                    return matched_clean
                 if matched:
-                    return list(dict.fromkeys(matched))
+                    return matched
 
             # Rule 3: Filter out proper nouns & archaic/variant-only glosses
+            all_canon = list(dict.fromkeys(_canonicalize_non_variant(k) for k, _ in form_keys))
             primary = [
                 k
-                for k, _ in form_keys
+                for k in all_canon
                 if not lexemes[k]["sense_tag"]
                 and not lexemes[k]["raw_is_proper"]
+                and not is_variant_only_cedict(lexemes[k])
+                and not is_surname_only_cedict(lexemes[k])
                 and not _is_secondary_only(lexemes[k]["definitions"])
+                and not _is_archaic_hsk_doublet(k, all_canon)
             ]
             if primary:
                 return list(dict.fromkeys(primary))
 
-            return [form_keys[0][0]]
+            return [all_canon[0]]
 
         # No form matched CC-CEDICT: check hsk30_keys_by_simp or synthetic overrides
         if simp in hsk30_keys_by_simp:
@@ -861,9 +1007,10 @@ def build_ref_db(
                 )
             )
 
-    # 7. Compute lightweight UI badges per concept from curriculum_items
+    # 7. Compute lightweight UI badges & curriculum membership per concept
     badges_map: dict[str, list[str]] = defaultdict(list)
     min_stage_rank: dict[str, int] = {}
+    hsk_vocab_keys: set[str] = set()
     badge_prefix = {
         "ref:hsk30_vocab_revised": "HSK3",
         "ref:hsk20_vocab": "HSK2",
@@ -877,9 +1024,243 @@ def build_ref_db(
             tag = f"{pref}-L{stage}"
             if tag not in badges_map[ckey]:
                 badges_map[ckey].append(tag)
+        if track_id in ("ref:hsk30_vocab_revised", "ref:hsk30_vocab_2021", "ref:hsk20_vocab"):
+            hsk_vocab_keys.add(ckey)
         sr = _stage_sort_key(stage)[0]
         if ckey not in min_stage_rank or sr < min_stage_rank[ckey]:
             min_stage_rank[ckey] = sr
+
+    # 7b. Stage A — SUBTLEX-CH frequencies & Kaikki/Wiktionary join
+    subtlex = load_subtlex_ch(raw_dir)
+    subtlex_applied = 0
+    for k, lx in lexemes.items():
+        # Never assign common-word frequency rank to surname/proper/variant stubs
+        if (
+            lx["sense_tag"] in ("surname", "proper")
+            or is_surname_only_cedict(lx)
+            or is_variant_only_cedict(lx)
+        ):
+            lx["freq_rank"] = None
+            continue
+        sub = subtlex.get(lx["simplified"])
+        if sub is not None:
+            lx["freq_rank"] = sub.rank
+            subtlex_applied += 1
+
+    kaikki_matched = 0
+    kaikki_path = raw_dir / "kaikki" / "kaikki.org-dictionary-Chinese.jsonl.gz"
+    if not skip_kaikki and kaikki_path.exists():
+        target_words: set[str] = set()
+        plain_counts: dict[tuple[str, str], int] = defaultdict(int)
+        for lx in lexemes.values():
+            target_words.add(lx["traditional"])
+            target_words.add(lx["simplified"])
+            plain = strip_pinyin_tones(normalize_marked_pinyin(lx["pinyin_marked"]))
+            plain_counts[(lx["simplified"], plain)] += 1
+
+        kaikki_index = load_kaikki_index(raw_dir, target_words=target_words)
+        for k, lx in lexemes.items():
+            plain = strip_pinyin_tones(normalize_marked_pinyin(lx["pinyin_marked"]))
+            colliding = {plain} if plain_counts[(lx["simplified"], plain)] > 1 else set()
+            matched = match_kaikki_for_lexeme(lx, kaikki_index, sibling_pinyins_plain=colliding)
+            if matched:
+                lx["senses"] = matched["senses"]
+                lx["sense_source"] = "kaikki"
+                lx["kaikki_match_mode"] = matched["match_mode"]
+                if matched["pos"]:
+                    lx["pos"] = matched["pos"]
+                for cl in matched["classifiers"]:
+                    if cl not in lx["classifiers"]:
+                        lx["classifiers"].append(cl)
+                kaikki_matched += 1
+
+    # Populate clean structured fallback senses for any lexeme without Kaikki match
+    for lx in lexemes.values():
+        if not lx["senses"]:
+            lx["senses"] = build_cedict_fallback_senses(lx)
+            lx["sense_source"] = "cedict"
+        if lx["pos"]:
+            lx["pos"] = normalize_hsk_pos(lx["pos"])
+
+    # 7c. Stage B — Grounded LLM curated senses JSONL + manual overrides
+    curated_senses = _load_curated_senses_jsonl(etl_dir)
+    curated_applied = 0
+    curated_by_simp_py: dict[tuple[str, str], dict[str, Any]] = {}
+    for k, cur in curated_senses.items():
+        if k not in lexemes:
+            continue
+        lx = lexemes[k]
+        senses = cur.get("senses")
+        if isinstance(senses, list) and senses:
+            lx["senses"] = senses
+            lx["sense_source"] = "curated"
+            curated_applied += 1
+            curated_by_simp_py.setdefault((lx["simplified"], lx["pinyin_num"]), cur)
+        if cur.get("pos"):
+            lx["pos"] = normalize_hsk_pos(str(cur["pos"]))
+        elif isinstance(senses, list) and senses:
+            pos_list = list(dict.fromkeys(s.get("pos", "") for s in senses if s.get("pos") and s.get("tier") != "rare"))
+            if pos_list:
+                lx["pos"] = "/".join(pos_list[:2])
+        for cl in cur.get("classifiers") or []:
+            if cl and cl not in lx["classifiers"]:
+                lx["classifiers"].append(cl)
+        if cur.get("reading_rank") is not None:
+            lx["curated_reading_rank"] = int(cur["reading_rank"])
+        if cur.get("reading_tier") in ("core", "secondary", "rare"):
+            lx["curated_reading_tier"] = cur["reading_tier"]
+
+    # Propagate curated senses to HSK-tracked orthographic variant doublets (e.g. 复习|複習)
+    # and demote non-HSK orthographic doublets (e.g. 哪裡/哪裏, 鮮/鱻, 惡心/噁心) to rare so
+    # the dictionary UI never shows duplicate identical-reading entries.
+    for simp, keys in lexemes_by_simp.items():
+        by_py: dict[str, list[str]] = defaultdict(list)
+        for k in keys:
+            by_py[lexemes[k]["pinyin_num"]].append(k)
+        for py, group in by_py.items():
+            if len(group) <= 1:
+                continue
+            cur_parent = curated_by_simp_py.get((simp, py))
+            # Check for identical-definition or variant-gloss doublets
+            def _def_sig(defs_list: list[str]) -> tuple[str, ...]:
+                meta = ("also written ", "also pr. ", "taiwan pr. ", "see also ")
+                cleaned = [d.strip().lower() for d in defs_list if d.strip() and not d.strip().lower().startswith(meta)]
+                return tuple(cleaned or [d.strip().lower() for d in defs_list])
+
+            # Prefer curated and HSK-tracked canonical keys first so identical-def
+            # doublets (e.g. 仿佛 彷彿 vs 仿佛) keep the HSK-tracked entry non-rare.
+            ordered_group = sorted(
+                group,
+                key=lambda k: (
+                    0 if lexemes[k]["sense_source"] == "curated" else 1,
+                    0 if k in hsk_vocab_keys else 1,
+                    1 if is_variant_only_cedict(lexemes[k]) else 0,
+                    k,
+                ),
+            )
+            non_var_keys = [
+                k
+                for k in ordered_group
+                if not lexemes[k]["sense_tag"]
+                and not is_variant_only_cedict(lexemes[k])
+            ]
+            seen_def_sigs: set[tuple[str, ...]] = set()
+            for k in ordered_group:
+                lx = lexemes[k]
+                if lx["sense_source"] == "curated":
+                    seen_def_sigs.add(_def_sig(lx["definitions"]))
+                    continue
+                sig = _def_sig(lx["definitions"])
+                has_var = is_variant_only_cedict(lx)
+                is_dup = (sig in seen_def_sigs) or (has_var and bool(non_var_keys))
+                if not is_dup:
+                    seen_def_sigs.add(sig)
+                    continue
+                if cur_parent and k in hsk_vocab_keys:
+                    lx["senses"] = cur_parent["senses"]
+                    lx["sense_source"] = "curated"
+                    if cur_parent.get("pos"):
+                        lx["pos"] = normalize_hsk_pos(str(cur_parent["pos"]))
+                if k not in hsk_vocab_keys:
+                    lx["curated_reading_tier"] = "rare"
+
+    # Manual overrides always take highest precedence
+    override_applied = 0
+    for k, ov in CURATED_SENSE_OVERRIDES.items():
+        if k not in lexemes:
+            continue
+        lx = lexemes[k]
+        if ov.get("senses"):
+            lx["senses"] = ov["senses"]
+            lx["sense_source"] = "override"
+            override_applied += 1
+        if ov.get("pos"):
+            lx["pos"] = normalize_hsk_pos(str(ov["pos"]))
+        if ov.get("reading_rank") is not None:
+            lx["curated_reading_rank"] = int(ov["reading_rank"])
+        if ov.get("reading_tier") in ("core", "secondary", "rare"):
+            lx["curated_reading_tier"] = ov["reading_tier"]
+
+    # 7d. Stage C — Curated example sentences JSONL
+    curated_examples = _load_curated_examples_jsonl(etl_dir)
+    examples_attached = 0
+    for k, lx in lexemes.items():
+        for s in lx["senses"]:
+            sid = str(s.get("id", ""))
+            ex = curated_examples.get((k, sid))
+            if ex:
+                s["example"] = ex
+                examples_attached += 1
+
+    # 7e. Compute reading_tier & reading_rank per simplified headword
+    tier_order = {"core": 0, "secondary": 1, "rare": 2}
+    for simp, keys in lexemes_by_simp.items():
+        pref_tuple = PREFERRED_HSK_READINGS.get(simp, ())
+
+        # Identify whether a headword has at least one non-rare reading
+        non_rare_flags: dict[str, bool] = {}
+        for k in keys:
+            lx = lexemes[k]
+            is_stub = (
+                lx["sense_tag"] in ("surname", "proper")
+                or is_surname_only_cedict(lx)
+                or is_variant_only_cedict(lx)
+            )
+            all_senses_rare = bool(lx["senses"]) and all(s.get("tier") == "rare" for s in lx["senses"])
+            # Keep HSK-tracked non-stub words (e.g. formal/literary 之, 此) non-rare
+            is_stub_rare = is_stub or (all_senses_rare and k not in hsk_vocab_keys)
+            non_rare_flags[k] = not is_stub_rare
+
+        non_rare_count = sum(1 for v in non_rare_flags.values() if v)
+
+        for k in keys:
+            lx = lexemes[k]
+            if lx["curated_reading_tier"] is not None:
+                lx["reading_tier"] = lx["curated_reading_tier"]
+            elif not non_rare_flags[k]:
+                lx["reading_tier"] = "rare"
+            elif (
+                non_rare_count == 1
+                or k in hsk_vocab_keys
+                or lx["pinyin_num"] in pref_tuple
+            ):
+                lx["reading_tier"] = "core"
+            else:
+                lx["reading_tier"] = "secondary"
+
+        def _reading_sort_key(k: str) -> tuple[Any, ...]:
+            lx = lexemes[k]
+            cur_rank = lx["curated_reading_rank"] if lx["curated_reading_rank"] is not None else 999
+            t_ord = tier_order.get(lx["reading_tier"], 2)
+            pref_idx = pref_tuple.index(lx["pinyin_num"]) if lx["pinyin_num"] in pref_tuple else 99
+            stage_r = min_stage_rank.get(k, 99)
+            kaikki_pri = 0 if lx["kaikki_match_mode"] == "exact_primary" else (1 if lx["kaikki_match_mode"] else 2)
+            non_rare_senses = sum(1 for s in lx["senses"] if s.get("tier") != "rare")
+            return (cur_rank, t_ord, pref_idx, stage_r, kaikki_pri, -non_rare_senses, k)
+
+        ordered_keys = sorted(keys, key=_reading_sort_key)
+        for rank_idx, k in enumerate(ordered_keys, start=1):
+            lexemes[k]["reading_rank"] = rank_idx
+
+    # 7f. Order characters.readings_json by lexeme reading_rank when single-char lexemes exist
+    for ckey, c in characters.items():
+        ch = c["char"]
+        char_lex_keys = lexemes_by_simp.get(ch)
+        if not char_lex_keys:
+            continue
+        ranked_lex = sorted(
+            (lexemes[k] for k in char_lex_keys if lexemes[k]["reading_tier"] != "rare"),
+            key=lambda lx: lx["reading_rank"],
+        )
+        ordered_py: list[str] = []
+        for lx in ranked_lex:
+            if lx["pinyin_num"] and lx["pinyin_num"] not in ordered_py:
+                ordered_py.append(lx["pinyin_num"])
+        for old_py in c["readings"]:
+            if old_py and old_py not in ordered_py:
+                ordered_py.append(old_py)
+        if ordered_py:
+            c["readings"] = ordered_py
 
     # 8. Write everything into tmp_db_path inside a single transaction
     conn = sqlite3.connect(tmp_db_path)
@@ -975,16 +1356,23 @@ def build_ref_db(
                 char_rows_batch,
             )
 
-            # Lexemes + concepts + FTS5 + word_characters + classifier relations
+            # Lexemes + concepts + FTS5 + word_characters + classifier relations + ref_texts
             lex_concepts_batch = []
             lex_rows_batch = []
             fts_rows_batch = []
             word_char_batch = []
+            ref_texts_batch = []
+            ref_tokens_batch = []
+            example_seq = 0
 
             for k, lx in lexemes.items():
                 freq = lx["freq_rank"]
                 stage_r = min_stage_rank.get(k, 99)
-                sort_rank = freq if freq is not None else (50000 + stage_r * 1000)
+                base_rank = freq if freq is not None else (120000 + stage_r * 1000)
+                if lx["reading_tier"] == "rare":
+                    sort_rank = 500000 + base_rank
+                else:
+                    sort_rank = base_rank * 10 + min(lx["reading_rank"], 9)
                 lex_concepts_batch.append(
                     (
                         k,
@@ -996,6 +1384,7 @@ def build_ref_db(
                     )
                 )
                 defs_json = json.dumps(lx["definitions"], ensure_ascii=False)
+                senses_json = json.dumps(lx["senses"], ensure_ascii=False)
                 lex_rows_batch.append(
                     (
                         k,
@@ -1007,12 +1396,30 @@ def build_ref_db(
                         lx["pinyin_spaced"],
                         lx["sense_tag"],
                         defs_json,
+                        senses_json,
+                        lx["sense_source"],
                         lx["pos"],
                         json.dumps(lx["classifiers"], ensure_ascii=False),
                         lx["is_separable"],
                         lx["separable_split_idx"],
                         freq,
+                        lx["reading_rank"],
+                        lx["reading_tier"],
                         lx["is_chengyu"],
+                    )
+                )
+
+                # Index core glosses separately from full definitions for cleaner English ranking
+                core_gloss_list = [
+                    s["gloss"] for s in lx["senses"] if s.get("tier") == "core" and s.get("gloss")
+                ]
+                if not core_gloss_list:
+                    core_gloss_list = [
+                        s["gloss"] for s in lx["senses"] if s.get("tier") == "secondary" and s.get("gloss")
+                    ]
+                all_gloss_list = list(
+                    dict.fromkeys(
+                        [s["gloss"] for s in lx["senses"] if s.get("gloss")] + lx["definitions"]
                     )
                 )
                 fts_rows_batch.append(
@@ -1023,9 +1430,30 @@ def build_ref_db(
                         lx["pinyin_plain"],
                         lx["pinyin_spaced"],
                         lx["pinyin_num"],
-                        " ; ".join(lx["definitions"]),
+                        " ; ".join(core_gloss_list),
+                        " ; ".join(all_gloss_list),
                     )
                 )
+
+                # Materialize any curated sense examples into ref_texts
+                for s in lx["senses"]:
+                    ex = s.get("example")
+                    if isinstance(ex, dict) and ex.get("zh"):
+                        example_seq += 1
+                        sid = str(s.get("id", example_seq))
+                        ex_hash = hashlib.sha1(f"{k}:{sid}:{ex['zh']}".encode("utf-8")).hexdigest()[:12]
+                        tid = f"ref:ex:{ex_hash}"
+                        ref_texts_batch.append(
+                            (
+                                tid,
+                                "ref:dict_examples",
+                                example_seq,
+                                k,
+                                ex["zh"],
+                                ex.get("en", ""),
+                                "v1",
+                            )
+                        )
 
                 # Link constituent Hanzi characters only (skip digits/Latin/middle dots)
                 simp = lx["simplified"]
@@ -1061,17 +1489,19 @@ def build_ref_db(
                 """
                 INSERT INTO lexemes
                     (concept_key, simplified, traditional, pinyin_num, pinyin_marked,
-                     pinyin_plain, pinyin_spaced, sense_tag, definitions_json, pos,
-                     classifiers_json, is_separable, separable_split_idx, freq_rank, is_chengyu)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     pinyin_plain, pinyin_spaced, sense_tag, definitions_json, senses_json,
+                     sense_source, pos, classifiers_json, is_separable, separable_split_idx,
+                     freq_rank, reading_rank, reading_tier, is_chengyu)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 lex_rows_batch,
             )
             conn.executemany(
                 """
                 INSERT INTO lexemes_fts
-                    (concept_key, simplified, traditional, pinyin_plain, pinyin_spaced, pinyin_num, definitions)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (concept_key, simplified, traditional, pinyin_plain, pinyin_spaced,
+                     pinyin_num, core_glosses, definitions)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 fts_rows_batch,
             )
@@ -1083,6 +1513,49 @@ def build_ref_db(
                 """,
                 word_char_batch,
             )
+
+            if ref_texts_batch:
+                from zwpy.engine.segment import segment_text
+
+                conn.execute(
+                    "INSERT INTO ref_media_sources (id, kind, title, meta_json) VALUES (?, ?, ?, ?)",
+                    (
+                        "ref:dict_examples",
+                        "dictionary_examples",
+                        "Dictionary Sense Examples",
+                        "{}",
+                    ),
+                )
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO ref_texts
+                        (id, media_id, seq_index, target_concept_key, raw_text, en_translation, tokenizer_version)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    ref_texts_batch,
+                )
+                for tid, _mid, _seq, _ck, raw_text, _en, _tv in ref_texts_batch:
+                    for t_idx, tok in enumerate(segment_text(raw_text)):
+                        ref_tokens_batch.append(
+                            (
+                                tid,
+                                t_idx,
+                                tok["start"],
+                                tok["end"],
+                                tok["surface"],
+                                tok["token_type"],
+                                tok["pinyin"],
+                                None,
+                            )
+                        )
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO ref_text_tokens
+                        (text_id, token_idx, start_idx, end_idx, surface, token_type, pinyin, concept_key)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    ref_tokens_batch,
+                )
 
             # Grammar points + concepts
             gram_concepts_batch = []
@@ -1153,10 +1626,23 @@ def build_ref_db(
                     "dataset_versions_json",
                     json.dumps(
                         {
-                            "cedict": "cedict_ts.u8.gz",
+                            "cedict": "cedict_ts.u8.gz (CC-BY-SA 4.0)",
                             "makemeahanzi": "local",
                             "hsk30": "ivankra/hsk30",
                             "complete_hsk": "drkameleon/complete-hsk-vocabulary",
+                            "kaikki_wiktionary": (
+                                f"kaikki.org Chinese (CC-BY-SA 4.0, matched={kaikki_matched})"
+                                if kaikki_matched
+                                else "skipped"
+                            ),
+                            "subtlex_ch": (
+                                f"SUBTLEX-CH-WF (applied={subtlex_applied})"
+                                if subtlex_applied
+                                else "absent"
+                            ),
+                            "curated_senses": curated_applied,
+                            "curated_examples": examples_attached,
+                            "manual_overrides": override_applied,
                         }
                     ),
                 ),
@@ -1185,6 +1671,10 @@ def build_ref_db(
             "concepts": conn.execute("SELECT COUNT(*) FROM concepts").fetchone()[0],
             "characters": conn.execute("SELECT COUNT(*) FROM characters").fetchone()[0],
             "lexemes": conn.execute("SELECT COUNT(*) FROM lexemes").fetchone()[0],
+            "kaikki_enriched": kaikki_matched,
+            "subtlex_ranked": subtlex_applied,
+            "curated_senses": curated_applied,
+            "ref_texts": conn.execute("SELECT COUNT(*) FROM ref_texts").fetchone()[0],
             "grammar_points": conn.execute("SELECT COUNT(*) FROM grammar_points").fetchone()[0],
             "curriculum_items": conn.execute("SELECT COUNT(*) FROM curriculum_items").fetchone()[0],
             "word_characters": conn.execute("SELECT COUNT(*) FROM word_characters").fetchone()[0],
@@ -1218,18 +1708,22 @@ def build_ref_db(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build zwpy ref.db and local hanzi-writer JSONs.")
     parser.add_argument("--raw-dir", type=Path, default=None)
+    parser.add_argument("--etl-dir", type=Path, default=None)
     parser.add_argument("--out-db", type=Path, default=None)
     parser.add_argument("--hanzi-dir", type=Path, default=None)
     parser.add_argument("--skip-hanzi-json", action="store_true")
+    parser.add_argument("--skip-kaikki", action="store_true")
     parser.add_argument("--allow-removals", action="store_true")
     args = parser.parse_args()
 
     counts = build_ref_db(
         raw_dir=args.raw_dir,
+        etl_dir=args.etl_dir,
         ref_db_path=args.out_db,
         hanzi_out_dir=args.hanzi_dir,
         write_hanzi_json=not args.skip_hanzi_json,
         allow_removals=args.allow_removals,
+        skip_kaikki=args.skip_kaikki,
     )
     print("Built ref.db successfully:")
     for k, v in counts.items():

@@ -10,5 +10,11 @@ __pycache__/
 # Local runtime databases, generated stroke JSONs, and TTS audio cache
 data/
 
+# Downloaded external reference datasets (populated by scripts/fetch_raw_data.py)
+raw_data/
+
+# Transient flock files created during offline ETL curation
+etl_data/*.lock
+
 # macOS
 .DS_Store

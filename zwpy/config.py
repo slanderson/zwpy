@@ -16,7 +16,16 @@ def get_raw_data_dir() -> Path:
     return Path(
         os.environ.get(
             "ZWPY_RAW_DATA_DIR",
-            PROJECT_ROOT / "agent_workspace" / "data_eval",
+            PROJECT_ROOT / "raw_data",
+        )
+    )
+
+
+def get_etl_data_dir() -> Path:
+    return Path(
+        os.environ.get(
+            "ZWPY_ETL_DATA_DIR",
+            PROJECT_ROOT / "etl_data",
         )
     )
 

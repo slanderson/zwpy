@@ -144,14 +144,17 @@ def lookup_at_index(
     if is_hanzi(tapped_char) and tapped_char not in seen_surfaces:
         ordered_spans.append((index, index + 1, tapped_char))
 
-    # Fetch lexeme rows + live user mastery state for each candidate surface
+    # Fetch lexeme rows + live user mastery state for each candidate surface,
+    # grouped cleanly by simplified headword so polyphones appear together.
     candidates: list[dict[str, Any]] = []
+    seen_headwords: set[str] = set()
     for start, end, surface in ordered_spans[:8]:
         rows = conn.execute(
             """
             SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
-                   l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
-                   l.freq_rank, l.is_chengyu, c.badges_json,
+                   l.definitions_json, l.senses_json, l.sense_source, l.pos, l.classifiers_json,
+                   l.is_separable, l.freq_rank, l.reading_rank, l.reading_tier, l.is_chengyu,
+                   c.badges_json,
                    css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
                    sc.stability, sc.effective_due_at
             FROM ref.lexemes l
@@ -161,36 +164,80 @@ def lookup_at_index(
             LEFT JOIN srs_cards sc
                 ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
             WHERE l.simplified = ? OR l.traditional = ?
-            ORDER BY (l.sense_tag IS NOT NULL) ASC, COALESCE(l.freq_rank, 999999) ASC
-            LIMIT 4
+            ORDER BY l.reading_rank ASC, (l.reading_tier = 'rare') ASC, COALESCE(l.freq_rank, 999999) ASC
+            LIMIT 12
             """,
             (surface, surface),
         ).fetchall()
+        if not rows:
+            continue
+
+        # Group by simplified headword (preserving reading_rank order)
+        by_simp: dict[str, list[sqlite3.Row]] = {}
         for r in rows:
+            by_simp.setdefault(r["simplified"], []).append(r)
+
+        for simp, group in by_simp.items():
+            if simp in seen_headwords:
+                continue
+            seen_headwords.add(simp)
+            readings: list[dict[str, Any]] = []
+            merged_badges: list[str] = []
+            for r in group:
+                r_badges = json.loads(r["badges_json"])
+                for b in r_badges:
+                    if b not in merged_badges:
+                        merged_badges.append(b)
+                readings.append(
+                    {
+                        "concept_key": r["concept_key"],
+                        "simplified": r["simplified"],
+                        "traditional": r["traditional"],
+                        "pinyin_num": r["pinyin_num"],
+                        "pinyin_marked": r["pinyin_marked"],
+                        "definitions": json.loads(r["definitions_json"]),
+                        "senses": json.loads(r["senses_json"]) if r["senses_json"] else [],
+                        "sense_source": r["sense_source"],
+                        "pos": r["pos"],
+                        "classifiers": json.loads(r["classifiers_json"]),
+                        "is_separable": bool(r["is_separable"]),
+                        "is_chengyu": bool(r["is_chengyu"]),
+                        "reading_rank": r["reading_rank"],
+                        "reading_tier": r["reading_tier"],
+                        "badges": r_badges,
+                        "reading_state": {
+                            "status": r["status"] or "unseen",
+                            "mastery_score": r["mastery_score"] or 0.0,
+                            "srs_active": bool(r["srs_active"]),
+                            "prior_familiarity": bool(r["prior_familiarity"]),
+                            "stability": r["stability"],
+                            "effective_due_at": r["effective_due_at"],
+                        },
+                    }
+                )
+            primary = readings[0]
             candidates.append(
                 {
                     "start": start,
                     "end": end,
                     "surface": surface,
-                    "concept_key": r["concept_key"],
-                    "simplified": r["simplified"],
-                    "traditional": r["traditional"],
-                    "pinyin_num": r["pinyin_num"],
-                    "pinyin_marked": r["pinyin_marked"],
-                    "definitions": json.loads(r["definitions_json"]),
-                    "pos": r["pos"],
-                    "classifiers": json.loads(r["classifiers_json"]),
-                    "is_separable": bool(r["is_separable"]),
-                    "is_chengyu": bool(r["is_chengyu"]),
-                    "badges": json.loads(r["badges_json"]),
-                    "reading_state": {
-                        "status": r["status"] or "unseen",
-                        "mastery_score": r["mastery_score"] or 0.0,
-                        "srs_active": bool(r["srs_active"]),
-                        "prior_familiarity": bool(r["prior_familiarity"]),
-                        "stability": r["stability"],
-                        "effective_due_at": r["effective_due_at"],
-                    },
+                    "concept_key": primary["concept_key"],
+                    "simplified": simp,
+                    "traditional": primary["traditional"],
+                    "pinyin_num": primary["pinyin_num"],
+                    "pinyin_marked": primary["pinyin_marked"],
+                    "definitions": primary["definitions"],
+                    "senses": primary["senses"],
+                    "sense_source": primary["sense_source"],
+                    "pos": primary["pos"],
+                    "classifiers": primary["classifiers"],
+                    "is_separable": primary["is_separable"],
+                    "is_chengyu": primary["is_chengyu"],
+                    "reading_rank": primary["reading_rank"],
+                    "reading_tier": primary["reading_tier"],
+                    "badges": merged_badges,
+                    "reading_state": primary["reading_state"],
+                    "readings": readings,
                 }
             )
 

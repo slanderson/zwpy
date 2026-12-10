@@ -23,10 +23,12 @@ export const conceptStates = signal(/** @type {Record<string, any>} */ ({}));
 
 // Unified Dictionary Inspector state
 export const inspectorOpen = signal(false);
-export const inspectorMode = signal("search"); // 'search' | 'lookup' | 'concept'
+export const inspectorMode = signal("search"); // 'search' | 'lookup' | 'word' | 'concept'
 export const searchQuery = signal("");
 export const searchResults = signal(/** @type {any[]} */ ([]));
 export const lookupData = signal(/** @type {any} */ (null));
+export const wordDetail = signal(/** @type {any} */ (null));
+export const wordHighlightKey = signal("");
 export const conceptDetail = signal(/** @type {any} */ (null));
 export const inspectorLoading = signal(false);
 
@@ -195,6 +197,21 @@ export async function openTapLookup(text, index) {
     lookupData.value = data;
   } catch (err) {
     showToast(`Lookup failed: ${err.message}`);
+  } finally {
+    inspectorLoading.value = false;
+  }
+}
+
+export async function openWordDetail(word, highlightConceptKey = "") {
+  inspectorOpen.value = true;
+  inspectorMode.value = "word";
+  wordHighlightKey.value = highlightConceptKey || "";
+  inspectorLoading.value = true;
+  try {
+    const data = await api.getWord(word);
+    wordDetail.value = data;
+  } catch (err) {
+    showToast(`Could not load word: ${err.message}`);
   } finally {
     inspectorLoading.value = false;
   }

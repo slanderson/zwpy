@@ -54,8 +54,9 @@ def _hydrate_lexeme_card(
     lx = conn.execute(
         """
         SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
-               l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
-               l.freq_rank, l.is_chengyu, c.badges_json
+               l.definitions_json, l.senses_json, l.sense_source, l.pos, l.classifiers_json,
+               l.is_separable, l.freq_rank, l.reading_rank, l.reading_tier, l.is_chengyu,
+               c.badges_json
         FROM ref.lexemes l
         JOIN ref.concepts c ON c.concept_key = l.concept_key
         WHERE l.concept_key = ?
@@ -68,6 +69,39 @@ def _hydrate_lexeme_card(
     note_row = conn.execute(
         "SELECT note_md FROM user_notes WHERE concept_key = ?", (concept_key,)
     ).fetchone()
+
+    sibling_rows = conn.execute(
+        """
+        SELECT concept_key, traditional, pinyin_num, pinyin_marked, pos, reading_rank, reading_tier,
+               senses_json, definitions_json
+        FROM ref.lexemes
+        WHERE simplified = ? AND concept_key != ? AND reading_tier != 'rare'
+        ORDER BY reading_rank ASC, concept_key ASC
+        LIMIT 6
+        """,
+        (lx["simplified"], concept_key),
+    ).fetchall()
+    other_readings: list[dict[str, Any]] = []
+    for sr in sibling_rows:
+        s_senses = json.loads(sr["senses_json"]) if sr["senses_json"] else []
+        s_defs = json.loads(sr["definitions_json"])
+        summary = (
+            s_senses[0]["gloss"]
+            if s_senses and s_senses[0].get("gloss")
+            else (s_defs[0] if s_defs else "")
+        )
+        other_readings.append(
+            {
+                "concept_key": sr["concept_key"],
+                "traditional": sr["traditional"],
+                "pinyin_num": sr["pinyin_num"],
+                "pinyin_marked": sr["pinyin_marked"],
+                "pos": sr["pos"],
+                "reading_rank": sr["reading_rank"],
+                "reading_tier": sr["reading_tier"],
+                "summary": summary,
+            }
+        )
 
     stability = card_row["stability"] if card_row else None
     prior_fam = bool(state_row["prior_familiarity"]) if state_row else False
@@ -89,6 +123,11 @@ def _hydrate_lexeme_card(
         "pinyin_num": lx["pinyin_num"],
         "pinyin_marked": lx["pinyin_marked"],
         "definitions": json.loads(lx["definitions_json"]),
+        "senses": json.loads(lx["senses_json"]) if lx["senses_json"] else [],
+        "sense_source": lx["sense_source"],
+        "reading_rank": lx["reading_rank"],
+        "reading_tier": lx["reading_tier"],
+        "other_readings": other_readings,
         "pos": lx["pos"],
         "classifiers": json.loads(lx["classifiers_json"]),
         "is_separable": bool(lx["is_separable"]),

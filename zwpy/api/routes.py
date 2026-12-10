@@ -124,11 +124,145 @@ class LoginIn(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+def _attach_sense_example_audio(
+    senses: list[dict[str, Any]] | None, voice: str, speed: float
+) -> None:
+    if not senses:
+        return
+    for s in senses:
+        ex = s.get("example")
+        if isinstance(ex, dict) and ex.get("zh"):
+            ex["audio_url"] = build_audio_url(ex["zh"], voice=voice, speed=speed)
+
+
 def _attach_audio_url(item: dict[str, Any], voice: str, speed: float) -> dict[str, Any]:
     text = item.get("audio_text") or item.get("simplified") or item.get("char")
     if text:
         item["audio_url"] = build_audio_url(text, voice=voice, speed=speed)
+    _attach_sense_example_audio(item.get("senses"), voice, speed)
+    for rd in item.get("readings") or []:
+        if isinstance(rd, dict):
+            r_text = rd.get("audio_text") or rd.get("simplified")
+            if r_text:
+                rd["audio_url"] = build_audio_url(r_text, voice=voice, speed=speed)
+            _attach_sense_example_audio(rd.get("senses"), voice, speed)
     return item
+
+
+def _row_to_reading_dict(r: sqlite3.Row, voice: str, speed: float) -> dict[str, Any]:
+    senses = json.loads(r["senses_json"]) if r["senses_json"] else []
+    item: dict[str, Any] = {
+        "concept_key": r["concept_key"],
+        "simplified": r["simplified"],
+        "traditional": r["traditional"],
+        "pinyin_num": r["pinyin_num"],
+        "pinyin_marked": r["pinyin_marked"],
+        "definitions": json.loads(r["definitions_json"]),
+        "senses": senses,
+        "sense_source": r["sense_source"],
+        "pos": r["pos"],
+        "classifiers": json.loads(r["classifiers_json"]),
+        "is_separable": bool(r["is_separable"]),
+        "is_chengyu": bool(r["is_chengyu"]),
+        "freq_rank": r["freq_rank"],
+        "reading_rank": r["reading_rank"],
+        "reading_tier": r["reading_tier"],
+        "badges": json.loads(r["badges_json"]),
+        "reading_state": {
+            "status": r["status"] or "unseen",
+            "mastery_score": r["mastery_score"] or 0.0,
+            "srs_active": bool(r["srs_active"]),
+            "prior_familiarity": bool(r["prior_familiarity"]),
+            "stability": r["stability"],
+        },
+    }
+    if "note_md" in r.keys():
+        item["note_md"] = r["note_md"] or ""
+    _attach_audio_url(item, voice, speed)
+    return item
+
+
+def _fetch_constituent_chars(
+    conn: sqlite3.Connection,
+    simplified: str,
+    primary_concept_key: str | None = None,
+) -> list[dict[str, Any]]:
+    """Return ordered constituent character entries for a simplified word."""
+    if primary_concept_key:
+        rows = conn.execute(
+            """
+            SELECT wc.position, wc.contextual_pinyin, ch.concept_key, ch.char,
+                   ch.readings_json, ch.trad_variants_json,
+                   ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
+                   c.primary_pinyin, c.badges_json,
+                   w_css.status AS writing_status
+            FROM ref.word_characters wc
+            JOIN ref.characters ch ON ch.concept_key = wc.char_key
+            JOIN ref.concepts c ON c.concept_key = ch.concept_key
+            LEFT JOIN concept_skill_state w_css
+                ON w_css.concept_key = ch.concept_key AND w_css.skill = 'writing'
+            WHERE wc.lexeme_key = ?
+            ORDER BY wc.position ASC
+            """,
+            (primary_concept_key,),
+        ).fetchall()
+        if rows:
+            return [
+                {
+                    "concept_key": r["concept_key"],
+                    "char": r["char"],
+                    "pinyin": pinyin_num_to_marked(r["contextual_pinyin"]) or r["primary_pinyin"],
+                    "readings": [
+                        pinyin_num_to_marked(p) for p in json.loads(r["readings_json"])
+                    ],
+                    "radical": r["radical"],
+                    "decomposition": r["decomposition"],
+                    "stroke_count": r["stroke_count"],
+                    "etymology": json.loads(r["etymology_json"]),
+                    "badges": json.loads(r["badges_json"]),
+                    "writing_status": r["writing_status"] or "unseen",
+                }
+                for r in rows
+            ]
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for ch in simplified:
+        if not is_hanzi(ch) or ch in seen:
+            continue
+        seen.add(ch)
+        r = conn.execute(
+            """
+            SELECT ch.concept_key, ch.char, ch.readings_json, ch.trad_variants_json,
+                   ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
+                   c.primary_pinyin, c.badges_json,
+                   w_css.status AS writing_status
+            FROM ref.characters ch
+            JOIN ref.concepts c ON c.concept_key = ch.concept_key
+            LEFT JOIN concept_skill_state w_css
+                ON w_css.concept_key = ch.concept_key AND w_css.skill = 'writing'
+            WHERE ch.char = ?
+            """,
+            (ch,),
+        ).fetchone()
+        if r:
+            out.append(
+                {
+                    "concept_key": r["concept_key"],
+                    "char": r["char"],
+                    "pinyin": r["primary_pinyin"],
+                    "readings": [
+                        pinyin_num_to_marked(p) for p in json.loads(r["readings_json"])
+                    ],
+                    "radical": r["radical"],
+                    "decomposition": r["decomposition"],
+                    "stroke_count": r["stroke_count"],
+                    "etymology": json.loads(r["etymology_json"]),
+                    "badges": json.loads(r["badges_json"]),
+                    "writing_status": r["writing_status"] or "unseen",
+                }
+            )
+    return out
 
 
 def _sanitize_fts_query(q: str) -> str:
@@ -402,42 +536,23 @@ def dictionary_search(
     speed = float(settings.get("tts_speed", 1.0))
 
     has_cjk = any(is_hanzi(ch) for ch in query)
-    results_map: dict[str, dict[str, Any]] = {}
-    ordered_keys: list[str] = []
+    # Track matched simplified headwords in priority order + which reading matched
+    ordered_simps: list[str] = []
+    matched_key_by_simp: dict[str, str] = {}
+    fetch_cap = limit * 4
 
-    def _add_rows(rows: list[sqlite3.Row]) -> None:
+    def _record_matches(rows: list[sqlite3.Row]) -> None:
         for r in rows:
-            ck = r["concept_key"]
-            if ck in results_map:
-                continue
-            item = {
-                "concept_key": ck,
-                "simplified": r["simplified"],
-                "traditional": r["traditional"],
-                "pinyin_num": r["pinyin_num"],
-                "pinyin_marked": r["pinyin_marked"],
-                "definitions": json.loads(r["definitions_json"]),
-                "pos": r["pos"],
-                "classifiers": json.loads(r["classifiers_json"]),
-                "is_separable": bool(r["is_separable"]),
-                "is_chengyu": bool(r["is_chengyu"]),
-                "badges": json.loads(r["badges_json"]),
-                "reading_state": {
-                    "status": r["status"] or "unseen",
-                    "mastery_score": r["mastery_score"] or 0.0,
-                    "srs_active": bool(r["srs_active"]),
-                    "prior_familiarity": bool(r["prior_familiarity"]),
-                    "stability": r["stability"],
-                },
-            }
-            _attach_audio_url(item, voice, speed)
-            results_map[ck] = item
-            ordered_keys.append(ck)
+            simp = r["simplified"]
+            if simp not in matched_key_by_simp:
+                matched_key_by_simp[simp] = r["concept_key"]
+                ordered_simps.append(simp)
 
     base_select = """
         SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
-               l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
-               l.freq_rank, l.is_chengyu, c.badges_json,
+               l.definitions_json, l.senses_json, l.sense_source, l.pos, l.classifiers_json,
+               l.is_separable, l.freq_rank, l.reading_rank, l.reading_tier, l.is_chengyu,
+               c.badges_json,
                css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
                sc.stability
         FROM ref.lexemes l
@@ -448,72 +563,230 @@ def dictionary_search(
             ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
     """
 
-    # 1. Exact Hanzi or exact toneless pinyin matches first (feels super snappy!)
+    # 1. Exact Hanzi or exact toneless pinyin matches first
     if has_cjk:
         exact_rows = conn.execute(
-            base_select
-            + """
+            """
+            SELECT l.concept_key, l.simplified
+            FROM ref.lexemes l
             WHERE l.simplified = ? OR l.traditional = ?
-            ORDER BY (l.sense_tag IS NOT NULL) ASC, COALESCE(l.freq_rank, 999999) ASC
+            ORDER BY (l.reading_tier = 'rare') ASC, l.reading_rank ASC, COALESCE(l.freq_rank, 999999) ASC
             LIMIT ?
             """,
-            (query, query, limit),
+            (query, query, fetch_cap),
         ).fetchall()
-        _add_rows(exact_rows)
+        _record_matches(exact_rows)
 
-        if len(ordered_keys) < limit:
+        if len(ordered_simps) < limit:
             prefix_rows = conn.execute(
-                base_select
-                + """
+                """
+                SELECT l.concept_key, l.simplified
+                FROM ref.lexemes l
                 WHERE l.simplified LIKE ? OR l.traditional LIKE ?
-                ORDER BY LENGTH(l.simplified) ASC, COALESCE(l.freq_rank, 999999) ASC
+                ORDER BY LENGTH(l.simplified) ASC, (l.reading_tier = 'rare') ASC,
+                         COALESCE(l.freq_rank, 999999) ASC, l.reading_rank ASC
                 LIMIT ?
                 """,
-                (f"{query}%", f"{query}%", limit),
+                (f"{query}%", f"{query}%", fetch_cap),
             ).fetchall()
-            _add_rows(prefix_rows)
+            _record_matches(prefix_rows)
     else:
         q_plain = re.sub(r"\s+", "", query.lower()).replace("u:", "v").replace("ü", "v")
         exact_py = conn.execute(
-            base_select
-            + """
+            """
+            SELECT l.concept_key, l.simplified
+            FROM ref.lexemes l
             WHERE l.pinyin_plain = ?
-            ORDER BY (l.sense_tag IS NOT NULL) ASC, COALESCE(l.freq_rank, 999999) ASC
+            ORDER BY (l.reading_tier = 'rare') ASC, COALESCE(l.freq_rank, 999999) ASC, l.reading_rank ASC
             LIMIT ?
             """,
-            (q_plain, limit),
+            (q_plain, fetch_cap),
         ).fetchall()
-        _add_rows(exact_py)
+        _record_matches(exact_py)
 
-    # 2. FTS5 search (handles multi-word pinyin, numbered pinyin, and English definitions)
-    if len(ordered_keys) < limit:
+    # 2. FTS5 search: prioritize core_glosses matches first, then full definitions/pinyin
+    if len(ordered_simps) < limit:
         fts_q = _sanitize_fts_query(query.replace("u:", "v").replace("ü", "v"))
         if fts_q:
-            fts_rows = conn.execute(
-                """
-                SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
-                       l.definitions_json, l.pos, l.classifiers_json, l.is_separable,
-                       l.freq_rank, l.is_chengyu, c.badges_json,
-                       css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
-                       sc.stability
-                FROM ref.lexemes_fts f
-                JOIN ref.lexemes l ON l.concept_key = f.concept_key
-                JOIN ref.concepts c ON c.concept_key = l.concept_key
-                LEFT JOIN concept_skill_state css
-                    ON css.concept_key = l.concept_key AND css.skill = 'reading'
-                LEFT JOIN srs_cards sc
-                    ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
-                WHERE f.lexemes_fts MATCH ?
-                ORDER BY COALESCE(l.freq_rank, 999999) ASC, LENGTH(l.simplified) ASC
-                LIMIT ?
-                """,
-                (fts_q, limit),
-            ).fetchall()
-            _add_rows(fts_rows)
+            if not has_cjk:
+                core_rows = conn.execute(
+                    """
+                    SELECT l.concept_key, l.simplified
+                    FROM ref.lexemes_fts f
+                    JOIN ref.lexemes l ON l.concept_key = f.concept_key
+                    WHERE f.core_glosses MATCH ?
+                    ORDER BY (l.reading_tier = 'rare') ASC, COALESCE(l.freq_rank, 999999) ASC,
+                             l.reading_rank ASC, LENGTH(l.simplified) ASC
+                    LIMIT ?
+                    """,
+                    (fts_q, fetch_cap),
+                ).fetchall()
+                _record_matches(core_rows)
+
+            if len(ordered_simps) < limit:
+                fts_rows = conn.execute(
+                    """
+                    SELECT l.concept_key, l.simplified
+                    FROM ref.lexemes_fts f
+                    JOIN ref.lexemes l ON l.concept_key = f.concept_key
+                    WHERE f.lexemes_fts MATCH ?
+                    ORDER BY (l.reading_tier = 'rare') ASC, COALESCE(l.freq_rank, 999999) ASC,
+                             l.reading_rank ASC, LENGTH(l.simplified) ASC
+                    LIMIT ?
+                    """,
+                    (fts_q, fetch_cap),
+                ).fetchall()
+                _record_matches(fts_rows)
+
+    selected_simps = ordered_simps[:limit]
+    if not selected_simps:
+        return {"query": query, "results": []}
+
+    # Batch-fetch all readings for the matched simplified headwords in one query
+    placeholders = ",".join("?" for _ in selected_simps)
+    all_rows = conn.execute(
+        base_select
+        + f"""
+        WHERE l.simplified IN ({placeholders})
+        ORDER BY l.reading_rank ASC, (l.reading_tier = 'rare') ASC, l.concept_key ASC
+        """,
+        selected_simps,
+    ).fetchall()
+
+    readings_by_simp: dict[str, list[dict[str, Any]]] = {}
+    for r in all_rows:
+        rd = _row_to_reading_dict(r, voice, speed)
+        readings_by_simp.setdefault(r["simplified"], []).append(rd)
+
+    results: list[dict[str, Any]] = []
+    for simp in selected_simps:
+        readings = readings_by_simp.get(simp) or []
+        if not readings:
+            continue
+        matched_ck = matched_key_by_simp.get(simp)
+        primary = next((rd for rd in readings if rd["concept_key"] == matched_ck), readings[0])
+        merged_badges: list[str] = []
+        for rd in readings:
+            if rd["reading_tier"] == "rare":
+                continue
+            for b in rd["badges"]:
+                if b not in merged_badges:
+                    merged_badges.append(b)
+        results.append(
+            {
+                "simplified": simp,
+                "concept_key": primary["concept_key"],
+                "matched_concept_key": matched_ck,
+                "traditional": primary["traditional"],
+                "pinyin_num": primary["pinyin_num"],
+                "pinyin_marked": primary["pinyin_marked"],
+                "definitions": primary["definitions"],
+                "senses": primary["senses"],
+                "sense_source": primary["sense_source"],
+                "pos": primary["pos"],
+                "classifiers": primary["classifiers"],
+                "is_separable": primary["is_separable"],
+                "is_chengyu": primary["is_chengyu"],
+                "reading_rank": primary["reading_rank"],
+                "reading_tier": primary["reading_tier"],
+                "badges": merged_badges or primary["badges"],
+                "audio_url": primary.get("audio_url", ""),
+                "reading_state": primary["reading_state"],
+                "readings": readings,
+            }
+        )
 
     return {
         "query": query,
-        "results": [results_map[k] for k in ordered_keys[:limit]],
+        "results": results,
+    }
+
+
+@router.get("/dictionary/word/{word:path}")
+def get_dictionary_word(
+    word: str,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Unified headword dictionary entry showing all readings of a written Chinese word."""
+    _ = user
+    target = word.strip()
+    if not target:
+        raise HTTPException(status_code=400, detail="Empty word")
+
+    settings = get_settings(conn)
+    voice = settings.get("tts_voice", DEFAULT_VOICE)
+    speed = float(settings.get("tts_speed", 1.0))
+
+    # Resolve simplified headword (also accept Traditional input seamlessly)
+    simp_row = conn.execute(
+        """
+        SELECT simplified FROM ref.lexemes
+        WHERE simplified = ?
+        LIMIT 1
+        """,
+        (target,),
+    ).fetchone()
+    if simp_row:
+        simplified = simp_row["simplified"]
+    else:
+        trad_row = conn.execute(
+            """
+            SELECT simplified FROM ref.lexemes
+            WHERE traditional = ?
+            ORDER BY (reading_tier = 'rare') ASC, reading_rank ASC
+            LIMIT 1
+            """,
+            (target,),
+        ).fetchone()
+        if not trad_row:
+            raise HTTPException(status_code=404, detail=f"Word not found: {target}")
+        simplified = trad_row["simplified"]
+
+    rows = conn.execute(
+        """
+        SELECT l.concept_key, l.simplified, l.traditional, l.pinyin_num, l.pinyin_marked,
+               l.definitions_json, l.senses_json, l.sense_source, l.pos, l.classifiers_json,
+               l.is_separable, l.freq_rank, l.reading_rank, l.reading_tier, l.is_chengyu,
+               c.badges_json,
+               css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
+               sc.stability,
+               un.note_md
+        FROM ref.lexemes l
+        JOIN ref.concepts c ON c.concept_key = l.concept_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = l.concept_key AND css.skill = 'reading'
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
+        LEFT JOIN user_notes un
+            ON un.concept_key = l.concept_key
+        WHERE l.simplified = ?
+        ORDER BY l.reading_rank ASC, (l.reading_tier = 'rare') ASC, l.concept_key ASC
+        """,
+        (simplified,),
+    ).fetchall()
+
+    readings = [_row_to_reading_dict(r, voice, speed) for r in rows]
+    merged_badges: list[str] = []
+    min_freq: int | None = None
+    for rd in readings:
+        if rd["reading_tier"] != "rare":
+            for b in rd["badges"]:
+                if b not in merged_badges:
+                    merged_badges.append(b)
+            fr = rd.get("freq_rank")
+            if isinstance(fr, int) and (min_freq is None or fr < min_freq):
+                min_freq = fr
+
+    primary_ck = readings[0]["concept_key"] if readings else None
+    characters = _fetch_constituent_chars(conn, simplified, primary_concept_key=primary_ck)
+
+    return {
+        "simplified": simplified,
+        "freq_rank": min_freq,
+        "badges": merged_badges,
+        "readings": readings,
+        "characters": characters,
     }
 
 
@@ -607,12 +880,18 @@ def get_concept_detail(
             "SELECT * FROM ref.lexemes WHERE concept_key = ?", (concept_key,)
         ).fetchone()
         if lx:
+            senses = json.loads(lx["senses_json"]) if lx["senses_json"] else []
+            _attach_sense_example_audio(senses, voice, speed)
             detail["lexeme"] = {
                 "simplified": lx["simplified"],
                 "traditional": lx["traditional"],
                 "pinyin_num": lx["pinyin_num"],
                 "pinyin_marked": lx["pinyin_marked"],
                 "definitions": json.loads(lx["definitions_json"]),
+                "senses": senses,
+                "sense_source": lx["sense_source"],
+                "reading_rank": lx["reading_rank"],
+                "reading_tier": lx["reading_tier"],
                 "pos": lx["pos"],
                 "classifiers": json.loads(lx["classifiers_json"]),
                 "is_separable": bool(lx["is_separable"]),
@@ -622,38 +901,9 @@ def get_concept_detail(
             detail["audio_url"] = build_audio_url(
                 lx["simplified"], voice=voice, speed=speed
             )
-            # Constituent characters
-            chars = conn.execute(
-                """
-                SELECT wc.position, wc.contextual_pinyin, ch.concept_key, ch.char,
-                       ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
-                       c.primary_pinyin, c.badges_json,
-                       w_css.status AS writing_status
-                FROM ref.word_characters wc
-                JOIN ref.characters ch ON ch.concept_key = wc.char_key
-                JOIN ref.concepts c ON c.concept_key = ch.concept_key
-                LEFT JOIN concept_skill_state w_css
-                    ON w_css.concept_key = ch.concept_key AND w_css.skill = 'writing'
-                WHERE wc.lexeme_key = ?
-                ORDER BY wc.position ASC
-                """,
-                (concept_key,),
-            ).fetchall()
-            detail["characters"] = [
-                {
-                    "concept_key": r["concept_key"],
-                    "char": r["char"],
-                    "pinyin": pinyin_num_to_marked(r["contextual_pinyin"])
-                    or r["primary_pinyin"],
-                    "radical": r["radical"],
-                    "decomposition": r["decomposition"],
-                    "stroke_count": r["stroke_count"],
-                    "etymology": json.loads(r["etymology_json"]),
-                    "badges": json.loads(r["badges_json"]),
-                    "writing_status": r["writing_status"] or "unseen",
-                }
-                for r in chars
-            ]
+            detail["characters"] = _fetch_constituent_chars(
+                conn, lx["simplified"], primary_concept_key=concept_key
+            )
 
     elif concept["kind"] == "char":
         ch = conn.execute(
@@ -859,7 +1109,7 @@ def get_track_items(
         f"""
         SELECT ti.stage, ti.order_index, ti.concept_key, ti.target_skill,
                c.kind, c.display, c.primary_pinyin, c.badges_json,
-               l.traditional, l.definitions_json, l.pos,
+               l.traditional, l.definitions_json, l.senses_json, l.pos,
                ch.radical, ch.stroke_count, ch.etymology_json,
                css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
                sc.stability
@@ -881,7 +1131,12 @@ def get_track_items(
     items = []
     for r in rows:
         defs: list[str] = []
-        if r["definitions_json"]:
+        senses: list[dict[str, Any]] = []
+        if r["senses_json"]:
+            senses = json.loads(r["senses_json"])
+            core_s = [s["gloss"] for s in senses if s.get("tier") == "core" and s.get("gloss")]
+            defs = (core_s or [s["gloss"] for s in senses if s.get("gloss")])[:3]
+        elif r["definitions_json"]:
             defs = json.loads(r["definitions_json"])[:3]
         elif r["etymology_json"]:
             et = json.loads(r["etymology_json"])
@@ -897,7 +1152,9 @@ def get_track_items(
                 "display": r["display"],
                 "traditional": r["traditional"] or r["display"],
                 "pinyin": r["primary_pinyin"],
+                "pos": r["pos"] or "",
                 "definitions": defs,
+                "senses": senses[:4],
                 "badges": json.loads(r["badges_json"]),
                 "stroke_count": r["stroke_count"],
                 "state": {

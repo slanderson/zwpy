@@ -11,13 +11,17 @@ import {
   jumpToStrokePractice,
   lookupData,
   openConceptDetail,
+  openWordDetail,
   playAudio,
   runDictionarySearch,
   searchQuery,
   searchResults,
   showToast,
   submitEvent,
+  wordDetail,
+  wordHighlightKey,
 } from "../state.js";
+import { SenseList } from "./SenseList.js";
 import { StatusPill } from "./StatusPill.js";
 
 function ConceptActions({
@@ -133,10 +137,133 @@ function ConceptActions({
   `;
 }
 
+function summarizeReading(rd, maxGlosses = 3) {
+  const senses = Array.isArray(rd.senses) ? rd.senses : [];
+  const core = senses.filter((s) => s.tier === "core" && s.gloss);
+  const pool = core.length ? core : senses.filter((s) => s.gloss);
+  if (pool.length) {
+    return pool
+      .slice(0, maxGlosses)
+      .map((s) => (s.pos ? `(${s.pos}) ${s.gloss}` : s.gloss))
+      .join(" · ");
+  }
+  return (rd.definitions || []).slice(0, maxGlosses).join(" · ");
+}
+
+function ReadingBlock({ rd, simplified, highlighted = false, isRare = false, showNoteEditor = true }) {
+  const [noteOpen, setNoteOpen] = useState(Boolean(rd.note_md));
+  const [noteDraft, setNoteDraft] = useState(rd.note_md || "");
+  const [savingNote, setSavingNote] = useState(false);
+
+  useEffect(() => {
+    setNoteDraft(rd.note_md || "");
+    setNoteOpen(Boolean(rd.note_md));
+  }, [rd.concept_key, rd.note_md]);
+
+  async function saveNote() {
+    setSavingNote(true);
+    try {
+      await api.saveNote(rd.concept_key, noteDraft);
+      showToast("Note saved");
+    } catch (err) {
+      showToast(`Failed to save note: ${err.message}`);
+    } finally {
+      setSavingNote(false);
+    }
+  }
+
+  const live = getLiveState(rd.concept_key, "reading", rd.reading_state);
+  const tradDiff = rd.traditional && rd.traditional !== simplified;
+
+  return html`
+    <div class=${`reading-block ${highlighted ? "highlighted" : ""} ${isRare ? "rare-block" : ""}`}>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <span style="color:var(--accent); font-size:16px; font-weight:600;">
+            ${rd.pinyin_marked}
+          </span>
+          ${tradDiff &&
+          html`
+            <span style="margin-left:6px; font-family:var(--font-cjk); font-size:14px; color:var(--ink-muted);">
+              (${rd.traditional})
+            </span>
+          `}
+          ${rd.pos && html`<span class="pos-tag" style="margin-left:6px;">${rd.pos}</span>`}
+          ${rd.is_separable && html`<span class="usage-tag">separable</span>`}
+        </div>
+        <${StatusPill} state=${live} />
+      </div>
+
+      ${rd.badges?.length > 0 &&
+      html`
+        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+          ${rd.badges.slice(0, 4).map((b) => html`<span key=${b} class="pill">${b}</span>`)}
+        </div>
+      `}
+
+      <${SenseList}
+        key=${rd.concept_key}
+        senses=${rd.senses}
+        definitions=${rd.definitions}
+        showSecondaryByDefault=${true}
+        showExamples=${true}
+      />
+
+      ${rd.classifiers?.length > 0 &&
+      html`
+        <div style="margin-top:6px; font-size:12px; color:var(--ink-muted);">
+          Measure word: <span style="font-family:var(--font-cjk); color:var(--ink);">${rd.classifiers.join("、")}</span>
+        </div>
+      `}
+
+      <${ConceptActions}
+        conceptKey=${rd.concept_key}
+        display=${simplified}
+        skill="reading"
+        audioUrl=${rd.audio_url}
+        state=${live}
+      />
+
+      ${showNoteEditor &&
+      !isRare &&
+      html`
+        <div style="margin-top:8px;">
+          ${!noteOpen
+            ? html`
+                <button class="link-btn" style="color:var(--ink-muted);" onClick=${() => setNoteOpen(true)}>
+                  + Add personal note
+                </button>
+              `
+            : html`
+                <div>
+                  <textarea
+                    class="note-textarea"
+                    style="min-height:54px;"
+                    value=${noteDraft}
+                    onInput=${(e) => setNoteDraft(e.currentTarget.value)}
+                    placeholder="Personal memory hook or usage note..."
+                  ></textarea>
+                  <button
+                    class="btn btn-sm"
+                    style="margin-top:4px;"
+                    disabled=${savingNote}
+                    onClick=${saveNote}
+                  >
+                    ${savingNote ? "Saving..." : "Save Note"}
+                  </button>
+                </div>
+              `}
+        </div>
+      `}
+    </div>
+  `;
+}
+
 export function DictionaryInspector({ inputRef }) {
   const [localInput, setLocalInput] = useState(searchQuery.value);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [showRareReadings, setShowRareReadings] = useState(false);
 
   useEffect(() => {
     setLocalInput(searchQuery.value);
@@ -148,6 +275,10 @@ export function DictionaryInspector({ inputRef }) {
     }
   }, [conceptDetail.value]);
 
+  useEffect(() => {
+    setShowRareReadings(false);
+  }, [wordDetail.value?.simplified]);
+
   const debounceRef = useRef(null);
   function onSearchInput(val) {
     setLocalInput(val);
@@ -157,7 +288,7 @@ export function DictionaryInspector({ inputRef }) {
     }, 140);
   }
 
-  async function saveNote() {
+  async function saveConceptNote() {
     if (!conceptDetail.value) return;
     setSavingNote(true);
     try {
@@ -172,6 +303,12 @@ export function DictionaryInspector({ inputRef }) {
 
   const mode = inspectorMode.value;
   const loading = inspectorLoading.value;
+
+  const wd = wordDetail.value;
+  const wdPrimaryReadings = wd ? (wd.readings || []).filter((r) => r.reading_tier !== "rare") : [];
+  const wdRareReadings = wd ? (wd.readings || []).filter((r) => r.reading_tier === "rare") : [];
+  const wdShownReadings = wdPrimaryReadings.length ? wdPrimaryReadings : wdRareReadings.slice(0, 2);
+  const wdCollapsedRare = wdPrimaryReadings.length ? wdRareReadings : wdRareReadings.slice(2);
 
   return html`
     <div
@@ -212,6 +349,113 @@ export function DictionaryInspector({ inputRef }) {
       ${loading && html`<div style="color:var(--ink-muted); font-size:13px;">Loading...</div>`}
 
       ${!loading &&
+      mode === "word" &&
+      wd &&
+      html`
+        <div>
+          <div class="dict-entry" style="background:var(--surface);">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
+              <div class="dict-word" style="font-size:32px;">${wd.simplified}</div>
+              ${wd.freq_rank &&
+              wd.freq_rank <= 25000 &&
+              html`
+                <span style="font-size:11.5px; color:var(--ink-muted);">
+                  Freq #${wd.freq_rank.toLocaleString()}
+                </span>
+              `}
+            </div>
+            ${wd.badges?.length > 0 &&
+            html`
+              <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
+                ${wd.badges.slice(0, 5).map((b) => html`<span key=${b} class="pill">${b}</span>`)}
+              </div>
+            `}
+          </div>
+
+          ${wdShownReadings.map(
+            (rd) => html`
+              <${ReadingBlock}
+                key=${rd.concept_key}
+                rd=${rd}
+                simplified=${wd.simplified}
+                highlighted=${wdShownReadings.length > 1 && wordHighlightKey.value === rd.concept_key}
+                isRare=${rd.reading_tier === "rare"}
+              />
+            `
+          )}
+
+          ${wdCollapsedRare.length > 0 &&
+          html`
+            <div style="margin:6px 0 12px;">
+              <button
+                class="btn btn-sm"
+                style="width:100%; justify-content:center; color:var(--ink-muted);"
+                onClick=${() => setShowRareReadings((v) => !v)}
+              >
+                ${showRareReadings
+                  ? "Hide rare / variant readings"
+                  : `Show ${wdCollapsedRare.length} rare / variant ${wdCollapsedRare.length === 1 ? "reading" : "readings"}`}
+              </button>
+              ${showRareReadings &&
+              html`
+                <div style="margin-top:8px;">
+                  ${wdCollapsedRare.map(
+                    (rd) => html`
+                      <${ReadingBlock}
+                        key=${rd.concept_key}
+                        rd=${rd}
+                        simplified=${wd.simplified}
+                        highlighted=${wordHighlightKey.value === rd.concept_key}
+                        isRare=${true}
+                        showNoteEditor=${false}
+                      />
+                    `
+                  )}
+                </div>
+              `}
+            </div>
+          `}
+
+          ${(wd.characters || []).length > 0 &&
+          html`
+            <div style="font-size:12px; color:var(--ink-muted); margin:12px 0 6px;">
+              Constituent Characters
+            </div>
+            ${wd.characters.map((ch) => {
+              const wLive = getLiveState(ch.concept_key, "writing", { status: ch.writing_status });
+              return html`
+                <div key=${ch.concept_key} class="char-chip">
+                  <div class="char-glyph">${ch.char}</div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                      <strong style="color:var(--accent); font-size:13.5px;">
+                        ${(ch.readings || [ch.pinyin]).filter(Boolean).slice(0, 3).join(", ")}
+                      </strong>
+                      <${StatusPill} state=${wLive} />
+                    </div>
+                    <div style="font-size:12.5px; margin-top:2px;">
+                      ${ch.etymology?.definition || ""}
+                    </div>
+                    <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px;">
+                      Radical: ${ch.radical || "—"} · ${ch.stroke_count} strokes · ${ch.decomposition || ""}
+                    </div>
+                    <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                      <button class="btn btn-sm" onClick=${() => jumpToStrokePractice(ch.char)}>
+                        ✍ Practice Stroke
+                      </button>
+                      <button class="btn btn-sm" onClick=${() => openConceptDetail(ch.concept_key)}>
+                        Char Details
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })}
+          `}
+        </div>
+      `}
+
+      ${!loading &&
       mode === "lookup" &&
       lookupData.value &&
       html`
@@ -220,41 +464,71 @@ export function DictionaryInspector({ inputRef }) {
             Word matches for <strong>${lookupData.value.tapped_char}</strong>
           </div>
           ${(lookupData.value.candidates || []).map((c) => {
-            const live = getLiveState(c.concept_key, "reading", c.reading_state);
+            const allReadings = Array.isArray(c.readings) && c.readings.length ? c.readings : [c];
+            const nonRare = allReadings.filter((r) => r.reading_tier !== "rare");
+            const shown = nonRare.length ? nonRare : allReadings.slice(0, 1);
+            const primary = shown[0];
+            const live = getLiveState(primary.concept_key, "reading", primary.reading_state);
             return html`
-              <div key=${c.concept_key} class="dict-entry">
+              <div key=${c.simplified} class="dict-entry">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                  <div>
-                    <span
-                      class="dict-word"
-                      style="cursor:pointer;"
-                      onClick=${() => openConceptDetail(c.concept_key)}
-                    >
-                      ${c.simplified}
-                    </span>
-                    ${c.traditional !== c.simplified &&
-                    html`<span style="margin-left:6px; color:var(--ink-muted); font-family:var(--font-cjk);">(${c.traditional})</span>`}
-                    <div style="color:var(--accent); font-size:14px; font-weight:500;">
-                      ${c.pinyin_marked}
-                      ${c.pos && html`<span style="color:var(--ink-muted); margin-left:6px; font-size:12px;">${c.pos}</span>`}
-                    </div>
+                  <div
+                    style="cursor:pointer;"
+                    onClick=${() => openWordDetail(c.simplified, primary.concept_key)}
+                  >
+                    <span class="dict-word">${c.simplified}</span>
+                    ${shown.length === 1 &&
+                    primary.traditional !== c.simplified &&
+                    html`<span style="margin-left:6px; color:var(--ink-muted); font-family:var(--font-cjk);">(${primary.traditional})</span>`}
                   </div>
-                  <${StatusPill} state=${live} />
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <${StatusPill} state=${live} />
+                  </div>
                 </div>
+
                 ${c.badges?.length > 0 &&
                 html`
-                  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
+                  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
                     ${c.badges.slice(0, 4).map((b) => html`<span key=${b} class="pill">${b}</span>`)}
                   </div>
                 `}
-                <div style="font-size:13.5px; margin-top:6px; line-height:1.45;">
-                  ${(c.definitions || []).slice(0, 4).join(" · ")}
+
+                <div style="margin-top:6px;">
+                  ${shown.slice(0, 3).map(
+                    (rd) => html`
+                      <div key=${rd.concept_key} style="margin-bottom:5px;">
+                        <div>
+                          <span style="color:var(--accent); font-size:14px; font-weight:600;">
+                            ${rd.pinyin_marked}
+                          </span>
+                          ${rd.traditional !== c.simplified &&
+                          html`<span style="margin-left:4px; font-size:12px; color:var(--ink-muted); font-family:var(--font-cjk);">(${rd.traditional})</span>`}
+                          ${rd.pos && html`<span class="pos-tag" style="margin-left:5px;">${rd.pos}</span>`}
+                        </div>
+                        <div style="font-size:13px; line-height:1.45; margin-top:1px;">
+                          ${summarizeReading(rd, 3)}
+                        </div>
+                      </div>
+                    `
+                  )}
                 </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:4px;">
+                  <button
+                    class="link-btn"
+                    onClick=${() => openWordDetail(c.simplified, primary.concept_key)}
+                  >
+                    ${allReadings.length > 1
+                      ? `Open full entry (${allReadings.length} readings)`
+                      : "Open full entry"}
+                  </button>
+                </div>
+
                 <${ConceptActions}
-                  conceptKey=${c.concept_key}
+                  conceptKey=${primary.concept_key}
                   display=${c.simplified}
                   skill="reading"
-                  audioUrl=${c.audio_url}
+                  audioUrl=${primary.audio_url}
                   state=${live}
                 />
               </div>
@@ -295,9 +569,9 @@ export function DictionaryInspector({ inputRef }) {
                       </button>
                       <button
                         class="btn btn-sm"
-                        onClick=${() => openConceptDetail(ch.concept_key)}
+                        onClick=${() => openWordDetail(ch.char)}
                       >
-                        Details
+                        Word Entry
                       </button>
                     </div>
                   </div>
@@ -329,19 +603,53 @@ export function DictionaryInspector({ inputRef }) {
             : searchResults.value.length === 0
               ? html`<div style="color:var(--ink-muted); font-size:13.5px;">No matches for "${searchQuery.value}".</div>`
               : searchResults.value.map((r) => {
+                  const allReadings = Array.isArray(r.readings) && r.readings.length ? r.readings : [r];
+                  const nonRare = allReadings.filter((rd) => rd.reading_tier !== "rare");
+                  const shown = nonRare.length ? nonRare : allReadings.slice(0, 1);
+                  const matchedKey = r.matched_concept_key || r.concept_key;
                   const live = getLiveState(r.concept_key, "reading", r.reading_state);
                   return html`
-                    <div key=${r.concept_key} class="dict-entry">
+                    <div key=${r.simplified} class="dict-entry">
                       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                        <div style="cursor:pointer;" onClick=${() => openConceptDetail(r.concept_key)}>
-                          <span class="dict-word" style="font-size:22px;">${r.simplified}</span>
-                          <span style="margin-left:8px; color:var(--accent); font-size:14px;">${r.pinyin_marked}</span>
+                        <div
+                          style="cursor:pointer; flex:1; min-width:0;"
+                          onClick=${() => openWordDetail(r.simplified, matchedKey)}
+                        >
+                          <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                            <span class="dict-word" style="font-size:22px;">${r.simplified}</span>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                              ${shown.slice(0, 4).map(
+                                (rd) => html`
+                                  <span
+                                    key=${rd.concept_key}
+                                    class=${`reading-chip ${shown.length > 1 && rd.concept_key === matchedKey ? "matched" : ""}`}
+                                  >
+                                    ${rd.pinyin_marked}
+                                  </span>
+                                `
+                              )}
+                            </div>
+                          </div>
                         </div>
                         <${StatusPill} state=${live} />
                       </div>
-                      <div style="font-size:13px; margin-top:4px;">
-                        ${(r.definitions || []).slice(0, 3).join(" · ")}
+
+                      <div
+                        style="font-size:13px; margin-top:5px; line-height:1.45; cursor:pointer;"
+                        onClick=${() => openWordDetail(r.simplified, matchedKey)}
+                      >
+                        ${shown.length === 1
+                          ? summarizeReading(shown[0], 3)
+                          : shown.slice(0, 3).map(
+                              (rd) => html`
+                                <div key=${rd.concept_key} style="margin-bottom:2px;">
+                                  <strong style="color:var(--accent); font-size:12.5px;">${rd.pinyin_marked}:</strong>${" "}
+                                  ${summarizeReading(rd, 2)}
+                                </div>
+                              `
+                            )}
                       </div>
+
                       <${ConceptActions}
                         conceptKey=${r.concept_key}
                         display=${r.simplified}
@@ -379,8 +687,21 @@ export function DictionaryInspector({ inputRef }) {
 
             ${conceptDetail.value.lexeme &&
             html`
-              <div style="font-size:13.5px; margin-top:8px; line-height:1.45;">
-                ${conceptDetail.value.lexeme.definitions.join(" · ")}
+              <${SenseList}
+                key=${conceptDetail.value.concept_key}
+                senses=${conceptDetail.value.lexeme.senses}
+                definitions=${conceptDetail.value.lexeme.definitions}
+                showSecondaryByDefault=${true}
+              />
+              <div style="margin-top:6px;">
+                <button
+                  class="link-btn"
+                  onClick=${() =>
+                    openWordDetail(conceptDetail.value.lexeme.simplified, conceptDetail.value.concept_key)
+                  }
+                >
+                  View all readings of ${conceptDetail.value.lexeme.simplified}
+                </button>
               </div>
               <${ConceptActions}
                 conceptKey=${conceptDetail.value.concept_key}
@@ -402,12 +723,18 @@ export function DictionaryInspector({ inputRef }) {
                 <div style="color:var(--ink-muted); margin-top:4px;">
                   Radical: ${conceptDetail.value.character.radical} · ${conceptDetail.value.character.stroke_count} strokes · ${conceptDetail.value.character.decomposition}
                 </div>
-                <div style="margin-top:8px; display:flex; gap:6px;">
+                <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
                   <button
                     class="btn btn-sm btn-primary"
                     onClick=${() => jumpToStrokePractice(conceptDetail.value.character.char)}
                   >
                     ✍ Practice Strokes
+                  </button>
+                  <button
+                    class="btn btn-sm"
+                    onClick=${() => openWordDetail(conceptDetail.value.character.char)}
+                  >
+                    Word Entry
                   </button>
                   ${conceptDetail.value.audio_url &&
                   html`
@@ -455,7 +782,7 @@ export function DictionaryInspector({ inputRef }) {
               class="btn btn-sm"
               style="margin-top:6px;"
               disabled=${savingNote}
-              onClick=${saveNote}
+              onClick=${saveConceptNote}
             >
               ${savingNote ? "Saving..." : "Save Note"}
             </button>

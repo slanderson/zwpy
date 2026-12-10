@@ -5,6 +5,7 @@ import { api } from "../api.js";
 import {
   jumpToStrokePractice,
   openConceptDetail,
+  openWordDetail,
   showToast,
   stateVersion,
   submitEvent,
@@ -356,7 +357,11 @@ export function TracksView() {
                       <td>
                         <strong
                           style="font-family:var(--font-cjk); font-size:19px; cursor:pointer;"
-                          onClick=${() => openConceptDetail(it.concept_key)}
+                          onClick=${() =>
+                            it.kind === "lexeme"
+                              ? openWordDetail(it.display, it.concept_key)
+                              : openConceptDetail(it.concept_key)
+                          }
                         >
                           ${it.display}
                         </strong>

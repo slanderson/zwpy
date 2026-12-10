@@ -62,6 +62,8 @@ export const api = {
     }),
   searchDictionary: (q, limit = 25) =>
     request(`/api/v1/dictionary/search?q=${encodeURIComponent(q)}&limit=${limit}`),
+  getWord: (word) =>
+    request(`/api/v1/dictionary/word/${encodeURIComponent(word)}`),
   tapLookup: (text, index) =>
     request("/api/v1/dictionary/lookup", {
       method: "POST",

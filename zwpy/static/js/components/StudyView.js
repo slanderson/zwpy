@@ -4,11 +4,13 @@ import { html } from "../html.js";
 import {
   getLiveState,
   jumpToStrokePractice,
+  openWordDetail,
   playAudio,
   studyFilter,
 } from "../state.js";
 import { formatCountdown, useSessionQueue } from "../useSessionQueue.js";
 import { ChineseText } from "./ChineseText.js";
+import { SenseList } from "./SenseList.js";
 import { StatusPill } from "./StatusPill.js";
 
 export function StudyView() {
@@ -248,13 +250,39 @@ export function StudyView() {
               ${card.traditional !== card.simplified &&
               html`<div class="trad-line">Traditional: <${ChineseText} text=${card.traditional} /></div>`}
               <div class="defs-list">
-                <ol>
-                  ${(card.definitions || []).slice(0, 5).map((d, i) => html`<li key=${i}>${d}</li>`)}
-                </ol>
+                <${SenseList}
+                  key=${card.concept_key}
+                  senses=${card.senses}
+                  definitions=${card.definitions}
+                  showSecondaryByDefault=${false}
+                  showExamples=${true}
+                  examplesCollapsible=${true}
+                  maxCore=${4}
+                />
                 ${card.classifiers?.length > 0 &&
                 html`
                   <div style="margin-top:8px; font-size:13px; color:var(--ink-muted);">
                     Measure word: <${ChineseText} text=${card.classifiers.join("、")} />
+                  </div>
+                `}
+                ${card.other_readings?.length > 0 &&
+                html`
+                  <div class="other-readings-bar">
+                    Also read:${" "}
+                    ${card.other_readings.slice(0, 3).map(
+                      (r, i) => html`
+                        <span key=${r.concept_key}>
+                          ${i > 0 ? " · " : ""}
+                          <button
+                            class="link-btn"
+                            onClick=${() => openWordDetail(card.simplified, r.concept_key)}
+                          >
+                            ${r.pinyin_marked}${r.traditional && r.traditional !== card.simplified ? ` (${r.traditional})` : ""}
+                          </button>
+                          ${r.summary ? ` — ${r.summary}` : ""}
+                        </span>
+                      `
+                    )}
                   </div>
                 `}
                 ${card.note_md &&

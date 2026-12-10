@@ -211,6 +211,10 @@ export async function openWordDetail(word, highlightConceptKey = "") {
     const data = await api.getWord(word);
     wordDetail.value = data;
   } catch (err) {
+    // Rare single characters without a standalone lexeme fall back to character detail
+    if (Array.from(word || "").length === 1) {
+      return await openConceptDetail(`char:${word}`);
+    }
     showToast(`Could not load word: ${err.message}`);
   } finally {
     inspectorLoading.value = false;

@@ -4,7 +4,7 @@ import { html } from "../html.js";
 import { api } from "../api.js";
 import {
   getLiveState,
-  openConceptDetail,
+  openWordDetail,
   playAudio,
   showToast,
   strokeFilter,
@@ -555,9 +555,10 @@ export function StrokeView() {
             </button>
             <button
               class="btn btn-sm"
-              onClick=${() => openConceptDetail(`char:${currentChar}`)}
+              onClick=${() => openWordDetail(currentChar)}
+              title="Open full dictionary entry for this character"
             >
-              Inspect
+              📖 Dictionary
             </button>
           </div>
 

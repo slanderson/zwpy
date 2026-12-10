@@ -19,6 +19,14 @@
   - **Default workflow**: After each app change, run `./scripts/clone-prod-db.sh` to refresh `~/dev/zwpy/data/user.db` from prod (and restart `zwpy-dev.service`) so the user can test against a clean, realistic copy of prod — unless we are intentionally preserving dev DB state for a specific test.
   - `./scripts/clone-prod-db.sh --dest /tmp/prod_inspect.db` writes a standalone read-only snapshot of prod without touching dev's `user.db` or restarting `zwpy-dev.service` (use this to inspect current prod user state).
 
+## Worktree Workflow (Linear History & Ongoing Branches)
+- Worktrees can stay open across multiple delivery waves (e.g., iterative dictionary refinement) while keeping `main` linear:
+  1. **Commit in the worktree**: Make clean, focused commits on the worktree branch (e.g., separate ETL/data from API/UI commits when touching shared files).
+  2. **Rebase onto `main` & test**: Run `git rebase main` in the worktree, resolve any conflicts preserving all newer `main` features, and verify `uv run pytest`.
+  3. **Fast-forward `main` & push**: From `/home/spenser/dev/zwpy` (`main`), run `git merge --ff-only <branch>` and `git push origin main`. Both `main` and the worktree branch now point to the same commit with a linear history.
+  4. **Sync `ref.db` & verify dev (if reference data changed)**: Copy or rebuild `data/ref.db`, `data/ref_manifest.json`, and `data/hanzi_json/` into `/home/spenser/dev/zwpy/data/`, refresh dev via `./scripts/clone-prod-db.sh`, and run `check-orphans` before deploying `--sync-ref`.
+  5. **Continue in the same worktree**: Keep working on the worktree branch for subsequent waves and repeat steps 1–4.
+
 ## Engineering Preferences
 - Python 3.12+ managed by `uv`; zero-build, zero-CDN Preact + HTM + `@preact/signals` frontend in `zwpy/static/`.
 - Keep code small, direct, and easy to understand; avoid heavy abstractions.

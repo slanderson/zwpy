@@ -702,6 +702,78 @@ def dictionary_search(
     }
 
 
+def _fetch_containing_words(
+    conn: sqlite3.Connection,
+    simplified: str,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Return common multi-character words containing `simplified` as a contiguous substring."""
+    hanzi_chars = [ch for ch in simplified if is_hanzi(ch)]
+    if not hanzi_chars:
+        return []
+    anchor_char_key = f"char:{hanzi_chars[0]}"
+    rows = conn.execute(
+        """
+        SELECT l.concept_key, l.simplified, l.pinyin_marked, l.senses_json, l.definitions_json,
+               l.freq_rank, l.sense_source, c.badges_json,
+               css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
+               sc.stability
+        FROM ref.word_characters wc
+        JOIN ref.lexemes l ON l.concept_key = wc.lexeme_key
+        JOIN ref.concepts c ON c.concept_key = l.concept_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = l.concept_key AND css.skill = 'reading'
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = l.concept_key AND sc.skill = 'reading'
+        WHERE wc.char_key = ?
+          AND l.simplified != ?
+          AND INSTR(l.simplified, ?) > 0
+          AND l.reading_tier != 'rare'
+          AND l.reading_rank = 1
+        GROUP BY l.simplified
+        ORDER BY (l.sense_source = 'curated') DESC,
+                 COALESCE(l.freq_rank, 999999) ASC,
+                 LENGTH(l.simplified) ASC,
+                 l.simplified ASC
+        LIMIT ?
+        """,
+        (anchor_char_key, simplified, simplified, limit),
+    ).fetchall()
+
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        senses = json.loads(r["senses_json"]) if r["senses_json"] else []
+        defs = json.loads(r["definitions_json"]) if r["definitions_json"] else []
+        core = [s for s in senses if s.get("tier") == "core" and s.get("gloss")]
+        pool = core or [s for s in senses if s.get("gloss")]
+        if pool:
+            summary = " · ".join(
+                f"({s['pos']}) {s['gloss']}" if s.get("pos") else s["gloss"]
+                for s in pool[:2]
+            )
+        else:
+            summary = " · ".join(defs[:2])
+        out.append(
+            {
+                "concept_key": r["concept_key"],
+                "simplified": r["simplified"],
+                "pinyin_marked": r["pinyin_marked"],
+                "summary": summary,
+                "definitions": defs[:3],
+                "badges": json.loads(r["badges_json"]),
+                "status": r["status"] or "unseen",
+                "reading_state": {
+                    "status": r["status"] or "unseen",
+                    "mastery_score": r["mastery_score"] or 0.0,
+                    "srs_active": bool(r["srs_active"]),
+                    "prior_familiarity": bool(r["prior_familiarity"]),
+                    "stability": r["stability"],
+                },
+            }
+        )
+    return out
+
+
 @router.get("/dictionary/word/{word:path}")
 def get_dictionary_word(
     word: str,
@@ -780,6 +852,7 @@ def get_dictionary_word(
 
     primary_ck = readings[0]["concept_key"] if readings else None
     characters = _fetch_constituent_chars(conn, simplified, primary_concept_key=primary_ck)
+    containing_words = _fetch_containing_words(conn, simplified, limit=20)
 
     return {
         "simplified": simplified,
@@ -787,6 +860,7 @@ def get_dictionary_word(
         "badges": merged_badges,
         "readings": readings,
         "characters": characters,
+        "containing_words": containing_words,
     }
 
 
@@ -922,33 +996,7 @@ def get_concept_detail(
                 "etymology": json.loads(ch["etymology_json"]),
             }
             detail["audio_url"] = build_audio_url(ch["char"], voice=voice, speed=speed)
-            # Sample common words containing this character
-            sample_words = conn.execute(
-                """
-                SELECT DISTINCT l.concept_key, l.simplified, l.pinyin_marked, l.definitions_json,
-                       c.badges_json, css.status
-                FROM ref.word_characters wc
-                JOIN ref.lexemes l ON l.concept_key = wc.lexeme_key
-                JOIN ref.concepts c ON c.concept_key = l.concept_key
-                LEFT JOIN concept_skill_state css
-                    ON css.concept_key = l.concept_key AND css.skill = 'reading'
-                WHERE wc.char_key = ?
-                ORDER BY COALESCE(l.freq_rank, 999999) ASC
-                LIMIT 12
-                """,
-                (concept_key,),
-            ).fetchall()
-            detail["example_words"] = [
-                {
-                    "concept_key": r["concept_key"],
-                    "simplified": r["simplified"],
-                    "pinyin_marked": r["pinyin_marked"],
-                    "definitions": json.loads(r["definitions_json"])[:3],
-                    "badges": json.loads(r["badges_json"]),
-                    "status": r["status"] or "unseen",
-                }
-                for r in sample_words
-            ]
+            detail["example_words"] = _fetch_containing_words(conn, ch["char"], limit=20)
 
     return detail
 

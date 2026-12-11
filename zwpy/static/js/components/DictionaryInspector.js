@@ -21,6 +21,7 @@ import {
   wordDetail,
   wordHighlightKey,
 } from "../state.js";
+import { ChineseText } from "./ChineseText.js";
 import { SenseList } from "./SenseList.js";
 import { StatusPill } from "./StatusPill.js";
 
@@ -137,6 +138,70 @@ function ConceptActions({
   `;
 }
 
+function ContainingWordsSection({ label, words = [] }) {
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    setExpanded(false);
+  }, [label]);
+
+  if (!Array.isArray(words) || !words.length) return null;
+  const shown = expanded ? words : words.slice(0, 6);
+  const remaining = words.length - shown.length;
+
+  return html`
+    <div style="margin-top:12px;">
+      <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">
+        Words containing ${label}
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        ${shown.map((w) => {
+          const live = getLiveState(
+            w.concept_key,
+            "reading",
+            w.reading_state || { status: w.status || "unseen" }
+          );
+          const summary = w.summary || (w.definitions || []).slice(0, 2).join(" · ");
+          return html`
+            <div
+              key=${w.concept_key}
+              class="dict-entry"
+              style="margin-bottom:0; padding:8px 10px; cursor:pointer;"
+              onClick=${() => openWordDetail(w.simplified, w.concept_key)}
+            >
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <div style="display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; min-width:0;">
+                  <span style="font-family:var(--font-cjk); font-size:17px; font-weight:600;">
+                    ${w.simplified}
+                  </span>
+                  <span style="color:var(--accent); font-size:12.5px; font-weight:500;">
+                    ${w.pinyin_marked}
+                  </span>
+                  ${w.badges?.[0] && html`<span class="pill">${w.badges[0]}</span>`}
+                </div>
+                <${StatusPill} state=${live} />
+              </div>
+              ${summary &&
+              html`
+                <div style="font-size:12.5px; color:var(--ink-muted); margin-top:2px; line-height:1.4;">
+                  ${summary}
+                </div>
+              `}
+            </div>
+          `;
+        })}
+      </div>
+      ${words.length > 6 &&
+      html`
+        <div style="margin-top:6px;">
+          <button class="link-btn" onClick=${() => setExpanded((v) => !v)}>
+            ${expanded ? "Show fewer words" : `Show ${remaining} more ${remaining === 1 ? "word" : "words"}`}
+          </button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
 function summarizeReading(rd, maxGlosses = 3) {
   const senses = Array.isArray(rd.senses) ? rd.senses : [];
   const core = senses.filter((s) => s.tier === "core" && s.gloss);
@@ -201,6 +266,16 @@ function ReadingBlock({ rd, simplified, highlighted = false, isRare = false, sho
         </div>
       `}
 
+      ${rd.classifiers?.length > 0 &&
+      html`
+        <div style="margin-top:6px; font-size:12.5px; color:var(--ink-muted);">
+          Measure word:${" "}
+          <span style="font-family:var(--font-cjk); color:var(--ink);">
+            <${ChineseText} text=${rd.classifiers.join("、")} />
+          </span>
+        </div>
+      `}
+
       <${SenseList}
         key=${rd.concept_key}
         senses=${rd.senses}
@@ -208,13 +283,6 @@ function ReadingBlock({ rd, simplified, highlighted = false, isRare = false, sho
         showSecondaryByDefault=${true}
         showExamples=${true}
       />
-
-      ${rd.classifiers?.length > 0 &&
-      html`
-        <div style="margin-top:6px; font-size:12px; color:var(--ink-muted);">
-          Measure word: <span style="font-family:var(--font-cjk); color:var(--ink);">${rd.classifiers.join("、")}</span>
-        </div>
-      `}
 
       <${ConceptActions}
         conceptKey=${rd.concept_key}
@@ -415,6 +483,11 @@ export function DictionaryInspector({ inputRef }) {
               `}
             </div>
           `}
+
+          <${ContainingWordsSection}
+            label=${wd.simplified}
+            words=${wd.containing_words}
+          />
 
           ${(wd.characters || []).length > 0 &&
           html`
@@ -769,6 +842,11 @@ export function DictionaryInspector({ inputRef }) {
               `
             )}
           `}
+
+          <${ContainingWordsSection}
+            label=${conceptDetail.value.display}
+            words=${conceptDetail.value.example_words}
+          />
 
           <div style="margin-top:12px;">
             <div style="font-size:12px; color:var(--ink-muted); margin-bottom:4px;">Personal Note / Mnemonic</div>

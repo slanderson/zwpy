@@ -222,3 +222,34 @@ def test_session_card_includes_senses_and_other_readings(client: TestClient):
     card = next(c for c in sess["cards"] if c["concept_key"] == "lex:还|還|hai2")
     assert len(card["senses"]) >= 1
     assert any(r["pinyin_num"] == "huan2" or r["pinyin_marked"] == "huán" for r in card["other_readings"])
+
+
+def test_word_detail_and_char_detail_include_containing_words(client: TestClient):
+    # 1-char word entry: 杯 should list common words containing 杯, excluding 杯 itself
+    r = client.get("/api/v1/dictionary/word/杯")
+    assert r.status_code == 200
+    containing = r.json()["containing_words"]
+    simps = [w["simplified"] for w in containing]
+    assert "杯" not in simps
+    assert "杯子" in simps
+    assert "干杯" in simps
+    beizi = next(w for w in containing if w["simplified"] == "杯子")
+    assert beizi["summary"]
+    assert "cup" in beizi["summary"].lower()
+
+    # Multi-char word entry: 学生 should list longer compounds containing 学生
+    r2 = client.get("/api/v1/dictionary/word/学生")
+    assert r2.status_code == 200
+    simps2 = [w["simplified"] for w in r2.json()["containing_words"]]
+    assert "学生" not in simps2
+    assert "大学生" in simps2
+    assert "小学生" in simps2
+
+    # Character detail (used from Writing study): example_words uses the same enriched list
+    rc = client.get("/api/v1/concepts/char:杯")
+    assert rc.status_code == 200
+    ex_simps = [w["simplified"] for w in rc.json()["example_words"]]
+    assert "杯" not in ex_simps
+    assert "杯子" in ex_simps
+    assert "干杯" in ex_simps
+

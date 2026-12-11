@@ -592,12 +592,12 @@ def _load_curated_senses_jsonl(etl_dir: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
-def _load_curated_examples_jsonl(etl_dir: Path) -> dict[tuple[str, str], dict[str, str]]:
+def _load_curated_examples_jsonl(etl_dir: Path) -> dict[tuple[str, str], tuple[str, dict[str, str]]]:
     """Load Stage C curated examples JSONL keyed by (concept_key, sense_id) if present."""
     path = etl_dir / "curated_examples.jsonl"
     if not path.exists():
         return {}
-    out: dict[tuple[str, str], dict[str, str]] = {}
+    out: dict[tuple[str, str], tuple[str, dict[str, str]]] = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -607,12 +607,16 @@ def _load_curated_examples_jsonl(etl_dir: Path) -> dict[tuple[str, str], dict[st
             ck = obj.get("concept_key")
             sid = str(obj.get("sense_id", ""))
             ex = obj.get("example")
+            sense_gloss = str(obj.get("sense_gloss") or "").strip()
             if ck and sid and isinstance(ex, dict) and ex.get("zh"):
-                out[(ck, sid)] = {
-                    "zh": str(ex["zh"]).strip(),
-                    "pinyin": str(ex.get("pinyin") or "").strip(),
-                    "en": str(ex.get("en") or "").strip(),
-                }
+                out[(ck, sid)] = (
+                    sense_gloss,
+                    {
+                        "zh": str(ex["zh"]).strip(),
+                        "pinyin": str(ex.get("pinyin") or "").strip(),
+                        "en": str(ex.get("en") or "").strip(),
+                    },
+                )
     return out
 
 
@@ -1218,10 +1222,14 @@ def build_ref_db(
     for k, lx in lexemes.items():
         for s in lx["senses"]:
             sid = str(s.get("id", ""))
-            ex = curated_examples.get((k, sid))
-            if ex:
-                s["example"] = ex
-                examples_attached += 1
+            rec = curated_examples.get((k, sid))
+            if not rec:
+                continue
+            ex_gloss, ex = rec
+            if ex_gloss and ex_gloss != str(s.get("gloss") or "").strip():
+                continue
+            s["example"] = ex
+            examples_attached += 1
 
     # 7e. Compute reading_tier & reading_rank per simplified headword
     tier_order = {"core": 0, "secondary": 1, "rare": 2}

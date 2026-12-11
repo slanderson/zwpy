@@ -525,6 +525,26 @@ body {
   border-top: 1px solid var(--surface-alt);
 }
 
+.stage-browse-panel {
+  margin: 4px 0 12px;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.stage-browse-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stage-filter-input {
+  width: 170px;
+}
+
 .stage-header {
   display: flex;
   align-items: center;
@@ -760,6 +780,88 @@ body {
   .note-textarea,
   select.btn-sm {
     font-size: 16px;
+  }
+}
+
+/* Mobile-friendly stacked rows for Tracks Browse list (no cut-off Status or Actions columns) */
+@media (max-width: 720px) {
+  .track-card {
+    padding: 12px;
+  }
+  .stage-browse-panel {
+    padding: 10px 12px;
+  }
+  .stage-filter-input {
+    flex: 1 1 130px;
+    min-width: 0;
+    width: auto;
+  }
+  .item-table thead {
+    display: none;
+  }
+  .item-table,
+  .item-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .item-table tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "concept pinyin status"
+      "meaning meaning meaning"
+      "actions actions actions";
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .item-table tr:last-child {
+    border-bottom: none;
+  }
+  .item-table tr.item-empty-row {
+    display: block;
+  }
+  .item-table td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+  .item-table td.col-concept {
+    grid-area: concept;
+  }
+  .item-table td.col-pinyin {
+    grid-area: pinyin;
+    font-size: 13.5px;
+    min-width: 0;
+  }
+  .item-table td.col-status {
+    grid-area: status;
+    justify-self: end;
+    align-self: center;
+  }
+  .item-table td.col-status .pill-status {
+    flex-direction: row;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .item-table td.col-status .pill-sep {
+    display: inline;
+  }
+  .item-table td.col-meaning {
+    grid-area: meaning;
+    max-width: none !important;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  .item-table td.col-actions {
+    grid-area: actions;
+    margin-top: 4px;
+  }
+  .item-table td.col-actions > div {
+    justify-content: flex-end;
   }
 }
 

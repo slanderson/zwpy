@@ -19,7 +19,6 @@ import {
   showToast,
   submitEvent,
   wordDetail,
-  wordHighlightKey,
 } from "../state.js";
 import { ChineseText } from "./ChineseText.js";
 import { SenseList } from "./SenseList.js";
@@ -215,7 +214,28 @@ function summarizeReading(rd, maxGlosses = 3) {
   return (rd.definitions || []).slice(0, maxGlosses).join(" · ");
 }
 
-function ReadingBlock({ rd, simplified, highlighted = false, isRare = false, showNoteEditor = true }) {
+function formatReadingLabel(rd, duplicatePinyins) {
+  const py = rd.pinyin_marked || "";
+  if (duplicatePinyins.has(py) && rd.traditional) {
+    return `${py} (${rd.traditional})`;
+  }
+  return py;
+}
+
+function getDuplicatePinyins(readings) {
+  const counts = new Map();
+  for (const rd of readings || []) {
+    const py = rd.pinyin_marked || "";
+    counts.set(py, (counts.get(py) || 0) + 1);
+  }
+  const dups = new Set();
+  for (const [py, cnt] of counts.entries()) {
+    if (py && cnt > 1) dups.add(py);
+  }
+  return dups;
+}
+
+function ReadingBlock({ rd, simplified, showTradAlways = false, isRare = false, showNoteEditor = true }) {
   const [noteOpen, setNoteOpen] = useState(Boolean(rd.note_md));
   const [noteDraft, setNoteDraft] = useState(rd.note_md || "");
   const [savingNote, setSavingNote] = useState(false);
@@ -238,16 +258,16 @@ function ReadingBlock({ rd, simplified, highlighted = false, isRare = false, sho
   }
 
   const live = getLiveState(rd.concept_key, "reading", rd.reading_state);
-  const tradDiff = rd.traditional && rd.traditional !== simplified;
+  const showTrad = Boolean(rd.traditional) && (showTradAlways || rd.traditional !== simplified);
 
   return html`
-    <div class=${`reading-block ${highlighted ? "highlighted" : ""} ${isRare ? "rare-block" : ""}`}>
+    <div class=${`reading-block ${isRare ? "rare-block" : ""}`}>
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
         <div>
           <span style="color:var(--accent); font-size:16px; font-weight:600;">
             ${rd.pinyin_marked}
           </span>
-          ${tradDiff &&
+          ${showTrad &&
           html`
             <span style="margin-left:6px; font-family:var(--font-cjk); font-size:14px; color:var(--ink-muted);">
               (${rd.traditional})
@@ -377,6 +397,7 @@ export function DictionaryInspector({ inputRef }) {
   const wdRareReadings = wd ? (wd.readings || []).filter((r) => r.reading_tier === "rare") : [];
   const wdShownReadings = wdPrimaryReadings.length ? wdPrimaryReadings : wdRareReadings.slice(0, 2);
   const wdCollapsedRare = wdPrimaryReadings.length ? wdRareReadings : wdRareReadings.slice(2);
+  const wdDupPinyins = getDuplicatePinyins(wdShownReadings);
 
   return html`
     <div
@@ -446,7 +467,7 @@ export function DictionaryInspector({ inputRef }) {
                 key=${rd.concept_key}
                 rd=${rd}
                 simplified=${wd.simplified}
-                highlighted=${wdShownReadings.length > 1 && wordHighlightKey.value === rd.concept_key}
+                showTradAlways=${wdDupPinyins.has(rd.pinyin_marked || "")}
                 isRare=${rd.reading_tier === "rare"}
               />
             `
@@ -473,7 +494,6 @@ export function DictionaryInspector({ inputRef }) {
                         key=${rd.concept_key}
                         rd=${rd}
                         simplified=${wd.simplified}
-                        highlighted=${wordHighlightKey.value === rd.concept_key}
                         isRare=${true}
                         showNoteEditor=${false}
                       />
@@ -540,6 +560,7 @@ export function DictionaryInspector({ inputRef }) {
             const allReadings = Array.isArray(c.readings) && c.readings.length ? c.readings : [c];
             const nonRare = allReadings.filter((r) => r.reading_tier !== "rare");
             const shown = nonRare.length ? nonRare : allReadings.slice(0, 1);
+            const dupPinyins = getDuplicatePinyins(shown);
             const primary = shown[0];
             const live = getLiveState(primary.concept_key, "reading", primary.reading_state);
             return html`
@@ -574,7 +595,8 @@ export function DictionaryInspector({ inputRef }) {
                           <span style="color:var(--accent); font-size:14px; font-weight:600;">
                             ${rd.pinyin_marked}
                           </span>
-                          ${rd.traditional !== c.simplified &&
+                          ${rd.traditional &&
+                          (rd.traditional !== c.simplified || dupPinyins.has(rd.pinyin_marked || "")) &&
                           html`<span style="margin-left:4px; font-size:12px; color:var(--ink-muted); font-family:var(--font-cjk);">(${rd.traditional})</span>`}
                           ${rd.pos && html`<span class="pos-tag" style="margin-left:5px;">${rd.pos}</span>`}
                         </div>
@@ -679,6 +701,7 @@ export function DictionaryInspector({ inputRef }) {
                   const allReadings = Array.isArray(r.readings) && r.readings.length ? r.readings : [r];
                   const nonRare = allReadings.filter((rd) => rd.reading_tier !== "rare");
                   const shown = nonRare.length ? nonRare : allReadings.slice(0, 1);
+                  const dupPinyins = getDuplicatePinyins(shown);
                   const matchedKey = r.matched_concept_key || r.concept_key;
                   const live = getLiveState(r.concept_key, "reading", r.reading_state);
                   return html`
@@ -693,11 +716,8 @@ export function DictionaryInspector({ inputRef }) {
                             <div style="display:flex; gap:5px; flex-wrap:wrap;">
                               ${shown.slice(0, 4).map(
                                 (rd) => html`
-                                  <span
-                                    key=${rd.concept_key}
-                                    class=${`reading-chip ${shown.length > 1 && rd.concept_key === matchedKey ? "matched" : ""}`}
-                                  >
-                                    ${rd.pinyin_marked}
+                                  <span key=${rd.concept_key} class="reading-chip">
+                                    ${formatReadingLabel(rd, dupPinyins)}
                                   </span>
                                 `
                               )}
@@ -716,7 +736,7 @@ export function DictionaryInspector({ inputRef }) {
                           : shown.slice(0, 3).map(
                               (rd) => html`
                                 <div key=${rd.concept_key} style="margin-bottom:2px;">
-                                  <strong style="color:var(--accent); font-size:12.5px;">${rd.pinyin_marked}:</strong>${" "}
+                                  <strong style="color:var(--accent); font-size:12.5px;">${formatReadingLabel(rd, dupPinyins)}:</strong>${" "}
                                   ${summarizeReading(rd, 2)}
                                 </div>
                               `

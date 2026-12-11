@@ -23,6 +23,7 @@ export function TracksView() {
   );
   const [items, setItems] = useState(/** @type {any[]} */ ([]));
   const [itemsTotal, setItemsTotal] = useState(0);
+  const [itemsLoading, setItemsLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchText, setSearchText] = useState("");
   const [newTrackName, setNewTrackName] = useState("");
@@ -49,6 +50,7 @@ export function TracksView() {
 
   async function loadItems(sel = selected, st = statusFilter, q = searchText) {
     if (!sel) return;
+    setItemsLoading(true);
     try {
       const res = await api.getTrackItems(sel.trackId, {
         stage: sel.stage,
@@ -60,7 +62,21 @@ export function TracksView() {
       setItemsTotal(res.total || 0);
     } catch (err) {
       showToast(`Failed to load items: ${err.message}`);
+    } finally {
+      setItemsLoading(false);
     }
+  }
+
+  function toggleBrowseStage(trackId, stage, skill) {
+    if (selected && selected.trackId === trackId && selected.stage === stage) {
+      setSelected(null);
+      return;
+    }
+    setItems([]);
+    setItemsTotal(0);
+    setSearchText("");
+    setStatusFilter("all");
+    setSelected({ trackId, stage, skill });
   }
 
   useEffect(() => {
@@ -182,79 +198,219 @@ export function TracksView() {
           const stageLabel = isWritingTrack ? `Band ${st.stage}` : `Level ${st.stage}`;
           const menuKey = `${tr.track_id}:${st.stage}`;
           const canRetire = (isLex || isWrite) && st.unseen > 0;
+          const isBrowsing =
+            selected?.trackId === tr.track_id && selected?.stage === st.stage;
           return html`
-            <div key=${menuKey} class="stage-row">
-              <div>
-                <div class="stage-header">
-                  <strong>${stageLabel}</strong>
-                  ${canRetire &&
-                  html`
-                    <div class="stage-menu-wrap" onClick=${(e) => e.stopPropagation()}>
-                      <button
-                        class="btn btn-sm btn-ghost stage-more-btn"
-                        aria-label="More options for ${stageLabel}"
-                        aria-expanded=${openMenuKey === menuKey}
-                        title="More options"
-                        onClick=${() => setOpenMenuKey(openMenuKey === menuKey ? null : menuKey)}
-                      >
-                        ⋯
-                      </button>
-                      ${openMenuKey === menuKey &&
-                      html`
-                        <div class="stage-menu" role="menu">
-                          <button
-                            class="stage-menu-item danger"
-                            role="menuitem"
-                            disabled=${busyKey === `${menuKey}:retire`}
-                            onClick=${() => {
-                              setOpenMenuKey(null);
-                              const ok = window.confirm(
-                                `Are you sure you want to retire all ${st.unseen} unseen items in ${tr.name} (${stageLabel})? They will be marked retired and excluded from SRS.`
-                              );
-                              if (!ok) return;
-                              runBulk(
-                                tr.track_id,
-                                st.stage,
-                                st.target_skill,
-                                "retire",
-                                `Retired ${stageLabel}`
-                              );
-                            }}
-                          >
-                            ✓ Retire ${stageLabel} (${st.unseen} unseen)…
-                          </button>
-                        </div>
-                      `}
-                    </div>
-                  `}
+            <div key=${menuKey}>
+              <div class="stage-row">
+                <div>
+                  <div class="stage-header">
+                    <strong>${stageLabel}</strong>
+                    ${canRetire &&
+                    html`
+                      <div class="stage-menu-wrap" onClick=${(e) => e.stopPropagation()}>
+                        <button
+                          class="btn btn-sm btn-ghost stage-more-btn"
+                          aria-label="More options for ${stageLabel}"
+                          aria-expanded=${openMenuKey === menuKey}
+                          title="More options"
+                          onClick=${() => setOpenMenuKey(openMenuKey === menuKey ? null : menuKey)}
+                        >
+                          ⋯
+                        </button>
+                        ${openMenuKey === menuKey &&
+                        html`
+                          <div class="stage-menu" role="menu">
+                            <button
+                              class="stage-menu-item danger"
+                              role="menuitem"
+                              disabled=${busyKey === `${menuKey}:retire`}
+                              onClick=${() => {
+                                setOpenMenuKey(null);
+                                const ok = window.confirm(
+                                  `Are you sure you want to retire all ${st.unseen} unseen items in ${tr.name} (${stageLabel})? They will be marked retired and excluded from SRS.`
+                                );
+                                if (!ok) return;
+                                runBulk(
+                                  tr.track_id,
+                                  st.stage,
+                                  st.target_skill,
+                                  "retire",
+                                  `Retired ${stageLabel}`
+                                );
+                              }}
+                            >
+                              ✓ Retire ${stageLabel} (${st.unseen} unseen)…
+                            </button>
+                          </div>
+                        `}
+                      </div>
+                    `}
+                  </div>
+                  <div style="font-size:12px; color:var(--ink-muted);">${st.total} items</div>
                 </div>
-                <div style="font-size:12px; color:var(--ink-muted);">${st.total} items</div>
+
+                <div>
+                  <div class="progress-bar" title="Retired / Known / Studying">
+                    <div class="seg-retired" style=${{ width: pct(st.retired) }}></div>
+                    <div class="seg-known" style=${{ width: pct(st.known) }}></div>
+                    <div class="seg-studying" style=${{ width: pct(st.learning) }}></div>
+                  </div>
+                  <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <span>Retired: ${st.retired}</span>
+                    <span>Known: ${st.known}</span>
+                    <span>Studying: ${st.learning}</span>
+                    <span>Unseen: ${st.unseen}</span>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button
+                    class=${`btn btn-sm ${isBrowsing ? "btn-primary" : ""}`}
+                    aria-expanded=${isBrowsing}
+                    onClick=${() => toggleBrowseStage(tr.track_id, st.stage, st.target_skill)}
+                  >
+                    ${isBrowsing ? "Hide" : "Browse"}
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <div class="progress-bar" title="Retired / Known / Studying">
-                  <div class="seg-retired" style=${{ width: pct(st.retired) }}></div>
-                  <div class="seg-known" style=${{ width: pct(st.known) }}></div>
-                  <div class="seg-studying" style=${{ width: pct(st.learning) }}></div>
-                </div>
-                <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
-                  <span>Retired: ${st.retired}</span>
-                  <span>Known: ${st.known}</span>
-                  <span>Studying: ${st.learning}</span>
-                  <span>Unseen: ${st.unseen}</span>
-                </div>
-              </div>
+              ${isBrowsing &&
+              html`
+                <div class="stage-browse-panel">
+                  <div class="stage-browse-controls">
+                    <input
+                      type="search"
+                      class="quick-search-input stage-filter-input"
+                      placeholder="Filter items..."
+                      value=${searchText}
+                      onInput=${(e) => setSearchText(e.currentTarget.value)}
+                    />
+                    <select
+                      class="btn btn-sm"
+                      value=${statusFilter}
+                      onChange=${(e) => setStatusFilter(e.currentTarget.value)}
+                    >
+                      <option value="all">All statuses</option>
+                      <option value="unseen">Unseen</option>
+                      <option value="queued">Queued</option>
+                      <option value="learning">Studying</option>
+                      <option value="known">Known</option>
+                      <option value="retired">Retired</option>
+                    </select>
+                    <span style="font-size:12.5px; color:var(--ink-muted); margin-left:auto;">
+                      ${itemsLoading ? "Loading..." : `${itemsTotal} shown`}
+                    </span>
+                  </div>
 
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button
-                  class="btn btn-sm"
-                  onClick=${() =>
-                    setSelected({ trackId: tr.track_id, stage: st.stage, skill: st.target_skill })
-                  }
-                >
-                  Browse
-                </button>
-              </div>
+                  <div style="overflow-x:auto;">
+                    <table class="item-table">
+                      <thead>
+                        <tr>
+                          <th>Concept</th>
+                          <th>Pinyin</th>
+                          <th>Meaning</th>
+                          <th>Status</th>
+                          <th>Quick Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${items.map((it) => {
+                          const itemSt = it.state || {};
+                          const status = itemSt.status || "unseen";
+                          const isRetired = status === "retired";
+                          const isInSrs =
+                            Boolean(itemSt.srs_active) ||
+                            status === "queued" ||
+                            status === "learning" ||
+                            status === "known";
+                          const isAlreadyFamiliar =
+                            typeof itemSt.stability === "number" && itemSt.stability >= 21;
+                          return html`
+                            <tr key=${it.concept_key}>
+                              <td class="col-concept">
+                                <strong
+                                  style="font-family:var(--font-cjk); font-size:19px; cursor:pointer;"
+                                  onClick=${() =>
+                                    it.kind === "lexeme"
+                                      ? openWordDetail(it.display, it.concept_key)
+                                      : it.kind === "char"
+                                        ? openWordDetail(it.display)
+                                        : openConceptDetail(it.concept_key)
+                                  }
+                                >
+                                  ${it.display}
+                                </strong>
+                              </td>
+                              <td class="col-pinyin" style="color:var(--accent);">${it.pinyin}</td>
+                              <td class="col-meaning" style="max-width:300px; font-size:13px;">${(it.definitions || []).join("; ")}</td>
+                              <td class="col-status"><${StatusPill} state=${it.state} /></td>
+                              <td class="col-actions">
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                  ${isRetired
+                                    ? html`
+                                        <button
+                                          class="btn btn-sm"
+                                          onClick=${() => unretireSingle(it)}
+                                          title="Restore previous state before retiring"
+                                        >
+                                          ↩ Un-retire
+                                        </button>
+                                      `
+                                    : html`
+                                        ${!isInSrs &&
+                                        html`
+                                          <button
+                                            class="btn btn-sm"
+                                            onClick=${() => queueSingleSrs(it)}
+                                            title="Add to the front of your New cards queue"
+                                          >
+                                            + SRS
+                                          </button>
+                                        `}
+                                        ${!isAlreadyFamiliar &&
+                                        html`
+                                          <button
+                                            class="btn btn-sm btn-familiar"
+                                            onClick=${() => markSingleFamiliar(it)}
+                                            title="Graduate to a gentle 21-day review cadence"
+                                          >
+                                            ≈ Familiar
+                                          </button>
+                                        `}
+                                        <button
+                                          class="btn btn-sm btn-retire"
+                                          onClick=${() => markSingleRetired(it)}
+                                          title="Mark solid & retire from active SRS"
+                                        >
+                                          ✓ Retire
+                                        </button>
+                                      `}
+                                  ${it.kind === "char" &&
+                                  html`
+                                    <button class="btn btn-sm" onClick=${() => jumpToStrokePractice(it.display)}>
+                                      ✍
+                                    </button>
+                                  `}
+                                </div>
+                              </td>
+                            </tr>
+                          `;
+                        })}
+                        ${!itemsLoading &&
+                        items.length === 0 &&
+                        html`
+                          <tr class="item-empty-row">
+                            <td colspan="5" style="text-align:center; color:var(--ink-muted); padding:16px;">
+                              No matching items.
+                            </td>
+                          </tr>
+                        `}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `}
             </div>
           `;
         })}
@@ -295,137 +451,6 @@ export function TracksView() {
           <button class="btn btn-sm btn-primary" type="submit">+ List</button>
         </form>
       </div>
-
-      ${selected &&
-      html`
-        <div class="panel" style="margin-bottom:18px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <div>
-              <strong>${selected.trackId.replace("ref:", "")} · Level ${selected.stage}</strong>
-              <span style="margin-left:8px; font-size:13px; color:var(--ink-muted);">(${itemsTotal} shown)</span>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <input
-                type="search"
-                class="quick-search-input"
-                style="width:170px;"
-                placeholder="Filter words..."
-                value=${searchText}
-                onInput=${(e) => setSearchText(e.currentTarget.value)}
-              />
-              <select
-                class="btn btn-sm"
-                value=${statusFilter}
-                onChange=${(e) => setStatusFilter(e.currentTarget.value)}
-              >
-                <option value="all">All statuses</option>
-                <option value="unseen">Unseen</option>
-                <option value="queued">Queued</option>
-                <option value="learning">Studying</option>
-                <option value="known">Known</option>
-                <option value="retired">Retired</option>
-              </select>
-              <button class="btn btn-sm" onClick=${() => setSelected(null)}>Close List</button>
-            </div>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table class="item-table">
-              <thead>
-                <tr>
-                  <th>Concept</th>
-                  <th>Pinyin</th>
-                  <th>Meaning</th>
-                  <th>Status</th>
-                  <th>Quick Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${items.map((it) => {
-                  const st = it.state || {};
-                  const status = st.status || "unseen";
-                  const isRetired = status === "retired";
-                  const isInSrs =
-                    Boolean(st.srs_active) ||
-                    status === "queued" ||
-                    status === "learning" ||
-                    status === "known";
-                  const isAlreadyFamiliar =
-                    typeof st.stability === "number" && st.stability >= 21;
-                  return html`
-                    <tr key=${it.concept_key}>
-                      <td>
-                        <strong
-                          style="font-family:var(--font-cjk); font-size:19px; cursor:pointer;"
-                          onClick=${() =>
-                            it.kind === "lexeme"
-                              ? openWordDetail(it.display, it.concept_key)
-                              : openConceptDetail(it.concept_key)
-                          }
-                        >
-                          ${it.display}
-                        </strong>
-                      </td>
-                      <td style="color:var(--accent);">${it.pinyin}</td>
-                      <td style="max-width:300px; font-size:13px;">${(it.definitions || []).join("; ")}</td>
-                      <td><${StatusPill} state=${it.state} /></td>
-                      <td>
-                        <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                          ${isRetired
-                            ? html`
-                                <button
-                                  class="btn btn-sm"
-                                  onClick=${() => unretireSingle(it)}
-                                  title="Restore previous state before retiring"
-                                >
-                                  ↩ Un-retire
-                                </button>
-                              `
-                            : html`
-                                ${!isInSrs &&
-                                html`
-                                  <button
-                                    class="btn btn-sm"
-                                    onClick=${() => queueSingleSrs(it)}
-                                    title="Add to the front of your New cards queue"
-                                  >
-                                    + SRS
-                                  </button>
-                                `}
-                                ${!isAlreadyFamiliar &&
-                                html`
-                                  <button
-                                    class="btn btn-sm btn-familiar"
-                                    onClick=${() => markSingleFamiliar(it)}
-                                    title="Graduate to a gentle 21-day review cadence"
-                                  >
-                                    ≈ Familiar
-                                  </button>
-                                `}
-                                <button
-                                  class="btn btn-sm btn-retire"
-                                  onClick=${() => markSingleRetired(it)}
-                                  title="Mark solid & retire from active SRS"
-                                >
-                                  ✓ Retire
-                                </button>
-                              `}
-                          ${it.kind === "char" &&
-                          html`
-                            <button class="btn btn-sm" onClick=${() => jumpToStrokePractice(it.display)}>
-                              ✍
-                            </button>
-                          `}
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `}
 
       ${primaryTracks.map((tr) => renderTrackCard(tr))}
 

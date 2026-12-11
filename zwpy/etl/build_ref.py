@@ -1301,6 +1301,61 @@ def build_ref_db(
         if ordered_py:
             c["readings"] = ordered_py
 
+    # 7g. Order HSK vocabulary and character track stages by spoken word frequency (SUBTLEX-CH).
+    # Tracks impose their own order via order_index; grammar and custom tracks preserve syllabus order.
+    char_best_freq: dict[str, int] = {}
+    for lx in lexemes.values():
+        fr = lx["freq_rank"]
+        if fr is None:
+            continue
+        for ch in extract_hanzi(lx["simplified"]):
+            prev = char_best_freq.get(ch)
+            if prev is None or fr < prev:
+                char_best_freq[ch] = fr
+
+    freq_vocab_tracks = {
+        "ref:hsk30_vocab_revised",
+        "ref:hsk30_vocab_2021",
+        "ref:hsk20_vocab",
+    }
+    freq_char_tracks = {
+        "ref:hsk30_chars_writing",
+        "ref:hsk30_chars_reading",
+    }
+    grouped_items: dict[tuple[str, str], list[tuple[str, str, int, str, str, str]]] = defaultdict(list)
+    for row_tuple in curriculum_items:
+        grouped_items[(row_tuple[0], row_tuple[1])].append(row_tuple)
+
+    reordered_curriculum_items: list[tuple[str, str, int, str, str, str]] = []
+    for (tid, stg), group in grouped_items.items():
+        if tid in freq_vocab_tracks:
+            group.sort(
+                key=lambda r: (
+                    lexemes[r[3]]["freq_rank"]
+                    if r[3] in lexemes and lexemes[r[3]]["freq_rank"] is not None
+                    else 999999,
+                    lexemes[r[3]]["reading_rank"] if r[3] in lexemes else 999,
+                    r[2],
+                )
+            )
+            for idx, r in enumerate(group, start=1):
+                reordered_curriculum_items.append((r[0], r[1], idx, r[3], r[4], r[5]))
+        elif tid in freq_char_tracks:
+            group.sort(
+                key=lambda r: (
+                    char_best_freq.get(characters[r[3]]["char"], 999999)
+                    if r[3] in characters
+                    else 999999,
+                    characters[r[3]]["stroke_count"] if r[3] in characters else 999,
+                    r[2],
+                )
+            )
+            for idx, r in enumerate(group, start=1):
+                reordered_curriculum_items.append((r[0], r[1], idx, r[3], r[4], r[5]))
+        else:
+            reordered_curriculum_items.extend(group)
+    curriculum_items = reordered_curriculum_items
+
     # 8. Write everything into tmp_db_path inside a single transaction
     conn = sqlite3.connect(tmp_db_path)
     try:

@@ -203,6 +203,22 @@ def test_hsk30_revised_splits_polyphonic_readings_by_official_stage(client: Test
     assert "lex:喂|餵|wei4" in l4
 
 
+def test_hsk30_tracks_ordered_by_word_frequency(client: TestClient):
+    vocab_l1 = client.get(
+        "/api/v1/tracks/ref:hsk30_vocab_revised/items",
+        params={"stage": "1", "limit": 10},
+    ).json()["items"]
+    vocab_displays = [it["display"] for it in vocab_l1]
+    assert vocab_displays[:5] == ["的", "是", "了", "我", "你"]
+
+    write_b1 = client.get(
+        "/api/v1/tracks/ref:hsk30_chars_writing/items",
+        params={"stage": "1", "limit": 10},
+    ).json()["items"]
+    write_displays = [it["display"] for it in write_b1]
+    assert write_displays[:5] == ["的", "是", "了", "就", "我"]
+
+
 def test_session_card_includes_senses_and_other_readings(client: TestClient):
     # Queue lex:还|還|hai2 and fetch a session
     client.post(

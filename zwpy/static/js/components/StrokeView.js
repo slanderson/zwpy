@@ -375,7 +375,7 @@ export function StrokeView() {
             <input
               type="text"
               class="quick-search-input"
-              style="width:108px; padding:5px 9px; font-size:13px;"
+              style="width:120px; padding:5px 9px;"
               placeholder="Any char..."
               value=${customInput}
               onInput=${(e) => setCustomInput(e.currentTarget.value)}

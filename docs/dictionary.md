@@ -102,12 +102,22 @@ All sources (Kaikki, `hsk30.csv`, Stage B LLM curation) normalize to a single le
 - Targets all HSK 3.0 Revised Levels 1–9 (`10,057` headwords) plus top high-frequency non-HSK everyday words from SUBTLEX-CH (`2,000` headwords, excluding foreign person-name transliterations while keeping countries/cities/holidays) = `12,060` total headwords (`12,568` active lexemes), starting with a 56-word benchmark set (`BENCHMARK_HEADWORDS`) and ordered by HSK level (`L1` → `L7-9` → non-HSK).
 - **Headword-grouped input & tiered models**: Sends all active readings of a `simplified` headword together (deduplicating orthographic Traditional doublets while preserving real splits like `面`/`麵`, `发`/`發`/`髮`, `台`/`臺`/`檯`/`颱`, passing `is_chengyu` and `is_separable`, and omitting Stage A's positional tier). Supports `--tier-filter complex|simple` so flagship models (`gemini-4-hydrogen` / `gemini-3.5-flash`) can curate complex single-char/polyphone headwords (`4/request`) while `gemini-3.5-flash-lite` (`500 RPD`) handles straightforward compounds (`20/request`).
 - **Free-Tier Quota Guard & campaign resilience**: Tracks exact daily RPD, RPM, TPM, and token counts per `(Pacific Time date, model)` in git-ignored `raw_data/gemini_quota_ledger.json` with `fcntl` file locking, paces within RPM/TPM limits, binary-splits any failing batch down to single headwords with dead-letter logging (`raw_data/curate_senses_failures.jsonl`), and stops cleanly on daily quota exhaustion.
+- **High-Throughput AGY Workflow Refinement (`zwpy/etl/agy_curation.py` + `scripts/agy_curate_stage_b_workflow.py`)**: For fast flagship upgrades without waiting on AI Studio's 20 RPD free-tier cap, `scripts/agy_curate_stage_b_workflow.py` runs via Antigravity's `run_workflow` tool, fanning out parallel worker agents (`model="flash"` → `gemini-4-hydrogen-tiered-high`) in resumable waves (default 16 headwords/batch, 8 concurrent workers).
+  - **Shared deterministic contract**: `agy_curation.py` reuses `curate_senses.py`'s exact `SYSTEM_INSTRUCTION`, `build_batch_user_prompt()`, dereferenced `BatchCurationResponse` JSON Schema (enforced natively by each worker's `finish` tool AND re-validated via Pydantic on ingest), `validate_batch_response()` post-processing, and `fcntl`-locked `append_curated_records()` / `canonicalize_jsonl()`.
+  - **Provenance & reproducibility**: Records written via AGY workers are tagged `"model": "gemini-4-hydrogen-agy"` (with the same `prompt_version`) so model provenance is transparent and filterable, while `curate_senses.py` remains the standalone API pipeline capable of reproducing the entire dictionary from scratch with any Gemini API key.
+  - **Post-mortem & debugging artifacts**: Every workflow run persists its full audit trail under git-ignored `raw_data/agy_curation_runs/<run_id>/`:
+    - `manifest.json` — run parameters (`scope`, `tier`, `batch_size`, `prompt_version`) and ordered batch headword lists.
+    - `schema.json` — exact dereferenced `BatchCurationResponse` JSON Schema passed to workers.
+    - `batch_NNN_prompt.txt` & `batch_NNN_result.json` — exact grounded prompt read by each worker and raw structured JSON returned.
+    - `results.jsonl` & `summary.json` — per-batch status (`ok`/`partial`/`schema_error`/`worker_error`), missing headwords, validator warnings, and every worker's Antigravity `conversation_id` so follow-on agents can inspect `<appDataDir>/brain/<conversation_id>/.system_generated/logs/transcript.jsonl` for exact token counts, thinking traces, or failure root causes.
+  - **Resumable & idempotent**: `prepare` skips any headword whose active readings are already curated by a model in `FLAGSHIP_MODELS` (unless `--force` is passed), and the workflow automatically retries any failed/missing headwords in a smaller half-size batch pass.
 - **Automated Quality Gates (`validate_curated.py`)**: Enforces 6 post-curation checks across the full JSONL (cross-reading polyphone gloss bleed detector at Jaccard ≥ 0.50, tier/tag discipline, single-reading `core` check, HSK 1–3 reading-rank sanity, noun/bound-only classifier hygiene, and chengyu `idiom` POS check) and outputs a flagged headword list for surgical flagship re-curation.
 
 ### Stage C — Validated Example Sentences (`core` + `secondary`)
-- Generates 1 natural modern Mandarin example sentence (`zh`, `pinyin`, `en`) per `core` and `secondary` sense of curated headwords, constraining vocabulary roughly to the word's HSK level.
-- Automated verification ensures target-word presence (including separable verbs like `帮…忙`) and runs `pypinyin` checks to catch polyphone reading mismatches.
-- Output persisted as `etl_data/curated_examples.jsonl` and materialized into both `lexemes.senses_json` and `ref_texts` / `ref_text_tokens` during `build_ref`.
+- Implemented in `zwpy/etl/curate_examples.py` and validated by `zwpy/etl/validate_curated.py --examples`.
+- Generates 1 natural modern Mandarin example sentence (`zh`, `pinyin`, `en`) per `core` and `secondary` sense of curated headwords, constraining vocabulary roughly to the word's HSK level and tracking `sense_gloss` so any Stage B edit automatically marks affected examples stale for regeneration.
+- Automated verification ensures target-word presence (including 2- and 3-char separable verbs like `帮…忙`, `开…玩笑`), runs `pypinyin` polyphone checks, and runs `check_pinyin_alignment()` to catch dropped/mismatched syllables live before saving.
+- Output persisted as `etl_data/curated_examples.jsonl` and materialized into both `lexemes.senses_json` and `ref_texts` / `ref_text_tokens` during `build_ref` (which also guards on `sense_gloss` equality so old examples left on senses demoted to `rare` never attach to mismatched senses).
 
 ---
 
@@ -131,6 +141,11 @@ uv run python -m zwpy.etl.curate_senses --list-models
 uv run python -m zwpy.etl.curate_senses --scope all --tier-filter simple --simple-batch-size 20 --model gemini-3.1-flash-lite --max-rpd 480 --rpm 12
 uv run python -m zwpy.etl.curate_senses --scope hsk1-3 --tier-filter complex --complex-batch-size 4 --model gemini-4-hydrogen --max-rpd 19 --rpm 4
 uv run python -m zwpy.etl.curate_senses --scope all --tier-filter complex --complex-batch-size 4 --model gemini-3.5-flash-lite --max-rpd 480 --rpm 12
+
+# 4b. High-throughput flagship Stage B status & AGY workflow helper
+uv run python -m zwpy.etl.agy_curation status --scope all
+# (Then run `scripts/agy_curate_stage_b_workflow.py` via Antigravity `run_workflow`
+#  with Args: {"scope": "hsk1-5", "tier": "complex", "batch_size": 16, "concurrency": 8, "model_tier": "flash"})
 
 # 5. Validate Stage B senses & inspect benchmark review table
 uv run python -m zwpy.etl.validate_curated --show-benchmark

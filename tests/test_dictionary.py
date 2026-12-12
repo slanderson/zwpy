@@ -269,3 +269,138 @@ def test_word_detail_and_char_detail_include_containing_words(client: TestClient
     assert "杯子" in ex_simps
     assert "干杯" in ex_simps
 
+
+def test_agy_curation_prepare_ingest_finalize_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys):
+    import json
+    from zwpy.etl import agy_curation
+
+    real_ref = Path(__file__).resolve().parent.parent / "data" / "ref.db"
+    assert real_ref.exists()
+    monkeypatch.setattr(agy_curation, "_runs_root", lambda: tmp_path / "agy_runs")
+
+    out_jsonl = tmp_path / "curated_senses.jsonl"
+    assert (
+        agy_curation.main(
+            [
+                "--ref-db",
+                str(real_ref),
+                "--out-jsonl",
+                str(out_jsonl),
+                "prepare",
+                "--headwords",
+                "懂",
+                "--batch-size",
+                "4",
+                "--run-id",
+                "test_run",
+                "--force",
+            ]
+        )
+        == 0
+    )
+    prep_out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    run_dir = Path(prep_out["run_dir"])
+    assert prep_out["planned_headwords"] == 1
+    assert (run_dir / "schema.json").exists()
+    assert (run_dir / "batch_001_prompt.txt").exists()
+
+    result_path = run_dir / "batch_001_result.json"
+    result_path.write_text(
+        json.dumps(
+            {
+                "headwords": [
+                    {
+                        "simplified": "懂",
+                        "readings": [
+                            {
+                                "concept_key": "lex:懂|懂|dong3",
+                                "reading_rank": 1,
+                                "reading_tier": "core",
+                                "classifiers": [],
+                                "senses": [
+                                    {
+                                        "id": "1",
+                                        "pos": "v",
+                                        "gloss": "to understand; to comprehend",
+                                        "tier": "core",
+                                        "tags": [],
+                                        "usage_note": "",
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    assert (
+        agy_curation.main(
+            [
+                "--ref-db",
+                str(real_ref),
+                "--out-jsonl",
+                str(out_jsonl),
+                "ingest",
+                "--run-dir",
+                str(run_dir),
+                "--batch-idx",
+                "1",
+                "--result-json",
+                str(result_path),
+                "--model-tag",
+                "gemini-4-hydrogen-agy",
+                "--conversation-id",
+                "test-cid-123",
+            ]
+        )
+        == 0
+    )
+    ing_out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert ing_out["status"] == "ok"
+    assert ing_out["lexemes_saved"] == 1
+    assert ing_out["conversation_id"] == "test-cid-123"
+
+    assert (
+        agy_curation.main(
+            [
+                "--ref-db",
+                str(real_ref),
+                "--out-jsonl",
+                str(out_jsonl),
+                "finalize",
+                "--run-dir",
+                str(run_dir),
+            ]
+        )
+        == 0
+    )
+    fin_out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert fin_out["saved_headwords"] == 1
+    assert fin_out["still_missing_headwords"] == []
+    assert (run_dir / "summary.json").exists()
+
+    # Subsequent prepare without --force should skip the already-flagship headword
+    assert (
+        agy_curation.main(
+            [
+                "--ref-db",
+                str(real_ref),
+                "--out-jsonl",
+                str(out_jsonl),
+                "prepare",
+                "--headwords",
+                "懂",
+                "--run-id",
+                "test_run_2",
+            ]
+        )
+        == 0
+    )
+    prep2 = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert prep2["planned_headwords"] == 0
+
+

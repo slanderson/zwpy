@@ -82,9 +82,15 @@ mcp_path = Path(sys.argv[1])
 settings_path = Path(sys.argv[2])
 mcp_bin = sys.argv[3]
 
+def load_json_or_empty(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    raw = path.read_text(encoding="utf-8").strip()
+    return json.loads(raw) if raw else {}
+
 # 1. Register zwpy_dev in ~/.gemini/config/mcp_config.json
 mcp_path.parent.mkdir(parents=True, exist_ok=True)
-mcp_data = json.loads(mcp_path.read_text(encoding="utf-8")) if mcp_path.exists() else {}
+mcp_data = load_json_or_empty(mcp_path)
 servers = mcp_data.setdefault("mcpServers", {})
 servers["zwpy_dev"] = {
     "command": mcp_bin,
@@ -95,7 +101,7 @@ print(f"Updated {mcp_path}")
 
 # 2. Allow mcp(zwpy_dev/*) in ~/.gemini/antigravity-cli/settings.json
 settings_path.parent.mkdir(parents=True, exist_ok=True)
-settings = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.exists() else {}
+settings = load_json_or_empty(settings_path)
 perms = settings.setdefault("permissions", {})
 allow = perms.setdefault("allow", [])
 rule = "mcp(zwpy_dev/*)"

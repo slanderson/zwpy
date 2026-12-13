@@ -575,21 +575,34 @@ def test_dynamic_manifest_and_authenticated_dev_metadata(
     monkeypatch.setenv("ZWPY_AUTH_PASSWORD_HASH", hash_password("pw"))
     monkeypatch.setenv("ZWPY_AUTH_SECRET", generate_auth_secret())
 
-    # Prod manifest keeps slate-blue #1e293b
+    # Prod manifest & apple-touch-icon keep slate-blue #1e293b
     monkeypatch.setenv("ZWPY_ENV", "prod")
     with TestClient(create_app()) as tc_prod:
         m_prod = tc_prod.get("/static/manifest.json").json()
         assert m_prod["theme_color"] == "#1e293b"
-        assert "%231e293b" in m_prod["icons"][0]["src"]
+        assert m_prod["icons"][0]["src"] == "/static/apple-touch-icon.png"
+        prod_icon = tc_prod.get("/static/apple-touch-icon.png")
+        assert prod_icon.status_code == 200
+        assert prod_icon.headers["content-type"] == "image/png"
+        assert tc_prod.get("/apple-touch-icon.png").content == prod_icon.content
+        prod_html = tc_prod.get("/").text
+        assert 'content="zwpy"' in prod_html
+        assert 'href="/static/apple-touch-icon.png"' in prod_html
 
-    # Dev manifest uses red #b83b2a and auth/me hides dev_backend until authenticated
+    # Dev manifest & apple-touch-icon use red #b83b2a and auth/me hides dev_backend until authenticated
     monkeypatch.setenv("ZWPY_ENV", "dev")
     monkeypatch.setenv("ZWPY_DEV_BACKEND", "audio-fix")
     monkeypatch.setenv("ZWPY_DEV_LABEL", "Audio Fix")
     with TestClient(create_app()) as tc_dev:
         m_dev = tc_dev.get("/static/manifest.json").json()
         assert m_dev["theme_color"] == "#b83b2a"
-        assert "%23b83b2a" in m_dev["icons"][0]["src"]
+        assert m_dev["icons"][0]["src"] == "/static/apple-touch-icon.png"
+        dev_icon = tc_dev.get("/static/apple-touch-icon.png")
+        assert dev_icon.status_code == 200
+        assert dev_icon.content != prod_icon.content
+        dev_html = tc_dev.get("/").text
+        assert 'content="zwpy dev"' in dev_html
+        assert 'content="#b83b2a"' in dev_html
 
         anon_me = tc_dev.get("/api/v1/auth/me").json()
         assert "dev_backend" not in anon_me

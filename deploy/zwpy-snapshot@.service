@@ -1,0 +1,26 @@
+[Unit]
+Description=zwpy zero-sudo read-only prod DB snapshot worker
+
+[Service]
+Type=simple
+User=zwpy
+Group=spenser
+SupplementaryGroups=zwpy
+WorkingDirectory=/opt/zwpy
+Environment=ZWPY_PROD_DATA_DIR=/var/lib/zwpy
+Environment=ZWPY_BACKUP_DIR=/var/backups/zwpy
+Environment=ZWPY_SNAPSHOT_OUT_DIR=/var/cache/zwpy-snapshots
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/opt/zwpy/.venv/bin/python -m zwpy.devctl.snapshotd --stdio
+
+# Hardening (read-only on backups; WAL mmap requires ReadWritePaths on prod data dir)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+CacheDirectory=zwpy-snapshots
+CacheDirectoryMode=0750
+ReadOnlyPaths=/var/backups/zwpy
+ReadWritePaths=/var/lib/zwpy /var/cache/zwpy-snapshots

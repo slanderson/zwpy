@@ -1,0 +1,17 @@
+[Unit]
+Description=zwpy multi-backend dev router (dev.zwpy.spenseranderson.com)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/spenser/dev/zwpy
+Environment=ZWPY_ENV=dev
+Environment=ZWPY_DEV_MAIN_REPO=/home/spenser/dev/zwpy
+Environment=ZWPY_DEV_IDLE_SECONDS=2700
+EnvironmentFile=%h/.config/zwpy/dev.env
+ExecStart=/home/spenser/dev/zwpy/.venv/bin/python -m zwpy.devctl.cli router --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

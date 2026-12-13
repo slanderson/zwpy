@@ -27,6 +27,8 @@ from zwpy.auth import (
     get_app_env,
     get_client_ip,
     get_cookie_name,
+    get_dev_backend,
+    get_dev_label,
     get_optional_user,
     get_session_ttl_seconds,
     is_auth_enabled,
@@ -283,12 +285,18 @@ def _sanitize_fts_query(q: str) -> str:
 def auth_me(request: Request) -> dict[str, Any]:
     """Return authentication status and environment label without raising 401."""
     user = get_optional_user(request)
-    return {
+    payload: dict[str, Any] = {
         "auth_enabled": is_auth_enabled(),
         "authenticated": user is not None,
         "user": user,
         "env": get_app_env(),
     }
+    if user is not None:
+        dev_backend = get_dev_backend()
+        if dev_backend is not None:
+            payload["dev_backend"] = dev_backend
+            payload["dev_label"] = get_dev_label()
+    return payload
 
 
 @router.post("/auth/login")
@@ -304,6 +312,8 @@ def auth_login(
             "authenticated": True,
             "user": {"user_id": "local", "display_name": "Local User"},
             "env": get_app_env(),
+            "dev_backend": get_dev_backend(),
+            "dev_label": get_dev_label(),
         }
 
     client_ip = get_client_ip(request)
@@ -335,6 +345,8 @@ def auth_login(
         "authenticated": True,
         "user": user,
         "env": get_app_env(),
+        "dev_backend": get_dev_backend(),
+        "dev_label": get_dev_label(),
     }
 
 

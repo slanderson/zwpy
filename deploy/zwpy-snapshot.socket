@@ -1,0 +1,13 @@
+[Unit]
+Description=zwpy zero-sudo read-only prod DB snapshot socket
+
+[Socket]
+ListenStream=/run/zwpy-snapshot/sock
+Accept=yes
+SocketUser=zwpy
+SocketGroup=spenser
+SocketMode=0660
+DirectoryMode=0750
+
+[Install]
+WantedBy=sockets.target

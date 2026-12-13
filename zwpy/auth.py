@@ -57,6 +57,19 @@ def get_app_env() -> str:
     return os.environ.get("ZWPY_ENV", "local").strip().lower() or "local"
 
 
+def get_dev_backend() -> str | None:
+    if get_app_env() != "dev":
+        return None
+    return os.environ.get("ZWPY_DEV_BACKEND", "main").strip() or "main"
+
+
+def get_dev_label() -> str | None:
+    backend = get_dev_backend()
+    if backend is None:
+        return None
+    return os.environ.get("ZWPY_DEV_LABEL", "").strip() or backend
+
+
 def get_cookie_name() -> str:
     return os.environ.get("ZWPY_COOKIE_NAME", "zwpy_session").strip() or "zwpy_session"
 

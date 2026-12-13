@@ -68,16 +68,46 @@ body {
 }
 
 .brand-mark {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: var(--accent);
+  background: #1e293b;
   color: #fff;
   font-family: var(--font-cjk);
   font-size: 16px;
+  border: none;
+  padding: 0;
+  line-height: 1;
+}
+
+.brand-mark.brand-dev {
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.brand-mark.brand-dev:hover {
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.brand-mark.brand-dev:active {
+  transform: scale(0.95);
+}
+
+.brand-branch-star {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fde68a;
+  pointer-events: none;
 }
 
 .nav-tabs {
@@ -865,7 +895,7 @@ body {
   }
 }
 
-/* Environment badge & ghost button */
+/* Environment badge & dev backend switcher */
 .env-badge {
   display: inline-flex;
   align-items: center;
@@ -877,6 +907,189 @@ body {
   background: var(--amber-soft);
   color: var(--amber);
   border: 1px solid #f59e0b66;
+}
+
+.dev-switcher-wrap {
+  position: relative;
+}
+
+.dev-switcher-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: min(296px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(31, 36, 44, 0.16);
+  padding: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.dev-switcher-head {
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.dev-switcher-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dev-switcher-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dev-switcher-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.dev-switcher-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.dev-switcher-error {
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+}
+
+.dev-switcher-section-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  padding: 2px 4px 5px;
+}
+
+.dev-switcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.dev-switcher-empty {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  padding: 6px 4px;
+}
+
+.dev-backend-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  padding: 7px 8px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+
+.dev-backend-item:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.dev-backend-item.active {
+  background: var(--accent-soft);
+  border-color: #b83b2a33;
+}
+
+.dev-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dev-status-dot.running {
+  background: var(--green);
+}
+
+.dev-status-dot.sleeping {
+  background: #cbd5e1;
+}
+
+.dev-backend-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.dev-backend-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dev-backend-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dev-backend-right {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.dev-backend-item.active .dev-backend-right {
+  color: var(--accent);
+}
+
+.dev-switcher-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0 6px;
+}
+
+.dev-db-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.dev-db-btn {
+  justify-content: center;
+  font-size: 12px;
+  padding: 6px 8px;
 }
 
 .btn-ghost {

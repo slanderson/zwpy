@@ -14,6 +14,10 @@ dependencies = [
     "edge-tts>=6.1.0",
 ]
 
+[project.scripts]
+zwpy-dev = "zwpy.devctl.cli:main"
+zwpy-dev-mcp = "zwpy.devctl.mcp_server:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3.0",

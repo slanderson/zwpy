@@ -2,17 +2,27 @@
 import { signal } from "@preact/signals";
 import { api, setUnauthorizedHandler } from "./api.js";
 
-const QUEUE_KEY = "zwpy_offline_event_queue_v1";
+const QUEUE_KEY_PREFIX = "zwpy_offline_event_queue_v1";
 
 export const authState = signal(
-  /** @type {{ loading: boolean, authEnabled: boolean, authenticated: boolean, user: any, env: string }} */ ({
+  /** @type {{ loading: boolean, authEnabled: boolean, authenticated: boolean, user: any, env: string, devBackend: string | null, devLabel: string | null }} */ ({
     loading: true,
     authEnabled: false,
     authenticated: false,
     user: null,
     env: "local",
+    devBackend: null,
+    devLabel: null,
   }),
 );
+
+function getQueueKey() {
+  const { env, devBackend } = authState.value;
+  if (env === "dev" && devBackend) {
+    return `${QUEUE_KEY_PREFIX}:${devBackend}`;
+  }
+  return QUEUE_KEY_PREFIX;
+}
 
 export const activeTab = signal("study"); // 'study' | 'stroke' | 'tracks'
 export const toastMessage = signal("");
@@ -78,7 +88,7 @@ export function mergeStates(updatedList) {
 // Persistent offline-safe event queue
 function loadQueue() {
   try {
-    const raw = localStorage.getItem(QUEUE_KEY);
+    const raw = localStorage.getItem(getQueueKey());
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -87,7 +97,7 @@ function loadQueue() {
 
 function saveQueue(q) {
   try {
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    localStorage.setItem(getQueueKey(), JSON.stringify(q));
   } catch {
     // ignore storage quota errors
   }
@@ -282,6 +292,8 @@ export async function checkAuth() {
       authenticated: Boolean(res.authenticated),
       user: res.user || null,
       env: res.env || "local",
+      devBackend: res.dev_backend || null,
+      devLabel: res.dev_label || null,
     };
     if (res.authenticated) {
       flushEventQueue();

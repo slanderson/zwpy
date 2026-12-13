@@ -18,6 +18,7 @@ import { StudyView } from "./components/StudyView.js";
 import { StrokeView } from "./components/StrokeView.js";
 import { TracksView } from "./components/TracksView.js";
 import { DictionaryInspector } from "./components/DictionaryInspector.js";
+import { DevBackendSwitcher } from "./components/DevBackendSwitcher.js";
 
 function App() {
   const topSearchRef = useRef(null);
@@ -70,10 +71,7 @@ function App() {
 
   return html`
     <header class="topbar">
-      <div class="brand" title="zwpy">
-        <span class="brand-mark">字</span>
-        ${auth.env === "dev" && html`<span class="env-badge">DEV</span>`}
-      </div>
+      <${DevBackendSwitcher} />
 
       <nav class="nav-tabs" aria-label="Primary">
         <button

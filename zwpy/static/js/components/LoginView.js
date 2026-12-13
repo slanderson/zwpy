@@ -10,6 +10,9 @@ export function LoginView() {
   const [submitting, setSubmitting] = useState(false);
 
   const env = authState.value.env;
+  const devBackend = authState.value.devBackend;
+  const isDev = env === "dev";
+  const isBranch = isDev && devBackend && devBackend !== "main";
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -24,6 +27,8 @@ export function LoginView() {
         authenticated: Boolean(res.authenticated),
         user: res.user || null,
         env: res.env || env,
+        devBackend: res.dev_backend || devBackend || null,
+        devLabel: res.dev_label || authState.value.devLabel || null,
       };
       setPassword("");
       flushEventQueue();
@@ -39,9 +44,11 @@ export function LoginView() {
       <form class="login-card" onSubmit=${onSubmit}>
         <div class="login-header">
           <div class="brand">
-            <span class="brand-mark">字</span>
+            <span class=${`brand-mark ${isDev ? "brand-dev" : ""} ${isBranch ? "brand-dev-branch" : ""}`}>
+              <span class="brand-glyph">字</span>
+              ${isBranch && html`<span class="brand-branch-star" aria-hidden="true">*</span>`}
+            </span>
             <span>zwpy</span>
-            ${env === "dev" && html`<span class="env-badge">DEV</span>`}
           </div>
           <p class="login-subtitle">Enter your password to continue.</p>
         </div>

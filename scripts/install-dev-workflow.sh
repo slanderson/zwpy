@@ -133,6 +133,8 @@ if [[ "$DO_SYSTEM" == "true" ]]; then
     sudo install -d -o zwpy -g spenser -m 750 /var/cache/zwpy-snapshots
     sudo systemctl daemon-reload
     sudo systemctl enable --now zwpy-snapshot.socket
+    sudo systemctl restart zwpy-snapshot.socket
+    sudo chmod 755 /run/zwpy-snapshot
     echo "==> Verifying zero-sudo snapshot socket..."
     "$MAIN_REPO/.venv/bin/python" - <<'PY'
 from zwpy.devctl.snapshot import request_prod_snapshot

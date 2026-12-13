@@ -64,6 +64,16 @@ export const api = {
     request(`/api/v1/dictionary/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   getWord: (word) =>
     request(`/api/v1/dictionary/word/${encodeURIComponent(word)}`),
+  listGrammar: ({ stage = "", category = "", status = "all", q = "", readyOnly = false } = {}) => {
+    const params = new URLSearchParams();
+    if (stage) params.set("stage", String(stage));
+    if (category) params.set("category", category);
+    if (status && status !== "all") params.set("status", status);
+    if (q) params.set("q", q);
+    if (readyOnly) params.set("ready_only", "true");
+    const qs = params.toString();
+    return request(`/api/v1/grammar${qs ? `?${qs}` : ""}`);
+  },
   tapLookup: (text, index) =>
     request("/api/v1/dictionary/lookup", {
       method: "POST",

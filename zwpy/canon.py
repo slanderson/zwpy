@@ -183,8 +183,16 @@ def make_lex_key(
     return base
 
 
+def make_grammar_key(slug: str) -> str:
+    """Canonical source-agnostic grammar concept key: 'gram:<slug>'."""
+    cleaned = re.sub(r"[^a-z0-9-]+", "-", slug.strip().lower()).strip("-")
+    if not cleaned:
+        raise ValueError(f"Invalid grammar slug: {slug!r}")
+    return f"gram:{cleaned}"
+
+
 def make_gram_key(hsk_level: str, number: int, sub: str | None = None) -> str:
-    """Canonical grammar concept key: 'gram:hsk30-L1-002'."""
+    """Legacy HSK 3.0 syllabus key helper: 'gram:hsk30-L1-002'."""
     lvl = hsk_level.strip().replace(" ", "")
     base = f"gram:hsk30-L{lvl}-{number:03d}"
     if sub:

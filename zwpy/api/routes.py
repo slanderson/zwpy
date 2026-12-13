@@ -708,10 +708,137 @@ def dictionary_search(
             }
         )
 
+    # Also surface matching grammar concepts so global '/' search links both vocab & grammar
+    grammar_results: list[dict[str, Any]] = []
+    gram_seen: set[str] = set()
+    gram_like = f"%{query}%"
+    gram_rows = conn.execute(
+        """
+        SELECT gp.concept_key, gp.slug, gp.stage, gp.category, gp.title, gp.pattern,
+               gp.summary, gp.has_full_lesson,
+               css.status, css.mastery_score, css.srs_active, sc.stability
+        FROM ref.grammar_points gp
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = gp.concept_key AND css.skill = 'grammar'
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = gp.concept_key AND sc.skill = 'grammar'
+        WHERE gp.title LIKE ? OR gp.pattern LIKE ? OR gp.key_lexemes_json LIKE ? OR gp.summary LIKE ?
+        ORDER BY gp.has_full_lesson DESC, gp.stage ASC, gp.concept_key ASC
+        LIMIT 6
+        """,
+        (gram_like, gram_like, gram_like, gram_like),
+    ).fetchall()
+    for gr in gram_rows:
+        ck = gr["concept_key"]
+        if ck in gram_seen:
+            continue
+        gram_seen.add(ck)
+        grammar_results.append(
+            {
+                "concept_key": ck,
+                "slug": gr["slug"],
+                "stage": gr["stage"],
+                "category": gr["category"],
+                "title": gr["title"],
+                "pattern": gr["pattern"],
+                "summary": gr["summary"],
+                "has_full_lesson": bool(gr["has_full_lesson"]),
+                "grammar_state": {
+                    "status": gr["status"] or "unseen",
+                    "mastery_score": gr["mastery_score"] or 0.0,
+                    "srs_active": bool(gr["srs_active"]),
+                    "stability": gr["stability"],
+                },
+            }
+        )
+    if len(grammar_results) < 6 and not has_cjk:
+        g_fts = _sanitize_fts_query(query)
+        if g_fts:
+            fts_grows = conn.execute(
+                """
+                SELECT gp.concept_key, gp.slug, gp.stage, gp.category, gp.title, gp.pattern,
+                       gp.summary, gp.has_full_lesson,
+                       css.status, css.mastery_score, css.srs_active, sc.stability
+                FROM ref.grammar_fts gf
+                JOIN ref.grammar_points gp ON gp.concept_key = gf.concept_key
+                LEFT JOIN concept_skill_state css
+                    ON css.concept_key = gp.concept_key AND css.skill = 'grammar'
+                LEFT JOIN srs_cards sc
+                    ON sc.concept_key = gp.concept_key AND sc.skill = 'grammar'
+                WHERE gf.grammar_fts MATCH ?
+                ORDER BY gp.has_full_lesson DESC, gp.stage ASC
+                LIMIT 6
+                """,
+                (g_fts,),
+            ).fetchall()
+            for gr in fts_grows:
+                ck = gr["concept_key"]
+                if ck in gram_seen or len(grammar_results) >= 6:
+                    continue
+                gram_seen.add(ck)
+                grammar_results.append(
+                    {
+                        "concept_key": ck,
+                        "slug": gr["slug"],
+                        "stage": gr["stage"],
+                        "category": gr["category"],
+                        "title": gr["title"],
+                        "pattern": gr["pattern"],
+                        "summary": gr["summary"],
+                        "has_full_lesson": bool(gr["has_full_lesson"]),
+                        "grammar_state": {
+                            "status": gr["status"] or "unseen",
+                            "mastery_score": gr["mastery_score"] or 0.0,
+                            "srs_active": bool(gr["srs_active"]),
+                            "stability": gr["stability"],
+                        },
+                    }
+                )
+
     return {
         "query": query,
         "results": results,
+        "grammar_results": grammar_results,
     }
+
+
+def _fetch_related_grammar_for_lexemes(
+    conn: sqlite3.Connection,
+    concept_keys: list[str],
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Return grammar concepts linked via `uses_lexeme` to any of `concept_keys`."""
+    if not concept_keys:
+        return []
+    placeholders = ",".join("?" for _ in concept_keys)
+    rows = conn.execute(
+        f"""
+        SELECT DISTINCT gp.concept_key, gp.slug, gp.stage, gp.category,
+               gp.title, gp.pattern, gp.has_full_lesson,
+               css.status AS grammar_status
+        FROM ref.concept_relations cr
+        JOIN ref.grammar_points gp ON gp.concept_key = cr.src_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = gp.concept_key AND css.skill = 'grammar'
+        WHERE cr.rel_type = 'uses_lexeme' AND cr.dst_key IN ({placeholders})
+        ORDER BY gp.stage ASC, gp.concept_key ASC
+        LIMIT ?
+        """,
+        [*concept_keys, limit],
+    ).fetchall()
+    return [
+        {
+            "concept_key": r["concept_key"],
+            "slug": r["slug"],
+            "stage": r["stage"],
+            "category": r["category"],
+            "title": r["title"],
+            "pattern": r["pattern"],
+            "has_full_lesson": bool(r["has_full_lesson"]),
+            "status": r["grammar_status"] or "unseen",
+        }
+        for r in rows
+    ]
 
 
 def _fetch_containing_words(
@@ -865,6 +992,9 @@ def get_dictionary_word(
     primary_ck = readings[0]["concept_key"] if readings else None
     characters = _fetch_constituent_chars(conn, simplified, primary_concept_key=primary_ck)
     containing_words = _fetch_containing_words(conn, simplified, limit=20)
+    related_grammar = _fetch_related_grammar_for_lexemes(
+        conn, [rd["concept_key"] for rd in readings], limit=12
+    )
 
     return {
         "simplified": simplified,
@@ -873,6 +1003,127 @@ def get_dictionary_word(
         "readings": readings,
         "characters": characters,
         "containing_words": containing_words,
+        "related_grammar": related_grammar,
+    }
+
+
+@router.get("/grammar")
+def list_grammar(
+    stage: int | None = Query(None, ge=1, le=7),
+    category: str = Query(""),
+    status: str = Query("all"),
+    q: str = Query("", max_length=120),
+    ready_only: bool = Query(False),
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Browse and search the curated grammar curriculum with live mastery state."""
+    _ = user
+    where = ["1=1"]
+    params: list[Any] = []
+    if stage is not None:
+        where.append("gp.stage = ?")
+        params.append(stage)
+    if category.strip():
+        where.append("gp.category = ?")
+        params.append(category.strip())
+    if ready_only:
+        where.append("gp.has_full_lesson = 1")
+    if status == "unseen":
+        where.append("(css.status IS NULL OR css.status = 'unseen')")
+    elif status == "refresh":
+        where.append("css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 1")
+    elif status in ("queued", "learning", "known", "retired"):
+        where.append("css.status = ?")
+        params.append(status)
+
+    query = q.strip()
+    if query:
+        like = f"%{query}%"
+        where.append(
+            "(gp.title LIKE ? OR gp.pattern LIKE ? OR gp.summary LIKE ? "
+            "OR gp.explanation_md LIKE ? OR gp.key_lexemes_json LIKE ? OR gp.category LIKE ?)"
+        )
+        params.extend([like, like, like, like, like, like])
+
+    where_sql = " AND ".join(where)
+    rows = conn.execute(
+        f"""
+        SELECT gp.concept_key, gp.slug, gp.stage, gp.category, gp.title, gp.pattern,
+               gp.summary, gp.references_json, gp.key_lexemes_json, gp.has_full_lesson,
+               c.badges_json, c.sort_rank,
+               css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
+               sc.stability, sc.reps, sc.lapses, sc.effective_due_at,
+               (SELECT COUNT(*) FROM ref.ref_text_concepts rtc
+                WHERE rtc.concept_key = gp.concept_key AND rtc.role = 'primary') AS sentence_count
+        FROM ref.grammar_points gp
+        JOIN ref.concepts c ON c.concept_key = gp.concept_key
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = gp.concept_key AND css.skill = 'grammar'
+        LEFT JOIN srs_cards sc
+            ON sc.concept_key = gp.concept_key AND sc.skill = 'grammar'
+        WHERE {where_sql}
+        ORDER BY gp.stage ASC, c.sort_rank ASC, gp.concept_key ASC
+        """,
+        params,
+    ).fetchall()
+
+    items = [
+        {
+            "concept_key": r["concept_key"],
+            "slug": r["slug"],
+            "stage": r["stage"],
+            "category": r["category"],
+            "title": r["title"],
+            "pattern": r["pattern"],
+            "summary": r["summary"],
+            "references": json.loads(r["references_json"]),
+            "key_lexemes": json.loads(r["key_lexemes_json"]),
+            "badges": json.loads(r["badges_json"]),
+            "has_full_lesson": bool(r["has_full_lesson"]),
+            "sentence_count": r["sentence_count"] or 0,
+            "state": {
+                "status": r["status"] or "unseen",
+                "mastery_score": r["mastery_score"] or 0.0,
+                "srs_active": bool(r["srs_active"]),
+                "prior_familiarity": bool(r["prior_familiarity"]),
+                "stability": r["stability"],
+                "reps": r["reps"] or 0,
+                "lapses": r["lapses"] or 0,
+                "effective_due_at": r["effective_due_at"],
+            },
+        }
+        for r in rows
+    ]
+
+    # Unfiltered facets for filter UI
+    stage_rows = conn.execute(
+        """
+        SELECT gp.stage,
+               COUNT(*) AS total,
+               SUM(gp.has_full_lesson) AS ready,
+               SUM(CASE WHEN css.status IN ('known', 'retired') THEN 1 ELSE 0 END) AS known
+        FROM ref.grammar_points gp
+        LEFT JOIN concept_skill_state css
+            ON css.concept_key = gp.concept_key AND css.skill = 'grammar'
+        GROUP BY gp.stage
+        ORDER BY gp.stage ASC
+        """
+    ).fetchall()
+    cat_rows = conn.execute(
+        """
+        SELECT category, COUNT(*) AS total
+        FROM ref.grammar_points
+        GROUP BY category
+        ORDER BY total DESC, category ASC
+        """
+    ).fetchall()
+
+    return {
+        "total": len(items),
+        "items": items,
+        "stages": [dict(r) for r in stage_rows],
+        "categories": [dict(r) for r in cat_rows],
     }
 
 
@@ -990,6 +1241,126 @@ def get_concept_detail(
             detail["characters"] = _fetch_constituent_chars(
                 conn, lx["simplified"], primary_concept_key=concept_key
             )
+            detail["related_grammar"] = _fetch_related_grammar_for_lexemes(
+                conn, [concept_key], limit=12
+            )
+
+    elif concept["kind"] == "grammar":
+        gp = conn.execute(
+            "SELECT * FROM ref.grammar_points WHERE concept_key = ?", (concept_key,)
+        ).fetchone()
+        if gp:
+            detail["grammar"] = {
+                "slug": gp["slug"],
+                "stage": gp["stage"],
+                "category": gp["category"],
+                "title": gp["title"],
+                "pattern": gp["pattern"],
+                "summary": gp["summary"],
+                "explanation_md": gp["explanation_md"],
+                "pitfalls": json.loads(gp["pitfalls_json"]),
+                "references": json.loads(gp["references_json"]),
+                "key_lexemes": json.loads(gp["key_lexemes_json"]),
+                "has_full_lesson": bool(gp["has_full_lesson"]),
+            }
+            # Spoken example sentences
+            ex_rows = conn.execute(
+                """
+                SELECT rt.id, rt.raw_text, rt.pinyin, rt.en_translation,
+                       rtc.role, rtc.highlight, rtc.note
+                FROM ref.ref_text_concepts rtc
+                JOIN ref.ref_texts rt ON rt.id = rtc.text_id
+                WHERE rtc.concept_key = ?
+                ORDER BY (CASE WHEN rtc.role = 'primary' THEN 0 ELSE 1 END) ASC, rt.seq_index ASC
+                LIMIT 20
+                """,
+                (concept_key,),
+            ).fetchall()
+            examples: list[dict[str, Any]] = []
+            for er in ex_rows:
+                sec_rows = conn.execute(
+                    """
+                    SELECT g2.concept_key, g2.title, g2.stage
+                    FROM ref.ref_text_concepts rtc2
+                    JOIN ref.grammar_points g2 ON g2.concept_key = rtc2.concept_key
+                    WHERE rtc2.text_id = ? AND rtc2.concept_key != ?
+                    ORDER BY g2.stage ASC, g2.concept_key ASC
+                    """,
+                    (er["id"], concept_key),
+                ).fetchall()
+                examples.append(
+                    {
+                        "text_id": er["id"],
+                        "raw_text": er["raw_text"],
+                        "pinyin": er["pinyin"],
+                        "en_translation": er["en_translation"],
+                        "role": er["role"],
+                        "highlight": er["highlight"],
+                        "note": er["note"],
+                        "audio_url": build_audio_url(er["raw_text"], voice=voice, speed=speed),
+                        "secondary_grammar": [
+                            {
+                                "concept_key": sr["concept_key"],
+                                "title": sr["title"],
+                                "stage": sr["stage"],
+                            }
+                            for sr in sec_rows
+                        ],
+                    }
+                )
+            detail["examples"] = examples
+
+            # Linked grammatical words (Grammar -> Dictionary)
+            lex_rows = conn.execute(
+                """
+                SELECT DISTINCT l.concept_key, l.simplified, l.pinyin_marked,
+                       l.definitions_json, css.status
+                FROM ref.concept_relations cr
+                JOIN ref.lexemes l ON l.concept_key = cr.dst_key
+                LEFT JOIN concept_skill_state css
+                    ON css.concept_key = l.concept_key AND css.skill = 'reading'
+                WHERE cr.src_key = ? AND cr.rel_type = 'uses_lexeme'
+                ORDER BY COALESCE(l.freq_rank, 999999) ASC
+                LIMIT 20
+                """,
+                (concept_key,),
+            ).fetchall()
+            detail["linked_lexemes"] = [
+                {
+                    "concept_key": r["concept_key"],
+                    "simplified": r["simplified"],
+                    "pinyin_marked": r["pinyin_marked"],
+                    "definitions": json.loads(r["definitions_json"])[:2],
+                    "status": r["status"] or "unseen",
+                }
+                for r in lex_rows
+            ]
+
+            # Contrasting grammar patterns
+            con_rows = conn.execute(
+                """
+                SELECT DISTINCT g2.concept_key, g2.slug, g2.stage, g2.title, g2.pattern,
+                       css.status
+                FROM ref.concept_relations cr
+                JOIN ref.grammar_points g2 ON g2.concept_key = cr.dst_key
+                LEFT JOIN concept_skill_state css
+                    ON css.concept_key = g2.concept_key AND css.skill = 'grammar'
+                WHERE cr.src_key = ? AND cr.rel_type = 'contrasts_with'
+                ORDER BY g2.stage ASC, g2.concept_key ASC
+                """,
+                (concept_key,),
+            ).fetchall()
+            detail["contrasts"] = [
+                {
+                    "concept_key": r["concept_key"],
+                    "slug": r["slug"],
+                    "stage": r["stage"],
+                    "title": r["title"],
+                    "pattern": r["pattern"],
+                    "status": r["status"] or "unseen",
+                }
+                for r in con_rows
+            ]
 
     elif concept["kind"] == "char":
         ch = conn.execute(
@@ -1147,9 +1518,13 @@ def get_track_items(
         where.append("css.status = ?")
         params.append(status)
     if q.strip():
-        where.append("(c.display LIKE ? OR c.primary_pinyin LIKE ? OR COALESCE(l.definitions_json, '') LIKE ?)")
+        where.append(
+            "(c.display LIKE ? OR c.primary_pinyin LIKE ? "
+            "OR COALESCE(l.definitions_json, '') LIKE ? "
+            "OR COALESCE(gp.pattern, '') LIKE ? OR COALESCE(gp.summary, '') LIKE ? OR COALESCE(gp.category, '') LIKE ?)"
+        )
         like = f"%{q.strip()}%"
-        params.extend([like, like, like])
+        params.extend([like, like, like, like, like, like])
 
     where_sql = " AND ".join(where)
     total = conn.execute(
@@ -1158,6 +1533,7 @@ def get_track_items(
         FROM {tbl} ti
         JOIN ref.concepts c ON c.concept_key = ti.concept_key
         LEFT JOIN ref.lexemes l ON l.concept_key = ti.concept_key
+        LEFT JOIN ref.grammar_points gp ON gp.concept_key = ti.concept_key
         LEFT JOIN concept_skill_state css
             ON css.concept_key = ti.concept_key AND css.skill = ti.target_skill
         WHERE {where_sql}
@@ -1171,12 +1547,15 @@ def get_track_items(
                c.kind, c.display, c.primary_pinyin, c.badges_json,
                l.traditional, l.definitions_json, l.senses_json, l.pos,
                ch.radical, ch.stroke_count, ch.etymology_json,
+               gp.pattern AS gram_pattern, gp.category AS gram_category,
+               gp.summary AS gram_summary, gp.has_full_lesson AS gram_ready,
                css.status, css.mastery_score, css.srs_active, css.prior_familiarity,
                sc.stability
         FROM {tbl} ti
         JOIN ref.concepts c ON c.concept_key = ti.concept_key
         LEFT JOIN ref.lexemes l ON l.concept_key = ti.concept_key
         LEFT JOIN ref.characters ch ON ch.concept_key = ti.concept_key
+        LEFT JOIN ref.grammar_points gp ON gp.concept_key = ti.concept_key
         LEFT JOIN concept_skill_state css
             ON css.concept_key = ti.concept_key AND css.skill = ti.target_skill
         LEFT JOIN srs_cards sc
@@ -1202,6 +1581,8 @@ def get_track_items(
             et = json.loads(r["etymology_json"])
             if et.get("definition"):
                 defs = [et["definition"]]
+        elif r["gram_summary"]:
+            defs = [r["gram_summary"]]
         items.append(
             {
                 "stage": r["stage"],
@@ -1217,6 +1598,9 @@ def get_track_items(
                 "senses": senses[:4],
                 "badges": json.loads(r["badges_json"]),
                 "stroke_count": r["stroke_count"],
+                "grammar_pattern": r["gram_pattern"],
+                "grammar_category": r["gram_category"],
+                "has_full_lesson": bool(r["gram_ready"]) if r["kind"] == "grammar" else None,
                 "state": {
                     "status": r["status"] or "unseen",
                     "mastery_score": r["mastery_score"] or 0.0,

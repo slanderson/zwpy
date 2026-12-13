@@ -222,6 +222,206 @@ def _hydrate_char_card(
     }
 
 
+def _select_grammar_sentence(
+    conn: sqlite3.Connection,
+    concept_key: str,
+) -> dict[str, Any] | None:
+    """Pick the best non-repeating i+1 sentence for a grammar concept."""
+    cand_rows = conn.execute(
+        """
+        SELECT rt.id, rt.seq_index, rt.raw_text, rt.pinyin, rt.en_translation,
+               rtc.role, rtc.highlight, rtc.note
+        FROM ref.ref_text_concepts rtc
+        JOIN ref.ref_texts rt ON rt.id = rtc.text_id
+        WHERE rtc.concept_key = ?
+        ORDER BY (CASE WHEN rtc.role = 'primary' THEN 0 ELSE 1 END) ASC, rt.seq_index ASC
+        """,
+        (concept_key,),
+    ).fetchall()
+    if not cand_rows:
+        return None
+
+    # Recency order of previously shown sentences for this grammar concept
+    hist_rows = conn.execute(
+        """
+        SELECT source_text_id
+        FROM exposure_events
+        WHERE concept_key = ? AND skill = 'grammar'
+          AND source_text_id IS NOT NULL AND source_text_id != ''
+          AND event_id NOT IN (
+              SELECT retracted_event_id FROM exposure_events
+              WHERE event_type = 'retract' AND retracted_event_id IS NOT NULL
+          )
+        ORDER BY occurred_at DESC, event_id DESC
+        LIMIT 30
+        """,
+        (concept_key,),
+    ).fetchall()
+    recent_rank: dict[str, int] = {}
+    for rank, hr in enumerate(hist_rows):
+        tid = hr["source_text_id"]
+        if tid not in recent_rank:
+            recent_rank[tid] = rank
+
+    scored: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+    for r in cand_rows:
+        tid = r["id"]
+        tok_rows = conn.execute(
+            """
+            SELECT rtt.concept_key, css.status
+            FROM ref.ref_text_tokens rtt
+            LEFT JOIN concept_skill_state css
+                ON css.concept_key = rtt.concept_key AND css.skill = 'reading'
+            WHERE rtt.text_id = ? AND rtt.token_type = 'word' AND rtt.concept_key IS NOT NULL
+            """,
+            (tid,),
+        ).fetchall()
+        total_words = len(tok_rows)
+        known_score = 0.0
+        known_exact = 0
+        for tr in tok_rows:
+            st = tr["status"] or "unseen"
+            if st in ("known", "retired"):
+                known_score += 1.0
+                known_exact += 1
+            elif st == "learning":
+                known_score += 0.5
+        known_ratio = (known_score / total_words) if total_words > 0 else 1.0
+
+        # Higher recency_priority => less recently seen (never seen = 999999)
+        recency_priority = recent_rank.get(tid, 999999)
+        role_rank = 0 if r["role"] == "primary" else 1
+        sort_key = (
+            role_rank,
+            -recency_priority,
+            -round(known_ratio, 3),
+            r["seq_index"],
+        )
+        scored.append(
+            (
+                sort_key,
+                {
+                    "text_id": tid,
+                    "raw_text": r["raw_text"],
+                    "pinyin": r["pinyin"],
+                    "en_translation": r["en_translation"],
+                    "highlight": r["highlight"],
+                    "note": r["note"],
+                    "role": r["role"],
+                    "known_ratio": round(known_ratio, 3),
+                    "known_word_count": known_exact,
+                    "total_word_count": total_words,
+                },
+            )
+        )
+
+    scored.sort(key=lambda pair: pair[0])
+    chosen = scored[0][1]
+
+    # Attach secondary grammar concepts tagged on this sentence
+    sec_rows = conn.execute(
+        """
+        SELECT gp.concept_key, gp.title, gp.pattern, gp.stage
+        FROM ref.ref_text_concepts rtc
+        JOIN ref.grammar_points gp ON gp.concept_key = rtc.concept_key
+        WHERE rtc.text_id = ? AND rtc.concept_key != ?
+        ORDER BY gp.stage ASC, gp.concept_key ASC
+        """,
+        (chosen["text_id"], concept_key),
+    ).fetchall()
+    chosen["secondary_grammar"] = [
+        {
+            "concept_key": sr["concept_key"],
+            "title": sr["title"],
+            "pattern": sr["pattern"],
+            "stage": sr["stage"],
+        }
+        for sr in sec_rows
+    ]
+    return chosen
+
+
+def _hydrate_grammar_card(
+    conn: sqlite3.Connection,
+    concept_key: str,
+    skill: str,
+    queue_bucket: str,
+    state_row: dict[str, Any] | None,
+    card_row: dict[str, Any] | None,
+    *,
+    desired_retention: float = 0.9,
+    now_utc: datetime | None = None,
+) -> dict[str, Any] | None:
+    gp = conn.execute(
+        """
+        SELECT gp.concept_key, gp.slug, gp.stage, gp.category, gp.title, gp.pattern,
+               gp.summary, gp.explanation_md, gp.pitfalls_json, gp.references_json,
+               gp.key_lexemes_json, gp.has_full_lesson, c.badges_json
+        FROM ref.grammar_points gp
+        JOIN ref.concepts c ON c.concept_key = gp.concept_key
+        WHERE gp.concept_key = ?
+        """,
+        (concept_key,),
+    ).fetchone()
+    if not gp:
+        return None
+
+    sentence = _select_grammar_sentence(conn, concept_key)
+    if not sentence:
+        return None
+
+    note_row = conn.execute(
+        "SELECT note_md FROM user_notes WHERE concept_key = ?", (concept_key,)
+    ).fetchone()
+
+    stability = card_row["stability"] if card_row else None
+    prior_fam = bool(state_row["prior_familiarity"]) if state_row else False
+    previews = preview_card_intervals(
+        card_row,
+        prior_familiarity=prior_fam,
+        desired_retention=desired_retention,
+        now_utc=now_utc,
+    )
+
+    return {
+        "concept_key": gp["concept_key"],
+        "kind": "grammar",
+        "skill": skill,
+        "queue_bucket": queue_bucket,
+        "prompt_type": "grammar_sentence",
+        "slug": gp["slug"],
+        "stage": gp["stage"],
+        "category": gp["category"],
+        "title": gp["title"],
+        "pattern": gp["pattern"],
+        "summary": gp["summary"],
+        "explanation_md": gp["explanation_md"],
+        "pitfalls": json.loads(gp["pitfalls_json"]),
+        "references": json.loads(gp["references_json"]),
+        "key_lexemes": json.loads(gp["key_lexemes_json"]),
+        "badges": json.loads(gp["badges_json"]),
+        "sentence": sentence,
+        "note_md": note_row["note_md"] if note_row else "",
+        "state": {
+            "status": state_row["status"] if state_row else "unseen",
+            "fsrs_state": previews["fsrs_state"],
+            "mastery_score": state_row["mastery_score"] if state_row else 0.0,
+            "srs_active": bool(state_row["srs_active"]) if state_row else False,
+            "prior_familiarity": prior_fam,
+            "exposure_count": state_row["exposure_count"] if state_row else 0,
+            "reps": card_row["reps"] if card_row else 0,
+            "lapses": card_row["lapses"] if card_row else 0,
+            "stability": stability,
+            "effective_due_at": card_row["effective_due_at"] if card_row else None,
+            "suggest_retire": bool(
+                stability is not None and stability >= RETIRE_SUGGEST_STABILITY_DAYS
+            ),
+        },
+        "button_previews": previews,
+        "audio_text": sentence["raw_text"],
+    }
+
+
 def build_study_session(
     conn: sqlite3.Connection,
     *,
@@ -246,6 +446,11 @@ def build_study_session(
         daily_new_limit = int(settings.get("writing_daily_new_limit", 5))
         daily_review_limit = int(
             settings.get("writing_daily_review_limit", settings.get("daily_review_limit", 100))
+        )
+    elif skill == "grammar":
+        daily_new_limit = int(settings.get("grammar_daily_new_limit", 3))
+        daily_review_limit = int(
+            settings.get("grammar_daily_review_limit", 50)
         )
     else:
         daily_new_limit = int(settings.get("daily_new_limit", 20))
@@ -344,7 +549,12 @@ def build_study_session(
 
     cards: list[dict[str, Any]] = []
     included_keys: set[str] = set()
-    hydrate = _hydrate_char_card if skill == "writing" else _hydrate_lexeme_card
+    if skill == "writing":
+        hydrate = _hydrate_char_card
+    elif skill == "grammar":
+        hydrate = _hydrate_grammar_card
+    else:
+        hydrate = _hydrate_lexeme_card
 
     for row in due_rows:
         rd = dict(row)
@@ -369,6 +579,8 @@ def build_study_session(
     active_track = track_id or (
         "ref:hsk30_chars_writing"
         if skill == "writing"
+        else "ref:grammar_core"
+        if skill == "grammar"
         else settings.get("active_track_id", "ref:hsk30_vocab_revised")
     )
     active_stage = stage
@@ -422,10 +634,16 @@ def build_study_session(
             params.append(active_stage)
         params.append((new_slots - added_new) + len(included_keys))
 
+        grammar_ready_join = (
+            "JOIN ref.grammar_points gp ON gp.concept_key = ti.concept_key AND gp.has_full_lesson = 1"
+            if skill == "grammar"
+            else ""
+        )
         new_rows = conn.execute(
             f"""
             SELECT ti.concept_key
             FROM {tbl} ti
+            {grammar_ready_join}
             LEFT JOIN concept_skill_state css
                 ON css.concept_key = ti.concept_key AND css.skill = ?
             WHERE ti.track_id = ? {stage_clause}

@@ -747,8 +747,8 @@ body {
     gap: 2px;
   }
   .nav-btn {
-    padding: 6px 8px;
-    font-size: 13.5px;
+    padding: 6px 7px;
+    font-size: 13px;
   }
   .topbar-right {
     gap: 4px;
@@ -1317,4 +1317,344 @@ body {
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Grammar Reference & Sentence Comprehension Drill */
+.gram-sentence-stage {
+  text-align: center;
+  padding: 20px 8px 18px;
+}
+
+.gram-sentence-hanzi {
+  font-family: var(--font-cjk);
+  font-size: clamp(24px, 3.6vw, 34px);
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.gram-hl-char {
+  background: var(--amber-soft);
+  border-bottom: 2px solid var(--amber);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.gram-audio-mask {
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  margin: 0 auto 10px;
+  max-width: 440px;
+}
+
+.gram-hint-banner {
+  margin: 12px auto 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  max-width: 540px;
+  text-align: left;
+}
+
+.gram-pinyin {
+  font-size: 15.5px;
+  color: var(--accent);
+  font-weight: 500;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.gram-en {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.gram-pattern-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.gram-pattern-formula {
+  font-family: var(--font-cjk);
+  font-size: 14.5px;
+  color: var(--accent);
+  margin-top: 3px;
+  font-weight: 500;
+}
+
+.gram-pattern-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-cjk);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.gram-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.gram-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.gram-md {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.gram-md p {
+  margin: 0 0 10px;
+}
+
+.gram-md p:last-child {
+  margin-bottom: 0;
+}
+
+.gram-md ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.gram-md li {
+  margin-bottom: 6px;
+}
+
+.gram-inline-code {
+  font-family: var(--font-cjk);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.94em;
+}
+
+.gram-pitfalls {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  border: 1px solid #f59e0b44;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.gram-pitfalls ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.gram-pitfalls li {
+  margin-bottom: 4px;
+}
+
+.gram-outline-notice {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.gram-example-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gram-example-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.gram-example-zh {
+  font-family: var(--font-cjk);
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.gram-example-py {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 3px;
+}
+
+.gram-example-en {
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+
+.gram-example-note {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 5px;
+  line-height: 1.45;
+}
+
+.gram-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.gram-chip-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.gram-chip-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gram-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.gram-lexeme-chip,
+.gram-contrast-chip {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.gram-lexeme-chip:hover,
+.gram-contrast-chip:hover,
+.dict-grammar-hit:hover,
+.dict-grammar-link:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.gram-lexeme-zh {
+  font-family: var(--font-cjk);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.gram-lexeme-py {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.gram-lexeme-def {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gram-filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.gram-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.gram-stage-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.gram-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gram-list-row {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.gram-list-row:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.gram-list-pattern {
+  font-family: var(--font-cjk);
+  font-size: 13.5px;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+.dict-grammar-hit {
+  cursor: pointer;
+  border-left: 3px solid var(--accent);
+}
+
+.dict-grammar-link {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  width: 100%;
 }

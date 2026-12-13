@@ -205,6 +205,7 @@ export function useSessionQueue({
     const isFamiliar = outcome === "familiar";
     const seqAtSubmit = sessionSeqRef.current;
 
+    const sourceTextId = gradedCard.sentence?.text_id || null;
     const ev = isRetire
       ? {
           event_id: eventId,
@@ -213,6 +214,7 @@ export function useSessionQueue({
           event_type: "manual_status",
           prompt_type: promptType || gradedCard.prompt_type,
           outcome: "retired",
+          ...(sourceTextId ? { source_text_id: sourceTextId } : {}),
           duration_ms: durationMs,
           ...(meta ? { meta } : {}),
         }
@@ -223,6 +225,7 @@ export function useSessionQueue({
           event_type: eventType,
           prompt_type: promptType || gradedCard.prompt_type,
           outcome,
+          ...(sourceTextId ? { source_text_id: sourceTextId } : {}),
           duration_ms: durationMs,
           ...(meta ? { meta } : {}),
         };
@@ -313,7 +316,7 @@ export function useSessionQueue({
     }
 
     const updated = res.updated?.[0];
-    const display = gradedCard.simplified || gradedCard.char || "";
+    const display = gradedCard.title || gradedCard.simplified || gradedCard.char || "";
     if (isRetire) {
       showToast(`Retired "${display}" (known, off SRS)`);
       if (res.ok && needsBackfillRef.current) {

@@ -3,6 +3,8 @@ import { useEffect, useState } from "preact/hooks";
 import { html } from "../html.js";
 import { api } from "../api.js";
 import {
+  jumpToGrammarConcept,
+  jumpToGrammarPractice,
   jumpToStrokePractice,
   openConceptDetail,
   openWordDetail,
@@ -12,7 +14,11 @@ import {
 } from "../state.js";
 import { StatusPill } from "./StatusPill.js";
 
-const PRIMARY_TRACK_ORDER = ["ref:hsk30_vocab_revised", "ref:hsk30_chars_writing"];
+const PRIMARY_TRACK_ORDER = [
+  "ref:hsk30_vocab_revised",
+  "ref:hsk30_chars_writing",
+  "ref:grammar_core",
+];
 
 export function TracksView() {
   const [tracks, setTracks] = useState(/** @type {any[]} */ ([]));
@@ -272,6 +278,15 @@ export function TracksView() {
                   >
                     ${isBrowsing ? "Hide" : "Browse"}
                   </button>
+                  ${st.target_skill === "grammar" &&
+                  html`
+                    <button
+                      class="btn btn-sm btn-primary"
+                      onClick=${() => jumpToGrammarPractice(tr.track_id, st.stage)}
+                    >
+                      Drill
+                    </button>
+                  `}
                 </div>
               </div>
 
@@ -330,13 +345,17 @@ export function TracksView() {
                             <tr key=${it.concept_key}>
                               <td class="col-concept">
                                 <strong
-                                  style="font-family:var(--font-cjk); font-size:19px; cursor:pointer;"
+                                  style=${it.kind === "grammar"
+                                    ? "font-size:14.5px; cursor:pointer;"
+                                    : "font-family:var(--font-cjk); font-size:19px; cursor:pointer;"}
                                   onClick=${() =>
-                                    it.kind === "lexeme"
-                                      ? openWordDetail(it.display, it.concept_key)
-                                      : it.kind === "char"
-                                        ? openWordDetail(it.display)
-                                        : openConceptDetail(it.concept_key)
+                                    it.kind === "grammar"
+                                      ? jumpToGrammarConcept(it.concept_key)
+                                      : it.kind === "lexeme"
+                                        ? openWordDetail(it.display, it.concept_key)
+                                        : it.kind === "char"
+                                          ? openWordDetail(it.display)
+                                          : openConceptDetail(it.concept_key)
                                   }
                                 >
                                   ${it.display}
@@ -473,7 +492,7 @@ export function TracksView() {
             <span>${showOtherTracks ? "▾" : "▸"}</span>
             <span>Other & Legacy Tracks (${secondaryTracks.length})</span>
             <span style="font-size:12px; color:var(--ink-muted); font-weight:400;">
-              HSK 2.0, HSK 3.0 (2021), Reading Chars, Grammar
+              HSK 2.0, HSK 3.0 (2021), Reading Chars
             </span>
           </button>
           ${showOtherTracks &&

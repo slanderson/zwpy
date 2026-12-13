@@ -1,0 +1,6889 @@
+{
+  "version": 1,
+  "concepts": [
+    {
+      "slug": "svo-word-order",
+      "stage": 1,
+      "category": "Sentence Structure & Word Order",
+      "title": "Basic SVO & Time-Place-Verb Word Order",
+      "pattern": "Subj + (Time) + (Place) + Verb + Obj",
+      "summary": "Core Chinese clause order: time and location precede the verb (unlike English).",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            28,
+            29,
+            32
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "shi-copula",
+      "stage": 1,
+      "category": "Sentence Structure & Word Order",
+      "title": "Linking Nouns with 是",
+      "pattern": "A + 是 + B / A + 不是 + B",
+      "summary": "Equating or classifying nouns with 是 (and why you don't use 是 before adjectives).",
+      "key_lexemes": [
+        "是",
+        "不是"
+      ],
+      "contrasts": [
+        "adj-predicate-hen"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            36
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "adj-predicate-hen",
+      "stage": 1,
+      "category": "Sentence Structure & Word Order",
+      "title": "Adjective Predicates with 很 (No 是)",
+      "pattern": "Subj + 很 / 非常 / 真 + Adj",
+      "summary": "Adjectives act as predicates directly; 很 neutralizes implicit contrast rather than always meaning 'very'.",
+      "key_lexemes": [
+        "很",
+        "非常",
+        "真"
+      ],
+      "contrasts": [
+        "shi-copula",
+        "tai-le"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            9,
+            30
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "you-possession-existence",
+      "stage": 1,
+      "category": "Sentence Structure & Word Order",
+      "title": "Possession & Existence with 有 / 没有",
+      "pattern": "A + 有 / 没有 + B ; Place + 有 + Noun",
+      "summary": "Expressing 'to have' and 'there is/are'; always negated with 没(有), never 不有.",
+      "key_lexemes": [
+        "有",
+        "没有"
+      ],
+      "contrasts": [
+        "zai-location",
+        "negation-bu-vs-mei"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            37
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "zai-location",
+      "stage": 1,
+      "category": "Prepositions & Coverbs",
+      "title": "Location with 在 (Verb & Coverb)",
+      "pattern": "Subj + 在 + Place ; Subj + 在 + Place + Verb",
+      "summary": "在 as main verb ('to be located at') and pre-verbal coverb ('to do X at Place').",
+      "key_lexemes": [
+        "在"
+      ],
+      "contrasts": [
+        "you-possession-existence",
+        "zai-progressive"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            16,
+            28
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "locative-position-words",
+      "stage": 1,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Position Words & Locative Phrases",
+      "pattern": "Noun + 上 / 下 / 里 / 外 / 前面 / 旁边 / ...",
+      "summary": "Placing localizers AFTER the reference noun (桌子上 'on the table') so non-place nouns work with 在.",
+      "key_lexemes": [
+        "上",
+        "下",
+        "里",
+        "外",
+        "前面",
+        "后面",
+        "旁边"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            1,
+            162
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "de-possession-modifier",
+      "stage": 1,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Possession & Noun Modification with 的",
+      "pattern": "Modifier + 的 + Noun (and close-kinship omission)",
+      "summary": "Linking possessors and descriptive modifiers before a noun, plus when 的 is omitted (我妈妈, 中国菜).",
+      "key_lexemes": [
+        "的"
+      ],
+      "contrasts": [
+        "relative-clauses-de",
+        "de-nominalization",
+        "de-adverbial-manner"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            20,
+            27
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "measure-word-phrases",
+      "stage": 1,
+      "category": "Numbers, Time & Quantities",
+      "title": "Numbers, Demonstratives & Measure Words",
+      "pattern": "Num / 这 / 那 / 哪 / 几 + Measure Word + Noun",
+      "summary": "Mandatory classifier slot between numbers/demonstratives and nouns; core syntax of 数量短语.",
+      "key_lexemes": [
+        "个",
+        "这",
+        "那",
+        "哪",
+        "几"
+      ],
+      "contrasts": [
+        "er-vs-liang"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            6,
+            8,
+            23,
+            27
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "er-vs-liang",
+      "stage": 1,
+      "category": "Numbers, Time & Quantities",
+      "title": "二 vs 两 and Basic Number Syntax",
+      "pattern": "两 + MW + N vs 二 in counting / ordinals / digits",
+      "summary": "When to use 两 vs 二, plus 零, 半 (半个小时 vs 一个半小时), and large-number grouping (十/百/千/万/亿).",
+      "key_lexemes": [
+        "二",
+        "两",
+        "半",
+        "零"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            7,
+            57
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "dates-time-money",
+      "stage": 1,
+      "category": "Numbers, Time & Quantities",
+      "title": "Dates, Days, Clock Time & Money",
+      "pattern": "YYYY年 MM月 DD日/号 星期X X点X分 ; X块X毛",
+      "summary": "Chinese big-to-small temporal ordering, 星期/周/礼拜, 钟点 (半/刻/差), age with 岁, and currency.",
+      "key_lexemes": [
+        "年",
+        "月",
+        "日",
+        "号",
+        "星期",
+        "点",
+        "分",
+        "岁",
+        "块"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            43,
+            44
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "negation-bu-vs-mei",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Negation: 不 vs 没(有)",
+      "pattern": "不 + V/Adj (general/future/habit) vs 没(有) + V (past/completion/有)",
+      "summary": "Core split between 不 (states, habits, refusal, future) and 没(有) (non-occurrence in past, 有); tone sandhi of 不.",
+      "key_lexemes": [
+        "不",
+        "没",
+        "没有"
+      ],
+      "contrasts": [
+        "le-completed-action",
+        "imperative-bie-buyao"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            14
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "imperative-bie-buyao",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Imperatives & Negative Commands (别 / 不要 / 请)",
+      "pattern": "(请 +) Verb ; 别 / 不要 + Verb (+ 了)",
+      "summary": "Forming polite requests, direct commands, and prohibitions ('don't...' / 'stop doing...').",
+      "key_lexemes": [
+        "别",
+        "不要",
+        "请"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            14,
+            34
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "yes-no-ma",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Yes/No Questions with 吗",
+      "pattern": "Statement + 吗？",
+      "summary": "Turning any declarative statement into a yes/no question without changing word order.",
+      "key_lexemes": [
+        "吗"
+      ],
+      "contrasts": [
+        "a-not-a-questions",
+        "particle-ba"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            22,
+            33,
+            45
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "question-words-in-situ",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Question Words In-Situ (什么 / 谁 / 哪 / 几 / 多少 / 怎么)",
+      "pattern": "Question word stays in the answer's exact slot (no fronting, no 吗)",
+      "summary": "Mandarin wh-questions keep word order identical to statements; includes 几 vs 多少, 怎么 ('how'), and 多 + Adj ('how tall/old').",
+      "key_lexemes": [
+        "什么",
+        "谁",
+        "哪",
+        "哪儿",
+        "哪里",
+        "几",
+        "多少",
+        "怎么",
+        "多",
+        "为什么",
+        "怎么样"
+      ],
+      "contrasts": [
+        "wh-indefinite-universal"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            4,
+            33,
+            46,
+            53,
+            125
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "a-not-a-questions",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Affirmative-Negative Questions (V不V / A不A / 有没有 / 是不是)",
+      "pattern": "V + 不 + V ; V + 没 + V ; 是不是 + Clause",
+      "summary": "Neutral choice questions formed by juxtaposing positive & negative verb/adj (and tag/confirmation 是不是).",
+      "key_lexemes": [
+        "有没有",
+        "是不是"
+      ],
+      "contrasts": [
+        "yes-no-ma",
+        "haishi-vs-huozhe"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            33,
+            48,
+            127
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "haishi-vs-huozhe",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Choices: 还是 (Questions) vs 或者 (Statements)",
+      "pattern": "(是) A + 还是 + B？ vs A + 或者 + B",
+      "summary": "Core distinction between interrogative 'or' (还是) and declarative 'or' (或者), plus embedded indirect questions with 还是.",
+      "key_lexemes": [
+        "还是",
+        "或者"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            19,
+            33,
+            47,
+            77,
+            112
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "particle-ne",
+      "stage": 1,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Follow-up & Location Questions with 呢",
+      "pattern": "Topic + 呢？ ('What about...? / Where is...?')",
+      "summary": "Truncated 'and what about X?' / 'where is X?' questions, plus mild continuous/assertive tone.",
+      "key_lexemes": [
+        "呢"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            22,
+            126
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "particle-ba",
+      "stage": 1,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Suggestions & Softened Assumptions with 吧",
+      "pattern": "Clause + 吧 ('Let's... / ..., right? / I suppose...')",
+      "summary": "Using sentence-final 吧 for polite suggestions, seeking confirmation/agreement, or softening commands.",
+      "key_lexemes": [
+        "吧"
+      ],
+      "contrasts": [
+        "yes-no-ma",
+        "haishi-ba-suggestion"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            22,
+            82,
+            128
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "he-gen-and-with",
+      "stage": 1,
+      "category": "Prepositions & Coverbs",
+      "title": "'And' vs 'With': 和 / 跟 (+ 一起)",
+      "pattern": "Noun1 + 和/跟 + Noun2 ; Subj + 跟/和 + Person + (一起) + Verb",
+      "summary": "和/跟 connect NOUNS (never clauses!), and act as coverbs 'with someone' before the verb.",
+      "key_lexemes": [
+        "和",
+        "跟",
+        "一起"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            10,
+            17,
+            19
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-ye-dou-hai",
+      "stage": 1,
+      "category": "Sentence Structure & Word Order",
+      "title": "Scope Adverbs: 也, 都, and 还 (Pre-Verbal Placement)",
+      "pattern": "Subj + 也 / 都 / 还 + Verb/Adj (也都, 都不 vs 不都)",
+      "summary": "Mandatory pre-verbal placement of 也 ('also'), 都 ('all/both' — referring left!), and 还 ('also/still'), plus 都不 vs 不都 scope.",
+      "key_lexemes": [
+        "也",
+        "都",
+        "还"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            10,
+            13,
+            39
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "tai-le",
+      "stage": 1,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Exclamations & Excess with 太……了 / 真 / 多么",
+      "pattern": "太 + Adj + 了 ; 不太 + Adj ; 真 / 多(么) + Adj (+ 啊)",
+      "summary": "Expressing 'too...' or enthusiastic 'so...!' with 太……了 (and why 不太 drops 了), plus exclamatory sentences.",
+      "key_lexemes": [
+        "太",
+        "真",
+        "多么"
+      ],
+      "contrasts": [
+        "adj-predicate-hen"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            9,
+            35,
+            61
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "modals-hui-neng-keyi",
+      "stage": 1,
+      "category": "Modals & Verbs",
+      "title": "Ability, Possibility & Permission: 会 vs 能 vs 可以",
+      "pattern": "Subj + 会 / 能 / 可以 + Verb",
+      "summary": "Core 3-way split: 会 (learned skill / likely future), 能 (physical/circumstantial ability), 可以 (permission / acceptable) + negation differences.",
+      "key_lexemes": [
+        "会",
+        "能",
+        "可以"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            2,
+            49
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "modals-xiang-yao",
+      "stage": 1,
+      "category": "Modals & Verbs",
+      "title": "Desire, Intention & Future: 想 vs 要",
+      "pattern": "Subj + 想 / 要 + Verb ; 不要 vs 不想",
+      "summary": "Distinguishing 想 ('would like to / miss') from 要 ('want/demand / am going to / need to') and their distinct negations.",
+      "key_lexemes": [
+        "想",
+        "要"
+      ],
+      "contrasts": [
+        "kuaiyao-le",
+        "modals-yinggai-bixu-dei"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            3
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "zai-progressive",
+      "stage": 1,
+      "category": "Aspect & Time Framing",
+      "title": "Ongoing Actions: (正)在 + Verb (+ 呢)",
+      "pattern": "Subj + 在 / 正在 / 正 + Verb (+ Obj) (+ 呢)",
+      "summary": "Progressive aspect for dynamic actions in progress right now; negated with 没(在).",
+      "key_lexemes": [
+        "在",
+        "正在",
+        "正",
+        "呢"
+      ],
+      "contrasts": [
+        "zhe-continuous",
+        "zai-location"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            11,
+            42
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "le-completed-action",
+      "stage": 1,
+      "category": "Aspect & Time Framing",
+      "title": "Completed Action Aspect: Verb + 了 (了1)",
+      "pattern": "Subj + Verb + 了 + (Quantified/Specific) Obj",
+      "summary": "Perfective 了1 marking completion/boundedness of an event (not past tense! Works in future sequences too); drops under 没.",
+      "key_lexemes": [
+        "了"
+      ],
+      "contrasts": [
+        "le-change-of-state",
+        "guo-experiential",
+        "negation-bu-vs-mei"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            21,
+            41
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "le-change-of-state",
+      "stage": 1,
+      "category": "Aspect & Time Framing",
+      "title": "Change of State & New Situation: Sentence-Final 了 (了2)",
+      "pattern": "Clause + 了 ; Verb + 了 + Duration + 了 (double 了)",
+      "summary": "Modal 了2 signaling a newly arisen state ('now / anymore / became') and double-了 for ongoing duration up to now.",
+      "key_lexemes": [
+        "了"
+      ],
+      "contrasts": [
+        "le-completed-action",
+        "kuaiyao-le"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            22,
+            40
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "cong-dao-from-to",
+      "stage": 1,
+      "category": "Prepositions & Coverbs",
+      "title": "Origin & Span with 从 (……到……)",
+      "pattern": "从 + Start (+ 到 + End) + Verb",
+      "summary": "Expressing spatial and temporal starting points and spans ('from X to Y').",
+      "key_lexemes": [
+        "从",
+        "到"
+      ],
+      "contrasts": [
+        "coverbs-an-zichong-you"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            15,
+            72
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "bi-comparison-basic",
+      "stage": 1,
+      "category": "Comparisons",
+      "title": "Basic Comparisons with 比 (+ Degree)",
+      "pattern": "A + 比 + B + (更/还) + Adj (+ 一点儿 / 多了 / Quantity)",
+      "summary": "Comparing A and B with 比; why 很 is forbidden, and how to specify 'a little more / much more / exact difference'.",
+      "key_lexemes": [
+        "比",
+        "更",
+        "还"
+      ],
+      "contrasts": [
+        "meiyou-comparison",
+        "gen-yiyang-comparison",
+        "bi-with-verbs"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            18,
+            38,
+            101,
+            106
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "meiyou-comparison",
+      "stage": 1,
+      "category": "Comparisons",
+      "title": "Negative Comparisons with 没有 / 不如",
+      "pattern": "A + 没有 / 不如 + B (+ 这么/那么) + Adj",
+      "summary": "Expressing 'A is not as Adj as B' with 没有 and 'A is inferior to / not as good as B' with 不如 (and A 有 B 这么 Adj).",
+      "key_lexemes": [
+        "没有",
+        "不如"
+      ],
+      "contrasts": [
+        "bi-comparison-basic",
+        "bi-with-verbs"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            38,
+            103,
+            106
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yibian-yibian",
+      "stage": 1,
+      "category": "Clause Connectors & Logic",
+      "title": "Simultaneous Actions: 一边……一边…… (一面……一面……)",
+      "pattern": "Subj + 一边 + V1，一边 + V2",
+      "summary": "Doing two actions at the same time (plus formal written variant 一面……一面……).",
+      "key_lexemes": [
+        "一边",
+        "一面"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            39,
+            463
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "de-shihou-when",
+      "stage": 1,
+      "category": "Aspect & Time Framing",
+      "title": "Time Clauses: ……的时候 / 以前 / 以后",
+      "pattern": "(当) + Clause + 的时候 ; Event + 以前 / 以后 / 前 / 后",
+      "summary": "Framing 'when...', 'before...', and 'after...' — time clauses ALWAYS precede the main predicate.",
+      "key_lexemes": [
+        "的时候",
+        "时候",
+        "以前",
+        "以后",
+        "当"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            69,
+            95
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yixia-brief-action",
+      "stage": 1,
+      "category": "Modals & Verbs",
+      "title": "Softening & Brief Actions with 一下 / Verb Reduplication",
+      "pattern": "V + 一下 ; VV / V一V / V了V / ABAB",
+      "summary": "Making actions casual, brief, or polite ('have a quick look / try doing...') via 一下 and verb reduplication.",
+      "key_lexemes": [
+        "一下"
+      ],
+      "contrasts": [
+        "adj-reduplication"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            52,
+            59
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "de-adverbial-manner",
+      "stage": 1,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Adverbial Manner Modifiers with 地",
+      "pattern": "Adj / Manner Phrase + 地 + Verb",
+      "summary": "Turning adjectives/phrases into pre-verbal manner adverbs ('happily, slowly'), contrasted with post-verbal 得.",
+      "key_lexemes": [
+        "地"
+      ],
+      "contrasts": [
+        "de-possession-modifier",
+        "complement-state-de"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            20,
+            28
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "polite-tag-questions",
+      "stage": 1,
+      "category": "Questions & Negation",
+      "title": "Tag Questions & Polite Checks (好吗 / 可以吗 / 行吗 / 怎么样)",
+      "pattern": "Proposal + 好吗 / 行吗 / 可以吗 / 怎么样？",
+      "summary": "Seeking agreement, feedback, or permission with clause-final tags and rising-intonation echo questions.",
+      "key_lexemes": [
+        "好吗",
+        "可以吗",
+        "行吗",
+        "怎么样"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            124,
+            208
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "non-subject-weather-notices",
+      "stage": 1,
+      "category": "Sentence Structure & Word Order",
+      "title": "Subjectless Sentences (Weather, Time & General Statements)",
+      "pattern": "下雨了 / 刮风了 / 禁止吸烟 / 到时间了",
+      "summary": "Natural Chinese sentences with no dummy 'it' subject (unlike English 'It is raining').",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            31
+          ]
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "modals-yinggai-bixu-dei",
+      "stage": 2,
+      "category": "Modals & Verbs",
+      "title": "Obligation & Volition: 应该 / 该 / 必须 / 得(děi) / 愿意",
+      "pattern": "Subj + 应该 / 必须 / 得 / 愿意 + Verb (neg: 不必 / 不用)",
+      "summary": "Expressing advice ('should'), necessity ('must/have to'), and willingness ('be willing to'), plus crucial negation 不用/不必 (not 不必须!).",
+      "key_lexemes": [
+        "应该",
+        "该",
+        "必须",
+        "得",
+        "愿意",
+        "不用",
+        "不必"
+      ],
+      "contrasts": [
+        "modals-xiang-yao",
+        "gai-le-time-to"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            50,
+            51,
+            67,
+            212
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "noun-predicates",
+      "stage": 2,
+      "category": "Sentence Structure & Word Order",
+      "title": "Noun Predicates (Omitting 是 with Dates, Ages & Prices)",
+      "pattern": "今天星期三 / 他二十岁 / 这本书三十块",
+      "summary": "When nouns, ages, dates, prices, and origins serve directly as predicates without 是 (while negation restores 不是).",
+      "key_lexemes": [
+        "是"
+      ],
+      "contrasts": [
+        "shi-copula"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            96,
+            102
+          ]
+        },
+        {
+          "source": "AllSet-A1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "relative-clauses-de",
+      "stage": 2,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Relative Clauses Before the Noun ([Clause] + 的 + Noun)",
+      "pattern": "[Subj + Verb / Verb + Obj] + 的 + Head Noun",
+      "summary": "Chinese puts the entire modifying clause BEFORE the noun ('the book I bought yesterday' = 我昨天买的书) — essential for reading!",
+      "key_lexemes": [
+        "的"
+      ],
+      "contrasts": [
+        "de-possession-modifier",
+        "de-nominalization"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            175
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "de-nominalization",
+      "stage": 2,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Nominalization with 的 ('the one that...')",
+      "pattern": "Adj / Verb / Clause + 的 (吃的, 红色的, 我买的)",
+      "summary": "Dropping an understood head noun after 的 to create a noun phrase ('something to eat', 'the red one', 'what I bought').",
+      "key_lexemes": [
+        "的"
+      ],
+      "contrasts": [
+        "relative-clauses-de",
+        "shi-de-focus"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            86
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "guo-experiential",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "Past Experience Aspect: Verb + 过",
+      "pattern": "Subj + Verb + 过 + (Obj) ; 没 + Verb + 过",
+      "summary": "Expressing 'have ever experienced doing X' (with discontinuity from present); unlike 了1, 过 stays under 没!",
+      "key_lexemes": [
+        "过"
+      ],
+      "contrasts": [
+        "le-completed-action"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            80,
+            119
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "zhe-continuous",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "Continuous State & Manner: Verb + 着",
+      "pattern": "V + 着 (static state) ; V1 + 着 + V2 (accompanying manner)",
+      "summary": "Static ongoing states ('wearing', 'door is open', 'sitting') and background manner ('smiling while saying'); contrasted with dynamic 正在.",
+      "key_lexemes": [
+        "着"
+      ],
+      "contrasts": [
+        "zai-progressive",
+        "existential-cunxian"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            81,
+            118
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "kuaiyao-le",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "Imminent Future: (快/就)要……了",
+      "pattern": "(Time +) 快要 / 快 / 就要 / 要 + V/Adj + 了",
+      "summary": "Signaling something is about to happen soon; key rule: specific time phrases pair with 就要……了 (not 快要).",
+      "key_lexemes": [
+        "快要",
+        "就要",
+        "要",
+        "快"
+      ],
+      "contrasts": [
+        "gai-le-time-to",
+        "le-change-of-state"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            130
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "gai-le-time-to",
+      "stage": 2,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "'It's Time To / Should By Now': 该……了",
+      "pattern": "(Subj +) 该 + Verb + 了",
+      "summary": "Expressing that the appropriate time for an action has arrived ('it's time to go / it's your turn').",
+      "key_lexemes": [
+        "该"
+      ],
+      "contrasts": [
+        "kuaiyao-le",
+        "dou-le-already"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            129
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        }
+      ]
+    },
+    {
+      "slug": "shi-de-focus",
+      "stage": 2,
+      "category": "Special Constructions",
+      "title": "Focusing Past Details with 是……的 (Time, Place, Manner, Agent)",
+      "pattern": "Subj + (是) + [Time / Place / Manner / Agent] + Verb + 的",
+      "summary": "Presupposing an event already occurred and spotlighting WHEN, WHERE, HOW, or WHO did it (and object placement before/after 的).",
+      "key_lexemes": [
+        "是",
+        "的"
+      ],
+      "contrasts": [
+        "shi-de-attitude",
+        "le-completed-action"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            108,
+            123
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "jiu-vs-cai",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "Earliness & Ease vs Lateness & Effort: 就 vs 才",
+      "pattern": "Time/Num + 就 + V (+ 了) vs Time/Num + 才 + V (no 了!)",
+      "summary": "Core Chinese distinction: 就 marks sooner/faster/less than expected or direct consequence; 才 marks later/more/only then (and blocks final 了).",
+      "key_lexemes": [
+        "就",
+        "才"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            65,
+            68,
+            122,
+            144,
+            370
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "zai-vs-you-again",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "Repetition: 再 (Future/Unrealized) vs 又 (Past/Realized)",
+      "pattern": "再 + Verb (next time / again later) vs 又 + Verb (+ 了) (already again)",
+      "summary": "Distinguishing unrealized/future repetition (再) from already-occurred or habitual annoyance (又), plus sequence 再 ('and then').",
+      "key_lexemes": [
+        "再",
+        "又"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            12,
+            64,
+            146
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "gang-vs-gangcai",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "'Just Now': 刚(刚) vs 刚才",
+      "pattern": "Subj + 刚(刚) + Verb (adverb) vs 刚才 + Subj + Verb (time noun)",
+      "summary": "Syntactic and time-scale difference between adverb 刚 (subjective 'just recently', after subject) and time noun 刚才 ('moments ago', before or after subject).",
+      "key_lexemes": [
+        "刚",
+        "刚刚",
+        "刚才"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            63
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "yidianr-vs-youyidianr",
+      "stage": 2,
+      "category": "Numbers, Time & Quantities",
+      "title": "'A Little': 一点儿 vs 有(一)点儿",
+      "pattern": "Adj / V + 一点儿 vs 有(一)点儿 + Adj (often undesired)",
+      "summary": "Crucial placement & connotation contrast: post-verbal/adjectival 一点儿 (quantity or 'a bit more') vs pre-adjectival 有(一)点儿 ('a bit too...').",
+      "key_lexemes": [
+        "一点儿",
+        "有一点儿",
+        "有点儿"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            61
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yuelaiyue",
+      "stage": 2,
+      "category": "Comparisons",
+      "title": "Gradual Change: 越来越 + Adj / Mental Verb",
+      "pattern": "Subj + 越来越 + Adj / Mental Verb (+ 了)",
+      "summary": "Expressing 'more and more...' over time without using 很.",
+      "key_lexemes": [
+        "越来越"
+      ],
+      "contrasts": [
+        "yue-yue"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            92
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "you-you-both",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Coexisting Qualities: 又……又……",
+      "pattern": "又 + Adj1/V1 + 又 + Adj2/V2",
+      "summary": "Combining two simultaneous qualities or actions ('both... and...'), usually matched in positive or negative polarity.",
+      "key_lexemes": [
+        "又"
+      ],
+      "contrasts": [
+        "ji-you-both"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            94,
+            193
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "gen-yiyang-comparison",
+      "stage": 2,
+      "category": "Comparisons",
+      "title": "Equality, Similarity & Examples: A 跟 / 和 B (不)一样 & 像……一样 / 这样",
+      "pattern": "A + 跟/和 + B + (不)一样 (+ Adj) ; 像 + X + 一样 / 这样 (+ 的 + N)",
+      "summary": "Comparing equality ('as Adj as'), similes ('just like'), and giving concrete examples (像北京、上海这样的大城市).",
+      "key_lexemes": [
+        "跟",
+        "一样",
+        "像"
+      ],
+      "contrasts": [
+        "bi-comparison-basic",
+        "meiyou-comparison"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            107
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "coverbs-direction-li-wang-xiang",
+      "stage": 2,
+      "category": "Prepositions & Coverbs",
+      "title": "Distance & Direction Coverbs: 离, 往, 向, 朝",
+      "pattern": "A + 离 + B + 很近/远 ; 往 / 向 / 朝 + Direction + Verb",
+      "summary": "Expressing distance between two points/times with 离, and facing/moving toward a direction with 往, 向, and 朝.",
+      "key_lexemes": [
+        "离",
+        "往",
+        "向",
+        "朝"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            70,
+            71,
+            75,
+            152,
+            154
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "coverbs-dui-gei-wei",
+      "stage": 2,
+      "category": "Prepositions & Coverbs",
+      "title": "Target & Beneficiary Coverbs: 对, 给, 为",
+      "pattern": "对 + Target + V/Adj ; 给 + Recipient + V ; 为 + Beneficiary + V",
+      "summary": "Marking attitude/target with 对 (对我很好, 对……感兴趣), recipient/beneficiary with 给, and purpose/behalf with 为.",
+      "key_lexemes": [
+        "对",
+        "给",
+        "为"
+      ],
+      "contrasts": [
+        "coverbs-duiyu-guanyu",
+        "coverbs-genju-yiju-ping"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            73,
+            74,
+            76,
+            153
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "postverbal-zai-dao-gei",
+      "stage": 2,
+      "category": "Prepositions & Coverbs",
+      "title": "Post-Verbal vs Pre-Verbal 在 / 到 / 给 (Resulting Location & Endpoint)",
+      "pattern": "在 Place + V (where action happens) vs V + 在/到 + Place (where object ends up) ; V + 给 + Person",
+      "summary": "Crucial Mandarin word-order contrast: pre-verbal 在 marks the scene of an action (在桌子上写), post-verbal 在/到/给 marks the resulting destination (写在桌子上, 走到学校, 寄给朋友).",
+      "key_lexemes": [
+        "在",
+        "到",
+        "给"
+      ],
+      "contrasts": [
+        "zai-location",
+        "ba-construction-core"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            16,
+            74,
+            176
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "zheme-name-demonstrative",
+      "stage": 2,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Demonstrative Degree & Manner: 这么 / 那么 / 这样 / 那样",
+      "pattern": "这么 / 那么 + Adj/V ('so / this / that...') ; 这样 / 那样 (+ 的 + N / + V) ('like this/that')",
+      "summary": "Pointing to degree ('so big') or manner ('do it this way'); note 这么/那么 replace 很 before adjectives.",
+      "key_lexemes": [
+        "这么",
+        "那么",
+        "这样",
+        "那样"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            55
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "scope-zhi-guang-jin",
+      "stage": 2,
+      "category": "Sentence Structure & Word Order",
+      "title": "Restrictive Scope Adverbs: 只, 光, 仅(仅), 就(只), 至少",
+      "pattern": "Subj + 只 / 光 / 仅(仅) / 就 + V/Qty ('only / merely')",
+      "summary": "Expressing 'only' before predicates (and noting how 只 vs 就 scope over quantities and subjects, e.g. 就我一个人, 光说不做).",
+      "key_lexemes": [
+        "只",
+        "光",
+        "仅",
+        "仅仅",
+        "就",
+        "至少"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            62,
+            143
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "haimei-jiu-not-yet",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "'Not Yet' & Premature Sequence: 还没……呢 & 还没……就……",
+      "pattern": "还 + 没(有) + V (+ 呢) ; 还没 + V1，就 + V2 ('before even V1, already V2')",
+      "summary": "Natural Mandarin for 'haven't yet' and interrupting/early events (我还没说完，他就走了).",
+      "key_lexemes": [
+        "还没",
+        "就"
+      ],
+      "contrasts": [
+        "jiu-vs-cai",
+        "le-completed-action"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            13,
+            63
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-resultative",
+      "stage": 2,
+      "category": "Complements",
+      "title": "Resultative Complements (V + 完 / 好 / 懂 / 见 / 错 / 清楚 / 到 / 住)",
+      "pattern": "Verb + Result (+ 了 / Obj) ; Neg: 没 + V + Result",
+      "summary": "Mandarin's core way of encoding action outcomes directly on the verb (看完, 听懂, 买到, 记住) — negated with 没, not 不 (unless hypothetical).",
+      "key_lexemes": [
+        "完",
+        "好",
+        "懂",
+        "见",
+        "错",
+        "清楚",
+        "到",
+        "住"
+      ],
+      "contrasts": [
+        "complement-potential",
+        "complement-directional-simple"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            97,
+            176
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-directional-simple",
+      "stage": 2,
+      "category": "Complements",
+      "title": "Simple Directional Complements (V + 来 / 去 / 上 / 下 / 进 / 出 / 回 / 过 / 起)",
+      "pattern": "Verb + 来/去 ; Verb + 上/下/进/出/回/过/起/开",
+      "summary": "Motion relative to the speaker (来 toward, 去 away) and basic spatial trajectories, plus where place vs thing objects go.",
+      "key_lexemes": [
+        "来",
+        "去",
+        "上",
+        "下",
+        "进",
+        "出",
+        "回",
+        "过",
+        "起"
+      ],
+      "contrasts": [
+        "complement-directional-compound",
+        "complement-dir-qilai"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            98
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-state-de",
+      "stage": 2,
+      "category": "Complements",
+      "title": "Manner & State Complements with 得 (V + 得 + Adj)",
+      "pattern": "Subj + (V + Obj +) V + 得 + 很/不 + Adj",
+      "summary": "Evaluating HOW an action is performed (说得很好, 跑得很快); requires verb copying or topic fronting when the verb takes an object.",
+      "key_lexemes": [
+        "得"
+      ],
+      "contrasts": [
+        "de-adverbial-manner",
+        "verb-copying",
+        "complement-state-clause"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            79,
+            99
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-frequency-quantity",
+      "stage": 2,
+      "category": "Complements",
+      "title": "Frequency Complements (V + 次 / 遍 / 趟 / 场 / 回)",
+      "pattern": "V + 了/过 + Num + 次/遍 (+ Obj) ; V + Pronoun + Num + 次",
+      "summary": "Expressing how many times an action happens (including 次 vs 遍) and object placement rules (pronouns BEFORE frequency, places flexible).",
+      "key_lexemes": [
+        "次",
+        "遍",
+        "趟",
+        "场",
+        "回"
+      ],
+      "contrasts": [
+        "complement-duration"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            59,
+            100,
+            140,
+            180,
+            363
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "adj-reduplication",
+      "stage": 2,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Adjective Reduplication (AA / AABB)",
+      "pattern": "慢慢(的/地) ; 高高兴兴(的/地) — no 很!",
+      "summary": "Vivid intensification via AA and AABB reduplication (and why 很 cannot co-occur with reduplicated adjectives).",
+      "key_lexemes": [],
+      "contrasts": [
+        "yixia-brief-action"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            56
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "existential-cunxian",
+      "stage": 2,
+      "category": "Special Constructions",
+      "title": "Existential Sentences (Place + V + 着 + Noun)",
+      "pattern": "Location + Verb + 着 + (Num + MW) + Indefinite Noun",
+      "summary": "Describing what is statically situated in a place (墙上挂着一幅画, 床上躺着一个人) — requires an indefinite post-verbal noun.",
+      "key_lexemes": [
+        "着"
+      ],
+      "contrasts": [
+        "existential-emergence",
+        "zhe-continuous"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            104
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "serial-verbs",
+      "stage": 2,
+      "category": "Special Constructions",
+      "title": "Serial Verb Constructions (Sequence, Means & Purpose)",
+      "pattern": "Subj + V1 (+ Obj1) + V2 (+ Obj2)",
+      "summary": "Chaining verbs with no 'to/and' to express sequence (去商店买菜), means (坐地铁上班), or purpose (来中国学中文).",
+      "key_lexemes": [],
+      "contrasts": [
+        "pivotal-sentences"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            86,
+            105,
+            186,
+            328
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "double-object-sentences",
+      "stage": 2,
+      "category": "Special Constructions",
+      "title": "Double-Object Sentences (给 / 送 / 教 / 问 / 借)",
+      "pattern": "Subj + V (+ 给) + Indirect Obj + Direct Obj",
+      "summary": "Transfer & communication verbs taking two objects (给我一本书, 教我们中文, 送给他一份礼物).",
+      "key_lexemes": [
+        "给",
+        "送",
+        "教",
+        "问",
+        "借"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            109
+          ]
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "xian-zai-ranhou",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Sequencing Steps: 先……，再 / 然后……",
+      "pattern": "先 + V1，再 / 然后 + V2 ; 首先……，然后/其次……",
+      "summary": "Ordering sequential actions in time or steps in an explanation (先……再 for planned/imperative, 先……然后 for narrative).",
+      "key_lexemes": [
+        "先",
+        "再",
+        "然后",
+        "首先",
+        "其次"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            11,
+            110,
+            194,
+            256
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yinwei-suoyi",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Cause & Effect: 因为……，所以……",
+      "pattern": "因为 + Cause，所以 + Result",
+      "summary": "Everyday causal clause linking (both halves commonly co-occur in Chinese, unlike English 'because... *so').",
+      "key_lexemes": [
+        "因为",
+        "所以"
+      ],
+      "contrasts": [
+        "youyu-yinci",
+        "jiran-jiu"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            116,
+            155
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "suiran-danshi",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Concession & Contrast: 虽然……，但是 / 可是…… (and 不过)",
+      "pattern": "虽然 + Fact，但是 / 可是 + Contrast ; Clause1，不过 + Mild Contrast",
+      "summary": "Pairing 'although' with 'but' in Chinese (mandatory second half or adverb 还是/却), plus softer conversational 不过.",
+      "key_lexemes": [
+        "虽然",
+        "但是",
+        "可是",
+        "不过"
+      ],
+      "contrasts": [
+        "jinguan-danshi",
+        "raner-que-faner"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            78,
+            113
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "ruguo-yaoshi-if",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Conditionals ('If'): 如果 / 要是……(的话)，就……",
+      "pattern": "如果 / 要是 + Condition (+ 的话)，就 + Result",
+      "summary": "Everyday 'if... then...' conditionals using 如果, colloquial 要是, and/or clause-final 的话.",
+      "key_lexemes": [
+        "如果",
+        "要是",
+        "的话",
+        "就"
+      ],
+      "contrasts": [
+        "zhiyao-jiu",
+        "jiaru-wanyi-if"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            78,
+            83,
+            114,
+            160,
+            199
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "zhiyao-jiu",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Sufficient Condition: 只要……，就……",
+      "pattern": "只要 + Sufficient Condition，就 + Result",
+      "summary": "'As long as X, then Y' — contrasted sharply with necessary condition 只有……才…….",
+      "key_lexemes": [
+        "只要",
+        "就"
+      ],
+      "contrasts": [
+        "zhiyou-cai",
+        "ruguo-yaoshi-if"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            78,
+            115
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "budan-erqie",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Progression: 不但 / 不仅 / 不光……，而且 / 还…… (and 并且)",
+      "pattern": "不但/不仅 + A，而且/还 + B (subject placement rule!)",
+      "summary": "'Not only A, but also B'; crucial subject rule: same subject goes BEFORE 不但, different subjects go AFTER 不但.",
+      "key_lexemes": [
+        "不但",
+        "不仅",
+        "不光",
+        "而且",
+        "并且"
+      ],
+      "contrasts": [
+        "budan-bu-faner"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            78,
+            111,
+            160,
+            195,
+            196
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yi-jiu-as-soon-as",
+      "stage": 2,
+      "category": "Clause Connectors & Logic",
+      "title": "Immediate Trigger: 一……就……",
+      "pattern": "Subj + 一 + V1，就 + V2 (or Subj1 一 V1，Subj2 就 V2)",
+      "summary": "Tightly contracted 'as soon as X happens, Y immediately follows' or habitual 'whenever X, Y'.",
+      "key_lexemes": [
+        "一",
+        "就"
+      ],
+      "contrasts": [
+        "le-jiu-sequence"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            117
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "ordinals-approx-numbers",
+      "stage": 2,
+      "category": "Numbers, Time & Quantities",
+      "title": "Ordinals (第-) & Approximate Numbers (多 / 来 / 左右 / Adjacent Digits)",
+      "pattern": "第 + Num (+ MW) ; Num + 多/来 + MW vs Num + MW + 多 ; 三四个 ; 左右/前后",
+      "summary": "Forming ordinals with 第 and all core approximation strategies (especially 十多个人 vs 一个多小时!).",
+      "key_lexemes": [
+        "第",
+        "多",
+        "来",
+        "左右",
+        "前后"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            120,
+            121,
+            131,
+            204,
+            272
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "haishi-ba-suggestion",
+      "stage": 2,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "'Had Better': 还是……吧",
+      "pattern": "(Subj +) 还是 + Action + 吧",
+      "summary": "Expressing a preferred choice after deliberation ('we'd better just... / let's go with...').",
+      "key_lexemes": [
+        "还是",
+        "吧"
+      ],
+      "contrasts": [
+        "particle-ba"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            93
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "deng-shenmede-etc",
+      "stage": 2,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Listing & 'Etc.': 等(等) and 什么的",
+      "pattern": "A、B + 等(等) ; A、B + 什么的",
+      "summary": "Open-ended listing in neutral/formal contexts (等/等等) vs casual speech (什么的).",
+      "key_lexemes": [
+        "等",
+        "等等",
+        "什么的"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            83,
+            91
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "particle-a-la-ma",
+      "stage": 2,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Expressive Sentence-Final Particles: 啊, 啦, 嘛",
+      "pattern": "Clause + 啊 (warmth/exclamation) / 啦 (了+啊) / 嘛 (obviousness)",
+      "summary": "Pragmatic nuance of conversational finals: 啊 softens/exclaims, 啦 softens 了, 嘛 says 'obviously / come on'.",
+      "key_lexemes": [
+        "啊",
+        "啦",
+        "嘛"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            82,
+            381
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-yijing-yizhi-conglai",
+      "stage": 2,
+      "category": "Aspect & Time Framing",
+      "title": "Temporal Continuity & Habit: 已经, 一直, 从来(不/没), 总是/往往",
+      "pattern": "已经……了 ; 一直 + V ; 从来 + 不/没 + V ; 总是 vs 往往 vs 常常",
+      "summary": "High-frequency temporal framing adverbs with strict grammar traps (从来 requires negation; 往往 is only for past/general patterns, never future commands!).",
+      "key_lexemes": [
+        "已经",
+        "一直",
+        "从来",
+        "总是",
+        "往往",
+        "常常"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            12,
+            63,
+            64,
+            144,
+            145
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "ba-construction-core",
+      "stage": 3,
+      "category": "Special Constructions",
+      "title": "The 把 Construction (Core Disposal: Location, Transfer, Result)",
+      "pattern": "Subj + 把 + Definite Obj + Verb + Result / Direction / 在/到/给...",
+      "summary": "Moving a definite object before the verb to emphasize what happens to it; MUST have a post-verbal element (never bare verb!).",
+      "key_lexemes": [
+        "把"
+      ],
+      "contrasts": [
+        "ba-construction-extended",
+        "bei-passive-core"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            157,
+            184
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "bei-passive-core",
+      "stage": 3,
+      "category": "Special Constructions",
+      "title": "Passive Sentences with 被 / 叫 / 让",
+      "pattern": "Patient + 被 (+ Agent) / 叫·让 + Agent + Verb + Other Element",
+      "summary": "Expressing passive voice; note 被 can omit the agent while spoken 叫/让 require an explicit agent, and verb needs a complement/了.",
+      "key_lexemes": [
+        "被",
+        "叫",
+        "让"
+      ],
+      "contrasts": [
+        "ba-construction-core",
+        "notional-passive",
+        "bei-gei-suo-passive"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            157,
+            185,
+            250
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-directional-compound",
+      "stage": 3,
+      "category": "Complements",
+      "title": "Compound Directional Complements (V + 出来 / 进来 / 上去 / 回来...)",
+      "pattern": "V + 上/下/进/出/回/过/起 + 来/去 (with object placement rules)",
+      "summary": "Combining trajectory + speaker viewpoint (走出来, 拿回去) and the crucial placement rule for location vs thing objects (走进教室来 vs 拿出一本书来).",
+      "key_lexemes": [
+        "出来",
+        "进来",
+        "上去",
+        "回来",
+        "下去",
+        "过来",
+        "起来"
+      ],
+      "contrasts": [
+        "complement-directional-simple",
+        "complement-dir-qilai",
+        "complement-dir-xiaqu-xialai"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            177
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-potential",
+      "stage": 3,
+      "category": "Complements",
+      "title": "Potential Complements (V + 得/不 + Result / Direction & V得/不了)",
+      "pattern": "V + 得/不 + 懂/完/到/见/出来... ; V + 得/不 + 了(liǎo)",
+      "summary": "Expressing whether a result is achievable or not (看得懂/看不懂, 买得到/买不到, 吃不了), plus contrast with 能/不能.",
+      "key_lexemes": [
+        "得",
+        "不了"
+      ],
+      "contrasts": [
+        "complement-resultative",
+        "complement-potential-de-bude"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            178
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-degree-extreme",
+      "stage": 3,
+      "category": "Complements",
+      "title": "Degree Complements: 得很 / 极了 / 死了",
+      "pattern": "Adj / Mental V + 得很 / 极了 / 死了",
+      "summary": "Expressing high/extreme degree after adjectives and psychological verbs (好极了, 累死了, 忙得很).",
+      "key_lexemes": [
+        "得很",
+        "极了",
+        "死了"
+      ],
+      "contrasts": [
+        "complement-degree-advanced"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            179
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-duration",
+      "stage": 3,
+      "category": "Complements",
+      "title": "Duration Complements & Elapsed Time (V + 了 + Duration)",
+      "pattern": "V + (了) + Duration (+ 的) + Obj ; V + Obj + V + 了 + Duration ; V + 了 + Duration + 了",
+      "summary": "Expressing how long an action lasted, how long since a momentary action ended (他来了三天了), and handling verb-object pairs.",
+      "key_lexemes": [],
+      "contrasts": [
+        "verb-copying",
+        "complement-frequency-quantity"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            60,
+            181,
+            182
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "verb-copying",
+      "stage": 3,
+      "category": "Special Constructions",
+      "title": "Verb Copying (重动句: V + Obj + V + Complement)",
+      "pattern": "Subj + Verb + Obj + Verb + 得/了 + Complement",
+      "summary": "Because Chinese verbs cannot carry both an object and a state/duration/frequency complement simultaneously, you copy the verb (他说汉语说得很流利).",
+      "key_lexemes": [
+        "得"
+      ],
+      "contrasts": [
+        "complement-state-de",
+        "complement-duration"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            189
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "separable-verbs",
+      "stage": 3,
+      "category": "Modals & Verbs",
+      "title": "Separable Verbs (离合词: 睡觉, 见面, 帮忙, 结婚, 洗澡)",
+      "pattern": "V + 了/过/Duration/MW/Modifier + O (帮了我一个忙, 见了两次面)",
+      "summary": "Verb-object compounds that CANNOT take an external object (*见面他 → 跟他见面) and split to insert aspect, duration, and modifiers inside.",
+      "key_lexemes": [
+        "睡觉",
+        "见面",
+        "帮忙",
+        "结婚",
+        "洗澡"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            135,
+            136
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "topic-comment-definiteness",
+      "stage": 3,
+      "category": "Sentence Structure & Word Order",
+      "title": "Topic-Comment Sentences & Noun Definiteness",
+      "pattern": "Topic (Known/Definite), Subj + Predicate (主谓谓语句 / Object Fronting)",
+      "summary": "Mandarin's core typological principle: pre-verbal nouns default to definite/topic ('那本书我看了', '他身体很好'), post-verbal nouns to new/indefinite.",
+      "key_lexemes": [],
+      "contrasts": [
+        "notional-passive"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            183,
+            246
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "pivotal-sentences",
+      "stage": 3,
+      "category": "Special Constructions",
+      "title": "Pivotal Sentences (叫 / 让 / 请 / 派 + Person + Verb)",
+      "pattern": "Subj + 叫/让/请/派 + Obj1 + Verb + Obj2",
+      "summary": "Sentences where Obj1 is both the object of V1 and the subject of V2 ('ask/tell/let/invite someone to do something').",
+      "key_lexemes": [
+        "叫",
+        "让",
+        "请",
+        "派"
+      ],
+      "contrasts": [
+        "serial-verbs",
+        "pivotal-causative-advanced"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            162,
+            187
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "wh-indefinite-universal",
+      "stage": 3,
+      "category": "Questions & Negation",
+      "title": "Non-Question Uses of Question Words (谁都 / 什么也 / 哪儿都 / 谁……谁……)",
+      "pattern": "Wh-word + 都/也 + V ; Wh1……Wh1…… ; Indefinite ('someone/something')",
+      "summary": "Using 什么/谁/哪儿/怎么 for 'everyone/anything/nowhere', paired correlation ('whoever goes first gets it'), and vague indefinites ('buy something').",
+      "key_lexemes": [
+        "谁",
+        "什么",
+        "哪儿",
+        "都"
+      ],
+      "contrasts": [
+        "question-words-in-situ",
+        "wulun-buguan-no-matter"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            137
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "classifier-reduplication",
+      "stage": 3,
+      "category": "Numbers, Time & Quantities",
+      "title": "Reduplication of Measure Words & Quantifiers ('Every' / 'One by One')",
+      "pattern": "MW + MW (+ 都) ('every single') ; 一 + MW + 一 + MW ('one by one')",
+      "summary": "个个, 天天, 次次 meaning 'every single one', and 一个一个 / 一张一张 meaning 'one after another'.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            141,
+            163
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "chuli-yiwai",
+      "stage": 3,
+      "category": "Prepositions & Coverbs",
+      "title": "Inclusion vs Exclusion: 除了……(以外)，还 / 也 / 都……",
+      "pattern": "除了 X (以外)，都… (except X) vs 除了 X (以外)，还/也… (besides X)",
+      "summary": "How the second-clause adverb (都 = excluding X; 还/也 = in addition to X) flips the meaning of 除了……以外.",
+      "key_lexemes": [
+        "除了",
+        "以外"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            158,
+            168
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yue-yue",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Correlated Change: 越……越……",
+      "pattern": "Subj + 越 + A + 越 + B (or Subj1 越 A，Subj2 越 B)",
+      "summary": "'The more A, the more B' (雨越下越大, 我越学越有意思).",
+      "key_lexemes": [
+        "越"
+      ],
+      "contrasts": [
+        "yuelaiyue"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            172
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "zhiyou-cai",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Necessary Condition: 只有……，才……",
+      "pattern": "只有 + Required Condition，才 + Result",
+      "summary": "'Only if / only by X, can Y happen' — directly contrasted with sufficient condition 只要……就…….",
+      "key_lexemes": [
+        "只有",
+        "才"
+      ],
+      "contrasts": [
+        "zhiyao-jiu",
+        "chufei-cai-fouze"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            160,
+            200
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "bushi-jiushi",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Exclusive Alternatives: 不是……，就是……",
+      "pattern": "不是 + A，就是 + B",
+      "summary": "'If it's not A, then it's B' (contrasted with correction 不是……而是……).",
+      "key_lexemes": [
+        "不是",
+        "就是"
+      ],
+      "contrasts": [
+        "bushi-ershi",
+        "yaome-yaome"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "weile-purpose",
+      "stage": 3,
+      "category": "Prepositions & Coverbs",
+      "title": "Expressing Purpose: 为了…… (……而……)",
+      "pattern": "为了 + Goal，Main Clause ; 为了 + Goal + 而 + Verb",
+      "summary": "Fronting purpose/motivation with 为了 ('in order to / for the sake of'), contrasted with causal 因为.",
+      "key_lexemes": [
+        "为了"
+      ],
+      "contrasts": [
+        "yinwei-suoyi",
+        "yibian-weideshi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            156,
+            202,
+            395
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "dui-laishuo",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Perspective Framing: 对……来说",
+      "pattern": "对 + Person/Entity + 来说，Clause",
+      "summary": "'As for / from the perspective of...' (对我来说，汉字很有意思).",
+      "key_lexemes": [
+        "对",
+        "来说"
+      ],
+      "contrasts": [
+        "zai-kanlai-laikan"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            170
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "yi-ye-bu-emphasis",
+      "stage": 3,
+      "category": "Questions & Negation",
+      "title": "Emphatic Total Negation: 一点儿也不 / 一 + MW + 也/都 + 不/没",
+      "pattern": "一点儿也/都 + 不/没 + V/Adj ; 一 + MW (+ N) + 也/都 + 不/没 + V",
+      "summary": "'Not even a little bit / not a single one' (一点儿也不贵, 一句话也没说).",
+      "key_lexemes": [
+        "一点儿"
+      ],
+      "contrasts": [
+        "lian-dou-even"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            171,
+            205,
+            276
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "rhetorical-questions",
+      "stage": 3,
+      "category": "Questions & Negation",
+      "title": "Rhetorical Questions: 不是……吗？ / 难道……吗？ / Wh-Rhetorical",
+      "pattern": "不是……吗？ ; 难道……(吗)？ ; 谁不知道？ / 怎么能……？",
+      "summary": "Using rhetorical questions to assert the opposite with strong emphasis or disbelief.",
+      "key_lexemes": [
+        "难道",
+        "不是"
+      ],
+      "contrasts": [
+        "hebi-heku-rhetorical"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            149,
+            206,
+            274
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "bi-with-verbs",
+      "stage": 3,
+      "category": "Comparisons",
+      "title": "Comparing Actions & Quantities with 比 (and 不比)",
+      "pattern": "A 比 B + V 得 + Adj ; A 比 B + 多/少/早/晚 + V + Qty ; A 不比 B + Adj",
+      "summary": "Extending 比 beyond adjectives to verbal performance, 'more/earlier than', and 'not more than' (不比 = 'no better than', unlike 没有).",
+      "key_lexemes": [
+        "比",
+        "不比"
+      ],
+      "contrasts": [
+        "bi-comparison-basic",
+        "meiyou-comparison"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            188
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yihuir-yihuir",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Alternating Actions: 一会儿……，一会儿…… (and 一方面……另一方面……)",
+      "pattern": "一会儿 + A，一会儿 + B ; 一方面 + A，另一方面 + B",
+      "summary": "Parallel framing for rapidly alternating events ('one moment... the next...') and two-sided balance ('on the one hand... on the other...').",
+      "key_lexemes": [
+        "一会儿",
+        "一方面",
+        "另一方面"
+      ],
+      "contrasts": [
+        "shier-yishi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            191,
+            192
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "le-jiu-sequence",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Sequential Completion: V1 + 了 + (O) + 就 + V2",
+      "pattern": "Subj + V1 + 了 + (O) + 就 + V2 (past OR future!)",
+      "summary": "Using 了1 inside a future or habitual sequence ('once you finish V1, then V2': 吃了饭就走) — proves 了1 is completion, not past tense!",
+      "key_lexemes": [
+        "了",
+        "就"
+      ],
+      "contrasts": [
+        "yi-jiu-as-soon-as",
+        "le-completed-action"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "coverbs-an-zichong-you",
+      "stage": 3,
+      "category": "Prepositions & Coverbs",
+      "title": "Basis & Origin Coverbs: 按(照), 自从, 从……起, 由",
+      "pattern": "按(照) + Standard + V ; 自从 + Past Event ; 从 + Time + 起 ; 由 + Agent/Origin",
+      "summary": "Framing compliance ('according to'), temporal starting point ('ever since / starting from'), and delegation ('handled by').",
+      "key_lexemes": [
+        "按",
+        "按照",
+        "自从",
+        "由"
+      ],
+      "contrasts": [
+        "coverbs-genju-yiju-ping"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            150,
+            151,
+            159,
+            169,
+            298
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "youyu-yinci",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal Cause & Result: 由于……，因此 / 所以……",
+      "pattern": "由于 + Cause，因此 / 所以 + Result",
+      "summary": "Slightly more formal/written counterpart to 因为……所以…… (note 由于 can also act as a preposition before a noun phrase).",
+      "key_lexemes": [
+        "由于",
+        "因此"
+      ],
+      "contrasts": [
+        "yinwei-suoyi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            155,
+            160,
+            201
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "emphasis-shi-verb",
+      "stage": 3,
+      "category": "Special Constructions",
+      "title": "Contrastive Emphasis with Stressed 是 and X是X，就是/不过……",
+      "pattern": "Subj + 是 + Verb/Adj (emphatic 'really IS') ; X是X，就是/不过……",
+      "summary": "Using stressed 是 before verbs/adjectives for emphatic confirmation, and concessive 'it IS X, it's just that...'.",
+      "key_lexemes": [
+        "是"
+      ],
+      "contrasts": [
+        "shi-de-focus"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            198,
+            207,
+            416
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "dou-le-already",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Emphasizing 'Already' with 都……了",
+      "pattern": "都 + Time / Age / Situation + 了",
+      "summary": "Exclamatory 'it's already [late/so long]!' (都十二点了，你怎么还不睡？).",
+      "key_lexemes": [
+        "都"
+      ],
+      "contrasts": [
+        "gai-le-time-to"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            68,
+            209
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "kanqilai-kanshangqu",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Appearance & Impressions: 看起来 / 看上去 / 看来",
+      "pattern": "Subj + 看起来 / 看上去 + Adj/Clause ; 看来，Clause",
+      "summary": "Expressing visual/evidential impressions ('looks like / seems / it appears that').",
+      "key_lexemes": [
+        "看起来",
+        "看上去",
+        "看来"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            165,
+            166,
+            236
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "mei-ge-renhe-dou",
+      "stage": 3,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Universal Quantifiers: 每 / 各 / 任何……都……",
+      "pattern": "每 + MW (+ N) + 都 + V ; 任何 + N + 都 + V ; 每当……(就)……",
+      "summary": "Expressing 'every / each / any' — requires pairing with 都 (or 也) before the verb (每天都学习, 任何人都不能).",
+      "key_lexemes": [
+        "每",
+        "各",
+        "任何",
+        "每当",
+        "都"
+      ],
+      "contrasts": [
+        "classifier-reduplication",
+        "wh-indefinite-universal"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            138
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "hai-moderate-degree",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Hedged / Moderate Evaluation: 还 + Adj (还行 / 还可以 / 还不算……)",
+      "pattern": "还 + Positive Adj ('fairly / passably / not bad')",
+      "summary": "Distinct pragmatic use of 还 to express lukewarm or pleasantly acceptable degree (这家菜还不错, 天气还可以).",
+      "key_lexemes": [
+        "还"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            142
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-neg-emphasis-genben-bing",
+      "stage": 3,
+      "category": "Questions & Negation",
+      "title": "Emphatic Negation Modifiers: 根本, 并(不/没), 绝对",
+      "pattern": "根本 + 不/没 ('not at all') ; 并 + 不/没 ('actually not / contrary to assumption') ; 绝对 + 不",
+      "summary": "Pre-negation adverbs that require a negative marker right after them — 并 specifically corrects a misconception.",
+      "key_lexemes": [
+        "根本",
+        "并",
+        "绝对"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            149
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-probing-daodi-jiujing",
+      "stage": 3,
+      "category": "Questions & Negation",
+      "title": "Pressing Inquiry & Reality Check: 到底 / 究竟, 其实, 反正, 本来 / 原来",
+      "pattern": "到底 / 究竟 + Wh-question ('on earth / in the end?') ; 其实 ('actually') ; 反正 ('anyway') ; 本来 vs 原来",
+      "summary": "High-frequency conversational stance markers for demanding the bottom line, correcting assumptions, and contrasting 'originally intended' (本来) vs 'turned out to be' (原来).",
+      "key_lexemes": [
+        "到底",
+        "究竟",
+        "其实",
+        "反正",
+        "本来",
+        "原来"
+      ],
+      "contrasts": [
+        "adverbs-stance-b2"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            144,
+            149,
+            223
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-resolution-zhongyu-guoran-zhihao",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Outcome & Resignation Adverbs: 终于, 果然, 只好, 千万, 简直",
+      "pattern": "终于……了 ('finally') ; 果然 ('as expected') ; 只好 ('had no choice but') ; 千万 + 别/要 ('by all means')",
+      "summary": "Core B1 narrative & pragmatic adverbs with clear structural collocations (终于 pairs with 了; 千万 strongly pairs with imperatives/别).",
+      "key_lexemes": [
+        "终于",
+        "果然",
+        "只好",
+        "千万",
+        "简直"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            149
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-x-shenme-jiu-ba",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Colloquial Pushback & Resignation: X什么(啊) & X就X(点儿)吧",
+      "pattern": "V/Adj + 什么(啊) ('why bother / what's there to...') ; X就X(点儿)吧 ('fine, so be it')",
+      "summary": "Everyday spoken frames for impatient pushback (急什么啊！) and pragmatic acceptance (贵就贵点儿吧).",
+      "key_lexemes": [
+        "什么"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            210,
+            211,
+            355,
+            415
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "bu-a-bu-b-frame",
+      "stage": 3,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Four-Character Frames (Stage 3): 不A不B & 有的是",
+      "pattern": "不A不B (不大不小, 不慌不忙) ; Subj + 有的是 + Noun",
+      "summary": "Productive 'neither A nor B' four-character modifier frame and emphatic 'have plenty of' (有的是).",
+      "key_lexemes": [
+        "有的是"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            164,
+            167
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        }
+      ]
+    },
+    {
+      "slug": "ye-parallel-clauses",
+      "stage": 3,
+      "category": "Clause Connectors & Logic",
+      "title": "Parallel Listing Clauses: (也)……，也…… & 不A也不B",
+      "pattern": "也 + A，也 + B ; 不 + A，也不 + B",
+      "summary": "Coordinating parallel affirmative or negative clauses with paired 也.",
+      "key_lexemes": [
+        "也"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            190
+          ]
+        },
+        {
+          "source": "AllSet-A2"
+        }
+      ]
+    },
+    {
+      "slug": "affixes-basic",
+      "stage": 3,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Common Prefixes & Suffixes (老-/小-, -们/-子/-儿/-头/-家)",
+      "pattern": "老/小 + Surname ; Human N + 们 (no numbers!) ; -子 / -头 / -家",
+      "summary": "Productive word-building affixes with grammar rules (especially why 们 cannot co-occur with specific numbers: *三个朋友们).",
+      "key_lexemes": [
+        "们",
+        "老",
+        "小",
+        "子",
+        "头",
+        "家"
+      ],
+      "contrasts": [
+        "affixes-modern-formal"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            131,
+            132
+          ]
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "modals-gan-xuyao",
+      "stage": 3,
+      "category": "Modals & Verbs",
+      "title": "Modals of Courage & Need: 敢 and 需要",
+      "pattern": "Subj + (不)敢 + Verb ; Subj + 需要 + Verb/Noun",
+      "summary": "Expressing 'dare to' (敢/不敢) and objective necessity ('need to', 需要 vs 不需要).",
+      "key_lexemes": [
+        "敢",
+        "需要"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            133,
+            134
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "clause-as-subject-object",
+      "stage": 3,
+      "category": "Sentence Structure & Word Order",
+      "title": "Verb Phrases & Clauses as Subjects or Objects",
+      "pattern": "[V + O] + 很重要 ; 我觉得 + [Subj + V + O]",
+      "summary": "Using bare verb phrases and full clauses directly as subjects or objects with zero 'that / -ing / to' marker.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            173,
+            174,
+            245
+          ]
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "complement-dir-qilai",
+      "stage": 4,
+      "category": "Complements",
+      "title": "Figurative 起来 (Inception, Impression & Gathering)",
+      "pattern": "V + 起来 (笑起来 'start laughing' / 听起来 'sounds like' / 想起来 'recall' / 收起来 'put away')",
+      "summary": "Abstract uses of 起来: starting an action, sensory/evaluative impressions (听起来/做起来), recalling memories, and gathering/storing.",
+      "key_lexemes": [
+        "起来"
+      ],
+      "contrasts": [
+        "complement-directional-compound",
+        "kanqilai-kanshangqu",
+        "complement-dir-xiaqu-xialai"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            248,
+            321,
+            397
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-dir-xiaqu-xialai",
+      "stage": 4,
+      "category": "Complements",
+      "title": "Figurative 下去 & 下来 (Continuation vs Settling / Recording)",
+      "pattern": "V + 下去 (坚持下去 'keep going') vs V/Adj + 下来 (冷静下来 'calm down' / 记下来 'write down' / 留下来)",
+      "summary": "Core temporal/state contrast: 下去 projects continuation into the future ('keep on doing'), while 下来 brings an action to a stable resting state or captures/records it.",
+      "key_lexemes": [
+        "下去",
+        "下来"
+      ],
+      "contrasts": [
+        "complement-dir-qilai",
+        "complement-dir-chulai-guolai-shang"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            248,
+            321,
+            397
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "complement-dir-chulai-guolai-shang",
+      "stage": 4,
+      "category": "Complements",
+      "title": "Figurative 出来, 过来 & 上 (Emergence, Recovery & Attachment)",
+      "pattern": "V + 出来 (看出来 'tell/recognize' / 想出来) ; V + 过来 (醒过来 / 忙不过来) ; V + 上 (爱上 / 关上)",
+      "summary": "Abstract directional results: bringing something into view or recognition (出来), returning to normal or coping (过来), and inception/attachment/closure (上).",
+      "key_lexemes": [
+        "出来",
+        "过来",
+        "上"
+      ],
+      "contrasts": [
+        "complement-dir-xiaqu-xialai",
+        "complement-directional-compound"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            248,
+            321,
+            397
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "ba-construction-extended",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "Extended 把 & Formal 将 Constructions (Aspect, 当作/看作, Causative & Written 将)",
+      "pattern": "把 + O + V了/着/VV/Qty ; 把 A 当作/看作 B ; Event + 把 + Person + V得… ; 将 + O + V + …",
+      "summary": "Beyond core disposal: 把 with 了/着/reduplication/frequency, 'regard A as B' (把……当作/看作), causative 把, and formal written 将.",
+      "key_lexemes": [
+        "把",
+        "将",
+        "当作",
+        "看作"
+      ],
+      "contrasts": [
+        "ba-construction-core"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            249,
+            297,
+            326,
+            398,
+            460
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "notional-passive",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "Notional Passive (Passive Meaning Without 被)",
+      "pattern": "Inanimate Patient + Verb + Result/了 (信寄出去了, 饭做好了)",
+      "summary": "Mandarin strongly prefers unmarked topic-patient passives when the subject cannot be the agent — overusing 被 sounds translationese!",
+      "key_lexemes": [],
+      "contrasts": [
+        "bei-passive-core",
+        "topic-comment-definiteness"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            246,
+            327
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "existential-emergence",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "Emergence & Disappearance Existential Sentences (存现句2)",
+      "pattern": "Place + Verb + Result/Direction + 了 + Indefinite Noun",
+      "summary": "Dynamic appearance or disappearance at a location (前面走过来一个人, 村里搬走了两户人家).",
+      "key_lexemes": [],
+      "contrasts": [
+        "existential-cunxian"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            251
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "shi-de-attitude",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "Affirming Attitude & Conviction with 是……的 (and 句尾的2)",
+      "pattern": "Subj + 是 + Predicate + 的 (我会帮你的 / 这件事是真的)",
+      "summary": "Non-past 是……的 expressing certainty, reassurance, or speaker stance (contrasted with past-detail focus 是……的).",
+      "key_lexemes": [
+        "是",
+        "的"
+      ],
+      "contrasts": [
+        "shi-de-focus"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            82,
+            253
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "multi-attribute-order",
+      "stage": 4,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Ordering Multiple Modifiers Before a Noun (多项定语)",
+      "pattern": "Possessor → Time/Place → Num+MW → Clause/V → Adj → Classifying N + Head N",
+      "summary": "Natural Chinese pre-nominal stacking order and where to place 的 (avoiding 的-spam).",
+      "key_lexemes": [
+        "的"
+      ],
+      "contrasts": [
+        "multi-adverbial-order",
+        "relative-clauses-de"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            247
+          ]
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "pivotal-causative-advanced",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "Evaluative, Naming & Causative Pivotal Sentences (表扬/称/选/使/令)",
+      "pattern": "V(选/称/叫/当/批评) + O1 + 做/为/V2 ; Cause + 使/令/让 + Person + Feel/Do",
+      "summary": "Pivotal frames for naming/electing (选他当班长), praising/criticizing for an action, and abstract causation (使人感动, 令人惊讶).",
+      "key_lexemes": [
+        "使",
+        "令",
+        "让"
+      ],
+      "contrasts": [
+        "pivotal-sentences"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            252,
+            329
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "lian-dou-even",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "'Even': 连……都 / 也……",
+      "pattern": "(Subj +) 连 + Extreme Case + 都/也 + Predicate",
+      "summary": "Highlighting an extreme/surprising case ('even X does/doesn't...'); works on subjects, fronted objects, and verbs.",
+      "key_lexemes": [
+        "连",
+        "都"
+      ],
+      "contrasts": [
+        "yi-ye-bu-emphasis",
+        "lian-dou-geng"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            277
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "wulun-buguan-no-matter",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Unconditional 'No Matter': 不管 / 无论……，都 / 也……",
+      "pattern": "不管 / 无论 + [Wh-word / A还是B / A不A]，都/也 + Result",
+      "summary": "Expressing that the outcome holds across all cases (note: must contain a choice or question word, never a single fixed fact!).",
+      "key_lexemes": [
+        "不管",
+        "无论",
+        "无论如何"
+      ],
+      "contrasts": [
+        "wh-indefinite-universal",
+        "jishi-napa-even-if"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            264,
+            265,
+            450,
+            481
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "jiran-jiu",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "'Since / Now That': 既然……，就……",
+      "pattern": "既然 + Known Fact，(那)就 + Logical Conclusion / Suggestion",
+      "summary": "Drawing an inference or proposal from an already-acknowledged premise (contrasted with neutral cause 因为……所以).",
+      "key_lexemes": [
+        "既然",
+        "就"
+      ],
+      "contrasts": [
+        "yinwei-suoyi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            231,
+            266
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "bushi-ershi",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Correction Contrast: 不是……，而是……",
+      "pattern": "不是 + Rejected A，而是 + True B",
+      "summary": "'Not A, rather B' — sharply contrasted with alternative 不是……就是…… ('either A or B').",
+      "key_lexemes": [
+        "不是",
+        "而是"
+      ],
+      "contrasts": [
+        "bushi-jiushi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            231,
+            254
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "ji-you-both",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal 'Both... And...': 既……，又 / 也……",
+      "pattern": "既 + A，又/也 + B",
+      "summary": "Balanced, slightly more formal counterpart to 又……又……; works cleanly with multi-syllable predicates and full verb phrases.",
+      "key_lexemes": [
+        "既",
+        "又"
+      ],
+      "contrasts": [
+        "you-you-both"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            255
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "jishi-napa-even-if",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Hypothetical Concession ('Even If'): 即使 / 哪怕 / 就算 / 即便……，也……",
+      "pattern": "即使 / 哪怕 / 就算 / 就是 / 即便 + Hypothetical，也/还 + Result",
+      "summary": "Conceding an unrealized or extreme hypothesis ('even if X happens, Y still holds'), contrasted with factual 虽然/尽管.",
+      "key_lexemes": [
+        "即使",
+        "哪怕",
+        "就算",
+        "即便"
+      ],
+      "contrasts": [
+        "suiran-danshi",
+        "jinguan-danshi",
+        "zongran-guran-concession"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            268,
+            338,
+            410,
+            490
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "jiaru-wanyi-if",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Hypothetical & Contingency: 假如 / 倘若 / 万一……，(就)……",
+      "pattern": "假如 / 假使 / 倘若 / 若 + Hypothetical，就…… ; 万一 + Low-Probability Risk，就……",
+      "summary": "Formal hypothetical 'supposing...' and contingency 'just in case / what if (unlikely event)...'.",
+      "key_lexemes": [
+        "假如",
+        "倘若",
+        "假使",
+        "若",
+        "万一"
+      ],
+      "contrasts": [
+        "ruguo-yaoshi-if",
+        "yidan-jiu"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            231,
+            262,
+            263,
+            379,
+            478,
+            479
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "fouze-yaoburan",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "'Otherwise': ……，否则 / 要不然 / 不然……",
+      "pattern": "(要是…) Clause1，否则 / 要不然 / 不然 + Undesired Consequence",
+      "summary": "Introducing the negative consequence if the first clause fails (including 幸亏……要不然 'luckily..., otherwise...').",
+      "key_lexemes": [
+        "否则",
+        "要不然",
+        "不然"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            261,
+            334,
+            408,
+            480
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "raner-que-faner",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Counter-Expectation Contrast: 却, 然而, 反而 / 反倒",
+      "pattern": "Subj + 却 + V (adverb!) ; ……，然而…… (formal 'yet') ; ……，反而/反倒…… ('on the contrary / instead')",
+      "summary": "Nuanced contrast markers: 却 sits AFTER the subject; 然而 is formal clause-initial; 反而/反倒 signals the exact opposite of what was expected.",
+      "key_lexemes": [
+        "却",
+        "然而",
+        "反而",
+        "反倒"
+      ],
+      "contrasts": [
+        "suiran-danshi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            220,
+            223,
+            260,
+            477,
+            558
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "shenzhi-escalation",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Escalation & Deduction: 甚至, 于是, 可见",
+      "pattern": "……，甚至…… ('even to the point of') ; ……，于是…… ('and so thereupon') ; ……，可见…… ('thus it can be seen')",
+      "summary": "Key B2 discourse connectors for stepping up an extreme point, narrating immediate consequence, and drawing an evident conclusion.",
+      "key_lexemes": [
+        "甚至",
+        "于是",
+        "可见",
+        "由此可见"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            231,
+            257,
+            258,
+            267,
+            451,
+            471
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "huozhe-huozhe",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Open Options: 或者……，或者…… / 或是……，或是……",
+      "pattern": "或者 / 或是 + A，或者 / 或是 + B",
+      "summary": "Presenting open alternatives in statements (contrasted with forced/exclusive 要么……要么……).",
+      "key_lexemes": [
+        "或者",
+        "或是"
+      ],
+      "contrasts": [
+        "yaome-yaome",
+        "haishi-vs-huozhe"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            259,
+            331,
+            472
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "hao-purpose-bu-ye",
+      "stage": 4,
+      "category": "Clause Connectors & Logic",
+      "title": "Colloquial Purpose & Contracted Clauses: ……，好…… & 不……也……",
+      "pattern": "Action，好 + Intended Purpose ('so that') ; 不 + A + 也 + B ('even without A, still B')",
+      "summary": "High-frequency conversational clause contractions (早点儿睡，好明天早起; 你不说我也知道).",
+      "key_lexemes": [
+        "好"
+      ],
+      "contrasts": [
+        "yibian-weideshi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            269,
+            270,
+            271
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "coverbs-duiyu-guanyu",
+      "stage": 4,
+      "category": "Prepositions & Coverbs",
+      "title": "'Regarding / As For': 对于 vs 关于 (and 至于)",
+      "pattern": "对于 + Target/Issue (attitude/impact) vs 关于 + Topic (subject matter, can modify N with 的) ; 至于 ('as for shifting topic')",
+      "summary": "Classic intermediate contrast: 关于 can modify nouns (关于中国的书) and titles; 对于 marks attitude/stance toward a target; 至于 pivots to a secondary topic.",
+      "key_lexemes": [
+        "对于",
+        "关于",
+        "至于"
+      ],
+      "contrasts": [
+        "coverbs-dui-gei-wei"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            225,
+            226,
+            374
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "coverbs-genju-yiju-ping",
+      "stage": 4,
+      "category": "Prepositions & Coverbs",
+      "title": "Basis, Role & Substitution Coverbs: 根据 / 依据 / 凭 / 作为 / 替",
+      "pattern": "根据/依据/凭 + Basis ; 作为 + Role/Identity ; 替 + Person + Verb",
+      "summary": "Citing evidence/standards ('based on / relying on'), framing capacity ('as a...'), and acting on someone's behalf ('for/in place of').",
+      "key_lexemes": [
+        "根据",
+        "依据",
+        "依照",
+        "凭",
+        "作为",
+        "替"
+      ],
+      "contrasts": [
+        "coverbs-an-zichong-you"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            227,
+            228,
+            229,
+            299,
+            300,
+            301,
+            555,
+            556
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "zai-fangmian-shang-xia-zhong",
+      "stage": 4,
+      "category": "Prepositions & Coverbs",
+      "title": "Abstract Framing: 在……方面 / 在……上·下·中 / (自)……以来",
+      "pattern": "在 + Domain + 方面 ; 在 + Condition + 下 / 在 + Process + 中 ; (自) + Past Point + 以来",
+      "summary": "Core abstract/academic framing constructions ('in terms of', 'under the condition of / amidst', 'ever since... up to now').",
+      "key_lexemes": [
+        "方面",
+        "以来"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            224,
+            241,
+            243,
+            244
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "you-zucheng-etc",
+      "stage": 4,
+      "category": "Special Constructions",
+      "title": "Composition & Formal Coordination: 由……组成, 以及, 并",
+      "pattern": "A + 由 + Parts + 组成 ; A、B + 以及 + C ; V1 + 并 + V2",
+      "summary": "Written/expository structures for composition ('consists of'), formal noun-list capping (以及), and verb-phrase coordination (并).",
+      "key_lexemes": [
+        "组成",
+        "以及",
+        "并"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            230,
+            242
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "shide-like",
+      "stage": 4,
+      "category": "Comparisons",
+      "title": "Similes & Vivid Comparison: (像/好像)……似的 / 仿佛 & 一+MW+比+一+MW",
+      "pattern": "(像) + X + 似的 / 一样 ; 一 + MW + 比 + 一 + MW + Adj (一天比一天冷)",
+      "summary": "Figurative similes ('as if / just like') and progressive step-by-step comparison ('each day colder than the last').",
+      "key_lexemes": [
+        "似的",
+        "仿佛"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            232,
+            240,
+            369
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "double-negation",
+      "stage": 4,
+      "category": "Questions & Negation",
+      "title": "Double Negation for Emphasis (不得不 / 不能不 / 没有……不…… / 无不)",
+      "pattern": "不得不 + V ('have no choice but') ; 没有人不 + V ; 非……不可",
+      "summary": "Using double negation to create forceful assertion or inescapable obligation.",
+      "key_lexemes": [
+        "不得不",
+        "不能不",
+        "非"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            275,
+            413
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "fractions-percents-multiples",
+      "stage": 4,
+      "category": "Numbers, Time & Quantities",
+      "title": "Decimals, Fractions, Percentages & Multiples (分之 / 百分之 / 倍)",
+      "pattern": "Denominator + 分之 + Numerator ; 百分之 + N ; 是……的 N 倍 / 增加了 N 倍",
+      "summary": "Chinese denominator-first fraction order (三分之一 = 1/3) and the infamous 倍 trap (增加了两倍 vs 增加到两倍!).",
+      "key_lexemes": [
+        "分之",
+        "百分之",
+        "倍"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            273
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "borrowed-measure-words",
+      "stage": 4,
+      "category": "Numbers, Time & Quantities",
+      "title": "Borrowed Container, Surface & Instrument Classifiers (借用量词)",
+      "pattern": "一碗饭 / 一屋子人 / 一脸汗 / 一手泥 ; 切了一刀 / 打了一针",
+      "summary": "Using containers, locations, body parts, and tools directly as classifiers to vividly convey fullness or single strikes.",
+      "key_lexemes": [],
+      "contrasts": [
+        "measure-word-phrases"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            215
+          ]
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-stance-b2",
+      "stage": 4,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Surprise, Doubt & Approximation Adverbs: 竟然 / 居然, 未必, 几乎 / 似乎, 大概 / 恐怕",
+      "pattern": "竟然 / 居然 + Unexpected Fact ; 未必 ('not necessarily') ; 几乎 / 似乎 / 恐怕",
+      "summary": "Upper-intermediate epistemic & stance adverbs signaling disbelief/surprise (竟然/居然), hedged negation (未必), and polite caution (恐怕).",
+      "key_lexemes": [
+        "竟然",
+        "居然",
+        "未必",
+        "几乎",
+        "似乎",
+        "大概",
+        "恐怕"
+      ],
+      "contrasts": [
+        "adverbs-probing-daodi-jiujing"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            148,
+            221,
+            222,
+            223,
+            295
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "laideji-shuobuding-yiban",
+      "stage": 4,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "High-Frequency Evaluative Frames: 来得及/来不及, 说不定, 一般来说",
+      "pattern": "来得及 / 来不及 (+ V) ; 说不定 + Clause ; 一般来说，Clause",
+      "summary": "Everyday conversational framing expressions for time feasibility, uncertainty ('maybe/hard to say'), and generalizing.",
+      "key_lexemes": [
+        "来得及",
+        "来不及",
+        "说不定",
+        "一般来说"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            237,
+            238,
+            239
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-reassurance-irony",
+      "stage": 4,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Colloquial Reassurance & Pushback: X就是了, (没)有什么好X的, 还X呢, 不X白不X",
+      "pattern": "X就是了 ('just X and that's all') ; 没什么好X的 ; 还X呢 (ironic) ; 不X白不X ('might as well')",
+      "summary": "Everyday native spoken templates for reassuring, brushing off worry, ironic contradiction, and seizing a free opportunity.",
+      "key_lexemes": [
+        "就是了"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            278,
+            279,
+            280,
+            283,
+            284
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-boundaries-insistence",
+      "stage": 4,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Colloquial Boundaries & Insistence: X是X，Y是Y / X也得X，不X也得X / 说什么也得X",
+      "pattern": "X是X，Y是Y ; X也得X，不X也得X ; 你X你的吧 ; 说什么/怎么着也得X",
+      "summary": "Native spoken templates for separating distinct matters, expressing non-negotiable obligation, and stubborn insistence.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            281,
+            282,
+            285,
+            286,
+            287
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "four-char-frames-stage4",
+      "stage": 4,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Four-Character Frames (Stage 4): 大A大B & 一A一B",
+      "pattern": "大吃大喝 / 大喊大叫 ; 一心一意 / 一言一行 / 一举一动",
+      "summary": "Productive AB-mirror four-character patterns expressing vigorous/unrestrained action (大A大B) and paired completeness (一A一B).",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            234,
+            235
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "multi-adverbial-order",
+      "stage": 5,
+      "category": "Sentence Structure & Word Order",
+      "title": "Ordering Multiple Adverbials (多项状语) & Discourse Ellipsis",
+      "pattern": "Time → Scope/Modal → Place/Target → Manner + Verb ; Zero-Subject & Pronoun Cohesion",
+      "summary": "Stacking multiple pre-verbal adverbials naturally, plus Chinese paragraph cohesion via pronoun back-reference and dropping understood subjects/objects.",
+      "key_lexemes": [],
+      "contrasts": [
+        "multi-attribute-order"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            320,
+            357,
+            358
+          ]
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Li&Thompson"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "non-patient-objects",
+      "stage": 5,
+      "category": "Sentence Structure & Word Order",
+      "title": "Semantic Objects Beyond Direct Patients (吃食堂 / 洗冷水 / 写毛笔 / 睡地板)",
+      "pattern": "Verb + Location / Instrument / Material / Manner / Result Object",
+      "summary": "Distinctively Chinese compressed verb-object syntax where the object expresses place, tool, material, or result without a preposition.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            319,
+            396,
+            457
+          ]
+        },
+        {
+          "source": "LiuYuehua"
+        },
+        {
+          "source": "Li&Thompson"
+        }
+      ]
+    },
+    {
+      "slug": "complement-potential-de-bude",
+      "stage": 5,
+      "category": "Complements",
+      "title": "Evaluative Potential Complement: V + 得 / 不得",
+      "pattern": "Verb + 得 (worth/allowed) / 不得 (must not / unbearable)",
+      "summary": "Expressing advisability, permissibility, or intolerability directly on the verb (去不得, 急不得, 吃得苦, 舍不得).",
+      "key_lexemes": [
+        "不得"
+      ],
+      "contrasts": [
+        "complement-potential"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            322
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "complement-degree-advanced",
+      "stage": 5,
+      "category": "Complements",
+      "title": "Hyperbolic Degree Complements: 得不得了 / 得慌 / 得厉害 / 坏了 / 透了 / 得不行 / 得要命",
+      "pattern": "Adj/V + 得不得了 / 得慌 / 得厉害 / 得不行 / 得要命 ; Adj/V + 坏了 / 透了",
+      "summary": "Rich colloquial intensifiers expressing extreme physical, emotional, or evaluative degree (累坏了, 闷得慌, 糟透了, 开心得不得了).",
+      "key_lexemes": [
+        "不得了",
+        "得慌",
+        "厉害",
+        "坏了",
+        "透了",
+        "要命"
+      ],
+      "contrasts": [
+        "complement-degree-extreme"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            309,
+            323,
+            458
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "complement-state-clause",
+      "stage": 5,
+      "category": "Complements",
+      "title": "Clausal State & Result Complements (V/Adj + 得 + Clause & V + 个 + Complement)",
+      "pattern": "V/Adj + 得 + [VP / Full Clause] (急得说不出话来) ; V + 个 + 痛快 / 明白 / 不停",
+      "summary": "Extending 得 complements to full resulting clauses ('so X that...') and colloquial 个-introduced result complements ('eat to one's heart's content').",
+      "key_lexemes": [
+        "得",
+        "个"
+      ],
+      "contrasts": [
+        "complement-state-de"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            324,
+            459,
+            496
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "you-attachment-existence",
+      "stage": 5,
+      "category": "Special Constructions",
+      "title": "Formal Possession & Attachment: 有着 & V + 有 + Obj",
+      "pattern": "Subj + 有着 + Abstract Noun ; Subj + 写/印/建/设 + 有 + Noun",
+      "summary": "Written/descriptive 有着 ('possesses enduringly') and post-verbal 有 marking inscribed/attached content (上面写着/写有名字).",
+      "key_lexemes": [
+        "有着"
+      ],
+      "contrasts": [
+        "you-possession-existence"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            325
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "comparison-xiangbi-adj-b-qty",
+      "stage": 5,
+      "category": "Comparisons",
+      "title": "Formal & Direct Comparisons: 跟……相比, 比起……(来), A + Adj + B + Qty",
+      "pattern": "跟/与 X 相比 ; 比起 X (来) ; A + 大/高/早 + B + Quantity (我大他三岁)",
+      "summary": "Topic-framed formal comparisons ('compared with X') and concise bare adjective comparison without 比.",
+      "key_lexemes": [
+        "相比",
+        "比起"
+      ],
+      "contrasts": [
+        "bi-comparison-basic"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            330,
+            462
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "jinguan-danshi",
+      "stage": 5,
+      "category": "Clause Connectors & Logic",
+      "title": "Strong Factual Concession: 尽管……，但是 / 还是……",
+      "pattern": "尽管 + Real Fact，但是/可是/还是 + Contrast",
+      "summary": "Conceding a genuine fact more forcefully than 虽然 ('even though / despite the fact that'); also adverbial 尽管 ('feel free to').",
+      "key_lexemes": [
+        "尽管"
+      ],
+      "contrasts": [
+        "suiran-danshi",
+        "jishi-napa-even-if"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            332
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "chufei-cai-fouze",
+      "stage": 5,
+      "category": "Clause Connectors & Logic",
+      "title": "'Unless / Only If': 除非……，才…… vs 除非……，否则 / 不然……",
+      "pattern": "除非 + Sole Condition，才 + Positive Result vs 除非 + Condition，否则 + Negative Result",
+      "summary": "How the second half flips the polarity of 除非 (both mean 'only if X / unless X').",
+      "key_lexemes": [
+        "除非",
+        "才",
+        "否则"
+      ],
+      "contrasts": [
+        "zhiyou-cai"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            335,
+            336
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "IC"
+        }
+      ]
+    },
+    {
+      "slug": "yidan-jiu",
+      "stage": 5,
+      "category": "Clause Connectors & Logic",
+      "title": "'Once (If Ever)': 一旦……，就……",
+      "pattern": "一旦 + Trigger Event，就 + Inevitable Consequence",
+      "summary": "Framing a decisive turning point ('once X happens, Y will follow').",
+      "key_lexemes": [
+        "一旦",
+        "就"
+      ],
+      "contrasts": [
+        "jiaru-wanyi-if",
+        "yi-jiu-as-soon-as"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            302,
+            333
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "yibian-weideshi",
+      "stage": 5,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal Purpose & Prevention: 以便, 为的是, 以免 / 免得, 以",
+      "pattern": "Action，以便 / 为的是 / 以 + Goal ; Action，以免 / 免得 + Undesired Outcome",
+      "summary": "Post-posed purpose clauses ('so as to / in order that') and preventive purpose ('lest / to avoid').",
+      "key_lexemes": [
+        "以便",
+        "为的是",
+        "以免",
+        "免得",
+        "以"
+      ],
+      "contrasts": [
+        "weile-purpose"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            339,
+            340,
+            493,
+            494
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "conger-yiner",
+      "stage": 5,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal Consequence & Addition: 从而, 因而, 加上",
+      "pattern": "Cause/Means，从而 / 因而 + Result ; Factor1，加上 + Factor2",
+      "summary": "Formal causal/enabling links ('thereby / consequently') and additive reasoning ('plus / on top of that').",
+      "key_lexemes": [
+        "从而",
+        "因而",
+        "加上"
+      ],
+      "contrasts": [
+        "youyu-yinci"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            302,
+            337
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "zai-ye-meiyou-jiu",
+      "stage": 5,
+      "category": "Clause Connectors & Logic",
+      "title": "Contracted Extreme Logic: 再……也…… & 没有……就没有……",
+      "pattern": "再 + Adj/V + 也 + Result ('no matter how X, still...') ; 没有 A 就没有 B ('without A, no B')",
+      "summary": "Punchy contracted clauses for degree-independent concession (再忙也要吃饭) and indispensable prerequisites.",
+      "key_lexemes": [
+        "再"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            341,
+            342
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "suizhe-along-with",
+      "stage": 5,
+      "category": "Prepositions & Coverbs",
+      "title": "Concurrent Change & Opportunity: 随着 & 趁",
+      "pattern": "随着 + Gradual Change，Clause ('along with / as...') ; 趁 + Opportunity，V ('while taking advantage of...')",
+      "summary": "Framing parallel evolving trends (随着科技的发展) and seizing fleeting windows (趁热吃, 趁年轻).",
+      "key_lexemes": [
+        "随着",
+        "趁"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            296,
+            554
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "zai-kanlai-laikan",
+      "stage": 5,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Analytical Framing: 在……看来 / 从……来看 / 拿……来说 / 到……为止",
+      "pattern": "在 X 看来 ; 从 X 来看 ; 拿 X 来说 ('take X for example') ; 到 X 为止 ('up until X')",
+      "summary": "Essential essay, news, and discussion framing structures for viewpoint, analytical lens, exemplification, and cutoffs.",
+      "key_lexemes": [
+        "看来",
+        "来看",
+        "来说",
+        "为止"
+      ],
+      "contrasts": [
+        "dui-laishuo"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            313,
+            314,
+            316,
+            318
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "emphasis-zaiyebu-zenmedou-ke",
+      "stage": 5,
+      "category": "Questions & Negation",
+      "title": "Emphatic Negation & Intensity: 再也不/没, 怎么也/都不, 副词可, 够……的",
+      "pattern": "再也 + 不/没 + V ('never again') ; 怎么也/都 + 不/没 ('no matter how, cannot') ; 可 + Adj/V ; 够 + Adj + 的",
+      "summary": "Forceful spoken emphasis patterns for permanent resolve, total frustration, and vivid exclamation.",
+      "key_lexemes": [
+        "再也",
+        "可"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            290,
+            295,
+            315,
+            344,
+            345,
+            346
+          ]
+        },
+        {
+          "source": "AllSet-B1"
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-bijing-mingming-chadianr",
+      "stage": 5,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Nuanced Stance Adverbs: 毕竟, 明明, 总算, 干脆, 倒是, 差(一)点儿, 不免",
+      "pattern": "毕竟 ('after all') ; 明明 ('plainly/obviously') ; 总算 ('at long last') ; 差一点儿 (没)V!",
+      "summary": "High-impact B2 discourse adverbs, including the famous 差点儿 vs 差点儿没 polarity quirk for undesired events (差点儿摔倒 = 差点儿没摔倒!).",
+      "key_lexemes": [
+        "毕竟",
+        "明明",
+        "总算",
+        "干脆",
+        "倒是",
+        "差点儿",
+        "差一点儿",
+        "不免",
+        "用不着"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            295,
+            312
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "yehao-de-a-de-b",
+      "stage": 5,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Parallel Distribution & Open Concession: A的A，B的B & ……也好，……也好",
+      "pattern": "V1的V1，V2的V2 ('some do A, some do B') ; A也好/也罢，B也好/也罢 ('whether A or B')",
+      "summary": "Scene-painting parallel activity frames (看书的看书，聊天的聊天) and inclusive concession with 也好/也罢.",
+      "key_lexemes": [
+        "也好",
+        "也罢"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            303,
+            317,
+            502
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "four-char-frames-stage5",
+      "stage": 5,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Four-Character Frames (Stage 5): A来A去, A着A着, 说A就A, 有A有B, 没A没B",
+      "pattern": "走来走去 ; 说着说着 ; 说干就干 ; 有说有笑 ; 没完没了",
+      "summary": "Productive colloquial 4-character verb/aspect frames for back-and-forth repetition, gradual transition while doing X, impulsiveness, and pairing.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            304,
+            305,
+            306,
+            307,
+            308
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-dilemma-dismissal",
+      "stage": 5,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Colloquial Dilemma & Boundary Frames: X归X，Y归Y / X也不是，Y也不是 / X着也是X着",
+      "pattern": "X归X，Y归Y ('X is X, Y is separate') ; X也不是，Y也不是 ; 看你X的 ; 什么X不X的",
+      "summary": "Expressive spoken idioms for separating issues, expressing caught-in-a-bind dilemmas, and brushing off labels.",
+      "key_lexemes": [
+        "算了",
+        "得了"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            310,
+            311,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            353,
+            354,
+            356
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "written-particles-suo-yu-er",
+      "stage": 6,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Written Structural Particles in Modern Prose: 所, 于, 而, 与 / 同",
+      "pattern": "Subj + 所 + V + 的 + (N) ; V/Adj + 于 + Time/Place/Target ; A + 而 + B (joining or contrasting)",
+      "summary": "High-frequency literary/formal glue words that dominate news, essays, and formal speech (我所知道的, 出生于, 简单而有效).",
+      "key_lexemes": [
+        "所",
+        "于",
+        "而",
+        "与",
+        "同"
+      ],
+      "contrasts": [
+        "written-zhi-classical-glues"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            231,
+            371,
+            373,
+            378,
+            380,
+            476
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        },
+        {
+          "source": "Contemporary"
+        }
+      ]
+    },
+    {
+      "slug": "bei-gei-suo-passive",
+      "stage": 6,
+      "category": "Special Constructions",
+      "title": "Colloquial & Literary Passives: 被……给…… & 被 / 为……所……",
+      "pattern": "Patient + 被/叫/让 + Agent + 给 + V (spoken emphasis) ; Patient + 被/为 + Agent + 所 + V (written)",
+      "summary": "Contrasting register extremes of Mandarin passives: spoken intensifying 给 vs formal written 为……所…… (为人所知).",
+      "key_lexemes": [
+        "被",
+        "为",
+        "所"
+      ],
+      "contrasts": [
+        "bei-passive-core"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            399,
+            461
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "budan-bu-faner",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "Reversed Escalation: 不但不 / 没有……，反而……",
+      "pattern": "不但不 / 不但没(有) + Expected A，反而 + Opposite B",
+      "summary": "'Not only did it NOT do A, on the contrary it did B' (雨不但没停，反而下得更大了).",
+      "key_lexemes": [
+        "不但",
+        "反而"
+      ],
+      "contrasts": [
+        "budan-erqie",
+        "raner-que-faner"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            403
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "lian-dou-geng",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "A Fortiori Progression: 连……都/也……，更…… & 不是……，还/还是……",
+      "pattern": "连 + Extreme A + 都/也……，更何况 / 更不用说 + B",
+      "summary": "Building two-step escalating arguments from an extreme baseline ('even A..., much more/let alone B').",
+      "key_lexemes": [
+        "连",
+        "更"
+      ],
+      "contrasts": [
+        "lian-dou-even",
+        "bieshuo-hekuang"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            404,
+            405
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        }
+      ]
+    },
+    {
+      "slug": "yaome-yaome",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "Forced Binary Choice: 要么……，要么……",
+      "pattern": "要么 + Option A，要么 + Option B",
+      "summary": "'Either A or B (pick one, no middle ground)' — stronger and more decisive than 或者……或者…….",
+      "key_lexemes": [
+        "要么"
+      ],
+      "contrasts": [
+        "huozhe-huozhe",
+        "bushi-jiushi"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            406
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "fanshi-dou",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "Universal Scope: 凡是 / 凡……，都 / 皆……",
+      "pattern": "凡是 + Category，都 + Rule ; 凡……，皆…… (formal)",
+      "summary": "'Every single / any X without exception...' — common in rules, policies, and generalizations.",
+      "key_lexemes": [
+        "凡是",
+        "凡",
+        "皆"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            409,
+            528,
+            529
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "bu-bu-contracted",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "Necessary Trigger Contraction: 不……不…… (and 不X不……，一X……)",
+      "pattern": "不 + V1 + 不 + V2 ('won't V2 unless V1' / 'not until') ; 不问不知道，一问吓一跳",
+      "summary": "Tightly paired negative conditionals (不见不散, 不打不相识) and discovery contrasts.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            411,
+            417
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "shier-yishi",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal Alternation & Quick Sequence: 时而……时而…… / 一时……一时…… & ……便……",
+      "pattern": "时而 A，时而 B ; ……便…… (written counterpart to 就)",
+      "summary": "Written alternation ('at times A, at times B') and literary rapid-consequence adverb 便.",
+      "key_lexemes": [
+        "时而",
+        "一时",
+        "便"
+      ],
+      "contrasts": [
+        "yihuir-yihuir",
+        "jiu-vs-cai"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            367,
+            400,
+            401,
+            402
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "coverbs-yanzhe-ju-yin-chu",
+      "stage": 6,
+      "category": "Prepositions & Coverbs",
+      "title": "Path & Compact Written Coverbs: 沿(着) / 顺着, 据, 因, 除, 当着",
+      "pattern": "沿着 / 顺着 + Path ; 据 + Source ('according to') ; 因 + Cause ; 除……外 ; 当着 + Person 的面",
+      "summary": "Following a physical/figurative path (沿着/顺着), doing something in front of someone (当着), and monosyllabic news/formal coverbs (据/因/除).",
+      "key_lexemes": [
+        "沿着",
+        "顺着",
+        "据",
+        "因",
+        "除",
+        "当着"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            372,
+            375,
+            376,
+            377,
+            431,
+            552
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "modal-particles-bale-eryi",
+      "stage": 6,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Downplaying & Limiting: (无非 / 只不过 / 只是)……罢了 / 而已",
+      "pattern": "(无非 / 不过 / 只不过 / 只是) + Clause + 罢了 / 而已",
+      "summary": "'Nothing more than / merely / that's all' — essential for softening claims or dismissing exaggeration.",
+      "key_lexemes": [
+        "罢了",
+        "而已",
+        "无非",
+        "只不过"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            381,
+            454,
+            568,
+            572
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-pianpian-haoburongyi",
+      "stage": 6,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Perversity, Effort & Hedges: 偏(偏), 好(不)容易, 不怎么(样), 算了, 就是说",
+      "pattern": "偏(偏) ('contrarily / perversely') ; 好(不)容易 ('with great difficulty!' — both mean hard!) ; 不怎么 + Adj",
+      "summary": "High-value native expressions, including the counterintuitive 好容易 = 好不容易 ('only with great difficulty') and softened negation 不怎么.",
+      "key_lexemes": [
+        "偏",
+        "偏偏",
+        "好不容易",
+        "不怎么",
+        "不怎么样",
+        "算了",
+        "就是说"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            370,
+            387,
+            388,
+            389,
+            390,
+            391,
+            392,
+            495,
+            564
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "affixes-modern-formal",
+      "stage": 6,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Productive Modern Affixes: 超-/反-/无-/准- & -化/-式/-型/-性",
+      "pattern": "现代化 / 中国式 / 新型 / 重要性 / 超大 / 无线 / 准确定",
+      "summary": "Unlocking thousands of modern news, tech, and academic compounds via semi-prefixes and semi-suffixes.",
+      "key_lexemes": [
+        "化",
+        "式",
+        "型",
+        "性",
+        "超",
+        "反",
+        "无",
+        "准"
+      ],
+      "contrasts": [
+        "affixes-basic"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            359,
+            360
+          ]
+        },
+        {
+          "source": "Ross&Ma"
+        },
+        {
+          "source": "Contemporary"
+        }
+      ]
+    },
+    {
+      "slug": "num-adj-mw-and-distributive",
+      "stage": 6,
+      "category": "Numbers, Time & Quantities",
+      "title": "Expressive Quantifiers: 一大/小+MW, A一MW B一MW & 东一A西一A",
+      "pattern": "一大碗 / 一小块 ; 你一句，我一句 ; 东一句，西一句",
+      "summary": "Inserting 大/小/满/整 inside Num+MW for vivid volume, and paired distributive frames for back-and-forth or scattered actions.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            382,
+            393,
+            394
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "LiuYuehua"
+        }
+      ]
+    },
+    {
+      "slug": "sui-compact-concession",
+      "stage": 6,
+      "category": "Clause Connectors & Logic",
+      "title": "Compact Written Concession: 虽……，但 / 却 / 仍…… & 虽说……，但是……",
+      "pattern": "虽 + Short Clause，但/可/却/也…… ; 虽说……，但是/不过……",
+      "summary": "Monosyllabic written 虽 (often paired with 却/但) and conversational 虽说 ('admittedly / even though it's said...').",
+      "key_lexemes": [
+        "虽",
+        "虽说"
+      ],
+      "contrasts": [
+        "suiran-danshi",
+        "zongran-guran-concession"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            407,
+            491
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "four-char-frames-stage6",
+      "stage": 6,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Four-Character Frames (Stage 6): 无A无B, 或A或B, A这A那, 左A右B",
+      "pattern": "无忧无虑 / 无法无天 ; 或多或少 ; 挑这挑那 ; 左思右想 / 左顾右盼",
+      "summary": "Productive four-character frames for total absence, uncertain degree, nitpicking, and vacillation.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            383,
+            384,
+            385,
+            386
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-frames-stage6",
+      "stage": 6,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Expressive Colloquial Frames (Stage 6): 放着X不Y, 早不X晚不X, X来X去都是…, X了就X了",
+      "pattern": "放着好好的X不Y ; 早不来晚不来 ; 挑来挑去 ; 说什么就是什么 ; 看把你累得",
+      "summary": "Native spoken rhetorical templates for exasperation, bad timing, circularity, and accepting sunk costs.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            414,
+            418,
+            419,
+            420,
+            421,
+            422,
+            423,
+            424,
+            425,
+            497
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "written-zhi-classical-glues",
+      "stage": 7,
+      "category": "Nouns, Modifiers & Determiners",
+      "title": "Classical Particles in Modern Formal Chinese: 之, 乃, 亦, 尚, 未, 勿, 及, 该 / 此 / 本",
+      "pattern": "A 之 B ; 未 + V ('not yet') ; 勿 + V ('do not') ; 尚 + V ('still') ; 乃 ('is indeed') ; 该 + N ('the said')",
+      "summary": "Essential semi-classical morphemes embedded in journalism, legal/official writing, signage, and formal essays.",
+      "key_lexemes": [
+        "之",
+        "乃",
+        "亦",
+        "尚",
+        "未",
+        "勿",
+        "及",
+        "该",
+        "此",
+        "本"
+      ],
+      "contrasts": [
+        "written-particles-suo-yu-er"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            361,
+            426,
+            427,
+            428,
+            430,
+            432,
+            434,
+            535,
+            536,
+            548,
+            550,
+            562,
+            573
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Contemporary"
+        }
+      ]
+    },
+    {
+      "slug": "yi-wei-yin-er",
+      "stage": 7,
+      "category": "Special Constructions",
+      "title": "Formal Framing Verbs: 以……为……, 因……而……, 所谓……就是……, 就……而言/来看",
+      "pattern": "以 A 为 B ('take A as B') ; 因 A 而 B ('because of A, B') ; 所谓 X 就是…… ; 就 X 而言",
+      "summary": "Core formal expository structures in academic writing, essays, and news commentary.",
+      "key_lexemes": [
+        "以",
+        "所谓",
+        "就"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            453,
+            455,
+            456,
+            553
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Ross&Ma"
+        }
+      ]
+    },
+    {
+      "slug": "zhisuoyi-shiyinwei",
+      "stage": 7,
+      "category": "Clause Connectors & Logic",
+      "title": "Result-First Explanation: 之所以……，是因为 / 是由于……",
+      "pattern": "Subj + 之所以 + Known Result，是因为 / 是由于 + Underlying Reason",
+      "summary": "Inverting normal Chinese cause→effect order to foreground a known result and spotlight its reason ('the reason why X is because Y').",
+      "key_lexemes": [
+        "之所以",
+        "是因为"
+      ],
+      "contrasts": [
+        "yinwei-suoyi",
+        "youyu-yinci"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            487
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "yuqi-buru-ningke-ye",
+      "stage": 7,
+      "category": "Clause Connectors & Logic",
+      "title": "Preference & Deliberate Choice: 与其……，不如…… & 宁可 / 宁愿……，也……",
+      "pattern": "与其 + Worse A，不如 + Better B ('rather than A, better B') ; 宁可/宁愿 + Costly A，也不 + B ('would rather A than B')",
+      "summary": "Weighing two options cleanly: pragmatic recommendation (与其……不如) vs resolute determination (宁可……也).",
+      "key_lexemes": [
+        "与其",
+        "不如",
+        "宁可",
+        "宁愿"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            473,
+            474,
+            475
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "bieshuo-hekuang",
+      "stage": 7,
+      "category": "Clause Connectors & Logic",
+      "title": "Extreme Escalation ('Let Alone / Much Less'): 别说……连……都…… / 更不用说 / 况且 / 何况",
+      "pattern": "别说 A，连 B 都…… ; ……，更不用说…… ; ……，何况 / 况且……",
+      "summary": "A fortiori reasoning ('let alone / besides / all the more so') across spoken and formal registers.",
+      "key_lexemes": [
+        "别说",
+        "更不用说",
+        "况且",
+        "何况"
+      ],
+      "contrasts": [
+        "lian-dou-geng"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            466,
+            467,
+            468,
+            526
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "naizhi-jiner-qie",
+      "stage": 7,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal Step-Up & Progression: 进而, 乃至, 且, 继而, 此后",
+      "pattern": "V1，进而 / 继而 + Next Stage ('and further proceed to') ; A，乃至 B ('and even up to') ; A 且 B",
+      "summary": "High-register expository connectors for progressive steps, broadening scope, and chronological succession.",
+      "key_lexemes": [
+        "进而",
+        "乃至",
+        "且",
+        "继而",
+        "此后"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            433,
+            464,
+            465,
+            469,
+            470,
+            527
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "jianyu-yizhi-yigu",
+      "stage": 7,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal Cause & Unintended Outcome: 鉴于……, (因)……故……, 以致 / 以至于……",
+      "pattern": "鉴于 + Situation，…… ('in view of') ; 因 A 故 B ; Cause，以致(于) + Bad/Extreme Result ('so much so that')",
+      "summary": "Formal justification ('in light of') and adverse/extreme consequence ('to the extent that / resulting in').",
+      "key_lexemes": [
+        "鉴于",
+        "故",
+        "以致",
+        "以至于"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            483,
+            484,
+            485,
+            486
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "zongran-guran-concession",
+      "stage": 7,
+      "category": "Clause Connectors & Logic",
+      "title": "Formal & Literary Concession: 固然……，但是…… & 纵然 / 任……，也……",
+      "pattern": "固然 + Admitted Point，但/不过 + Overriding Point ; 纵然 / 任 + Extreme Condition，也……",
+      "summary": "Balanced argumentative concession ('admittedly X, yet Y' with 固然) and literary unconditional concession (纵然/任).",
+      "key_lexemes": [
+        "固然",
+        "纵然",
+        "任"
+      ],
+      "contrasts": [
+        "jinguan-danshi",
+        "jishi-napa-even-if"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            482,
+            488,
+            489,
+            492
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "comparison-literary-hyperbolic",
+      "stage": 7,
+      "category": "Comparisons",
+      "title": "Literary & Hyperbolic Comparisons: A + Adj + 于 + B & A 比 N 还 N",
+      "pattern": "高于 / 低于 / 多于 / 优于 / 强于 + B ; 他比女人还细心 / 比猪还懒",
+      "summary": "Concise formal comparisons using 于 (far cleaner than 比 in data/news!) and vivid figurative hyperbole (A 比 Noun 还 Noun).",
+      "key_lexemes": [
+        "于"
+      ],
+      "contrasts": [
+        "bi-comparison-basic",
+        "comparison-xiangbi-adj-b-qty"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            462
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "hebi-heku-rhetorical",
+      "stage": 7,
+      "category": "Questions & Negation",
+      "title": "Formal Rhetorical & Conjectural Questions: 何必 / 何苦……呢 & 莫非",
+      "pattern": "何必 / 何苦 + V (+ 呢) ('why go to the trouble of...?') ; 莫非……(不成) ('could it be that...?')",
+      "summary": "Expressive rhetorical dissuasion ('there's no need to...') and incredulous speculation (莫非).",
+      "key_lexemes": [
+        "何必",
+        "何苦",
+        "莫非"
+      ],
+      "contrasts": [
+        "rhetorical-questions"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            499,
+            545,
+            546
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-relief-reason-xingkui-guaibude",
+      "stage": 7,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Relief & Sudden Realization: 幸亏 / 幸好 / 好在, 怪不得 / 难怪, 要不是",
+      "pattern": "幸亏 / 好在 + Lucky Fact ; 怪不得 / 难怪 + Consequence ('no wonder!') ; 要不是 X，就……",
+      "summary": "High-frequency conversational markers for expressing narrow escape/relief, counterfactual gratitude, and sudden 'aha, no wonder!' realization.",
+      "key_lexemes": [
+        "幸亏",
+        "幸好",
+        "好在",
+        "怪不得",
+        "难怪",
+        "要不是"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            433,
+            560,
+            561,
+            563,
+            569,
+            570
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        },
+        {
+          "source": "Yufa"
+        }
+      ]
+    },
+    {
+      "slug": "adverbs-judgment-weimian-bufang-suoxing",
+      "stage": 7,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Pragmatic Judgment & Decisiveness: 未免, 不妨, 索性, 终究, 分明, 必定, 按说",
+      "pattern": "未免 ('a bit too / rather') ; 不妨 ('might as well') ; 索性 ('simply / go ahead and') ; 终究 ('in the end') ; 分明 ('plainly')",
+      "summary": "Nuanced high-register stance adverbs for polite criticism, constructive suggestions, decisive shifts, and emphatic clarity.",
+      "key_lexemes": [
+        "未免",
+        "不妨",
+        "索性",
+        "终究",
+        "分明",
+        "必定",
+        "按说"
+      ],
+      "contrasts": [
+        "adverbs-stance-b2"
+      ],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            543,
+            544,
+            547,
+            557,
+            559,
+            565,
+            566,
+            567,
+            571
+          ]
+        },
+        {
+          "source": "AllSet-B2"
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "discourse-organizers-formal",
+      "stage": 7,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Essay & Presentation Discourse Organizers: 与此同时, 除此之外, 这样一来, 归根到底, 综上所述 / 总而言之",
+      "pattern": "与此同时 ; 除此之外 ; 这样一来 ; 归根到底 ; 综上所述 / 总的来说 / 总而言之",
+      "summary": "Paragraph-level signposts for simultaneous developments, shifting scope, summing up cause-chains, and concluding arguments.",
+      "key_lexemes": [
+        "与此同时",
+        "除此之外",
+        "这样一来",
+        "归根到底",
+        "综上所述",
+        "总而言之"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            446,
+            447,
+            539,
+            540,
+            541,
+            542
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "four-char-frames-stage7",
+      "stage": 7,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Four-Character Frames (Stage 7): 半A半B, 连A带B, 时A时B / 忽A忽B, 自A自B, 东A西B, 非A非B, 爱A不A",
+      "pattern": "半信半疑 ; 连跑带跳 ; 时好时坏 / 忽冷忽热 ; 自言自语 ; 东张西望 ; 非亲非故 ; 爱去不去",
+      "summary": "Productive advanced 4-character morphological templates common across novels, journalism, and lively speech.",
+      "key_lexemes": [],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            436,
+            437,
+            438,
+            439,
+            440,
+            441,
+            442,
+            443
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-pivots-stage7",
+      "stage": 7,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Native Conversational Pivots & Framing: 话又说回来, 话是这么说不过…, 看在X的面子上, 巴不得, 别提有多X了",
+      "pattern": "话又说回来 ('then again') ; 话是这么说，不过…… ; 看在 X 的面子上 ; 巴不得 ; 别提有多 X 了",
+      "summary": "High-fluency conversational idioms for pivoting a discussion, acknowledging and countering, appealing to goodwill, and vivid hyperbole.",
+      "key_lexemes": [
+        "话又说回来",
+        "巴不得"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            444,
+            445,
+            448,
+            449,
+            500,
+            505,
+            507,
+            509
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    },
+    {
+      "slug": "colloquial-expressive-stage7",
+      "stage": 7,
+      "category": "Particles, Discourse & Idiomatic Frames",
+      "title": "Native Colloquial Indecision & Dismissal (Stage 7): 不知……好, X也不是不X也不是, 无所谓X不X, 要X有X, 哪有X这么Y的",
+      "pattern": "不知……好 ; X也不是，不X也不是 ; 无所谓 X 不 X ; 要 X 有 X，要 Y 有 Y ; 哪有 X 这么 Y 的",
+      "summary": "Expressive native spoken constructions for ambivalence, indifference, total abundance/lack, and incredulous exclamation.",
+      "key_lexemes": [
+        "无所谓"
+      ],
+      "contrasts": [],
+      "references": [
+        {
+          "source": "HSK 3.0",
+          "rows": [
+            452,
+            501,
+            503,
+            504,
+            506,
+            508,
+            510,
+            511,
+            512,
+            513,
+            514
+          ]
+        },
+        {
+          "source": "AllSet-C1"
+        }
+      ]
+    }
+  ]
+}

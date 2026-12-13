@@ -16,6 +16,7 @@ import {
 import { LoginView } from "./components/LoginView.js";
 import { StudyView } from "./components/StudyView.js";
 import { StrokeView } from "./components/StrokeView.js";
+import { GrammarView } from "./components/GrammarView.js";
 import { TracksView } from "./components/TracksView.js";
 import { DictionaryInspector } from "./components/DictionaryInspector.js";
 import { DevBackendSwitcher } from "./components/DevBackendSwitcher.js";
@@ -87,6 +88,12 @@ function App() {
           Strokes
         </button>
         <button
+          class=${`nav-btn ${tab === "grammar" ? "active" : ""}`}
+          onClick=${() => (activeTab.value = "grammar")}
+        >
+          Grammar
+        </button>
+        <button
           class=${`nav-btn ${tab === "tracks" ? "active" : ""}`}
           onClick=${() => (activeTab.value = "tracks")}
         >
@@ -153,6 +160,7 @@ function App() {
       <main class="main-pane">
         ${tab === "study" && html`<${StudyView} />`}
         ${tab === "stroke" && html`<${StrokeView} />`}
+        ${tab === "grammar" && html`<${GrammarView} />`}
         ${tab === "tracks" && html`<${TracksView} />`}
       </main>
 

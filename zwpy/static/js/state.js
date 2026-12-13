@@ -24,7 +24,7 @@ function getQueueKey() {
   return QUEUE_KEY_PREFIX;
 }
 
-export const activeTab = signal("study"); // 'study' | 'stroke' | 'tracks'
+export const activeTab = signal("study"); // 'study' | 'stroke' | 'grammar' | 'tracks'
 export const toastMessage = signal("");
 
 // Reactive mastery cache keyed by `${concept_key}::${skill}` so dictionary drawer,
@@ -36,16 +36,20 @@ export const inspectorOpen = signal(false);
 export const inspectorMode = signal("search"); // 'search' | 'lookup' | 'word' | 'concept'
 export const searchQuery = signal("");
 export const searchResults = signal(/** @type {any[]} */ ([]));
+export const grammarSearchResults = signal(/** @type {any[]} */ ([]));
 export const lookupData = signal(/** @type {any} */ (null));
 export const wordDetail = signal(/** @type {any} */ (null));
 export const wordHighlightKey = signal("");
 export const conceptDetail = signal(/** @type {any} */ (null));
 export const inspectorLoading = signal(false);
 
-// Study & Stroke cross-view handoff signals
+// Study, Stroke & Grammar cross-view handoff signals
 export const studyFilter = signal({ skill: "reading", trackId: "", stage: "" });
 export const strokeFilter = signal({ trackId: "", stage: "" });
 export const strokeTargetChar = signal(/** @type {string | null} */ (null));
+export const grammarViewMode = signal("practice"); // 'practice' | 'reference'
+export const grammarFilter = signal({ trackId: "", stage: "" });
+export const grammarFocusKey = signal(/** @type {string | null} */ (null));
 export const pendingQueueCount = signal(0);
 export const stateVersion = signal(0);
 
@@ -251,16 +255,37 @@ export async function runDictionarySearch(q) {
   inspectorMode.value = "search";
   if (!q.trim()) {
     searchResults.value = [];
+    grammarSearchResults.value = [];
     return;
   }
   inspectorLoading.value = true;
   try {
     const res = await api.searchDictionary(q.trim());
     searchResults.value = res.results || [];
+    grammarSearchResults.value = res.grammar_results || [];
   } catch (err) {
     showToast(`Search failed: ${err.message}`);
   } finally {
     inspectorLoading.value = false;
+  }
+}
+
+export function jumpToGrammarConcept(conceptKey) {
+  grammarFocusKey.value = conceptKey;
+  grammarViewMode.value = "reference";
+  activeTab.value = "grammar";
+  if (window.innerWidth <= 960) {
+    inspectorOpen.value = false;
+  }
+}
+
+export function jumpToGrammarPractice(trackId = "", stage = "") {
+  grammarFocusKey.value = null;
+  grammarFilter.value = { trackId, stage };
+  grammarViewMode.value = "practice";
+  activeTab.value = "grammar";
+  if (window.innerWidth <= 960) {
+    inspectorOpen.value = false;
   }
 }
 

@@ -5,9 +5,11 @@ import { api } from "../api.js";
 import {
   conceptDetail,
   getLiveState,
+  grammarSearchResults,
   inspectorLoading,
   inspectorMode,
   inspectorOpen,
+  jumpToGrammarConcept,
   jumpToStrokePractice,
   lookupData,
   openConceptDetail,
@@ -504,6 +506,34 @@ export function DictionaryInspector({ inputRef }) {
             </div>
           `}
 
+          ${(wd.related_grammar || []).length > 0 &&
+          html`
+            <div style="margin:12px 0;">
+              <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">
+                Grammar Patterns Using This Word
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${wd.related_grammar.map(
+                  (rg) => html`
+                    <button
+                      key=${rg.concept_key}
+                      class="dict-grammar-link"
+                      onClick=${() => jumpToGrammarConcept(rg.concept_key)}
+                    >
+                      <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+                        <strong style="font-size:13px;">${rg.title}</strong>
+                        <span class="pill" style="font-size:10.5px;">S${rg.stage}</span>
+                      </div>
+                      <div style="font-size:12px; color:var(--accent); font-family:var(--font-cjk); margin-top:2px;">
+                        ${rg.pattern}
+                      </div>
+                    </button>
+                  `
+                )}
+              </div>
+            </div>
+          `}
+
           <${ContainingWordsSection}
             label=${wd.simplified}
             words=${wd.containing_words}
@@ -695,64 +725,109 @@ export function DictionaryInspector({ inputRef }) {
                   </p>
                 </div>
               `
-            : searchResults.value.length === 0
+            : searchResults.value.length === 0 && grammarSearchResults.value.length === 0
               ? html`<div style="color:var(--ink-muted); font-size:13.5px;">No matches for "${searchQuery.value}".</div>`
-              : searchResults.value.map((r) => {
-                  const allReadings = Array.isArray(r.readings) && r.readings.length ? r.readings : [r];
-                  const nonRare = allReadings.filter((rd) => rd.reading_tier !== "rare");
-                  const shown = nonRare.length ? nonRare : allReadings.slice(0, 1);
-                  const dupPinyins = getDuplicatePinyins(shown);
-                  const matchedKey = r.matched_concept_key || r.concept_key;
-                  const live = getLiveState(r.concept_key, "reading", r.reading_state);
-                  return html`
-                    <div key=${r.simplified} class="dict-entry">
-                      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                        <div
-                          style="cursor:pointer; flex:1; min-width:0;"
-                          onClick=${() => openWordDetail(r.simplified, matchedKey)}
-                        >
-                          <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
-                            <span class="dict-word" style="font-size:22px;">${r.simplified}</span>
-                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                              ${shown.slice(0, 4).map(
-                                (rd) => html`
-                                  <span key=${rd.concept_key} class="reading-chip">
-                                    ${formatReadingLabel(rd, dupPinyins)}
-                                  </span>
-                                `
-                              )}
+              : html`
+                  ${grammarSearchResults.value.length > 0 &&
+                  html`
+                    <div style="margin-bottom:12px;">
+                      <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); margin-bottom:6px;">
+                        Grammar Patterns (${grammarSearchResults.value.length})
+                      </div>
+                      ${grammarSearchResults.value.map((gr) => {
+                        const gLive = getLiveState(gr.concept_key, "grammar", gr.grammar_state);
+                        return html`
+                          <div
+                            key=${gr.concept_key}
+                            class="dict-entry dict-grammar-hit"
+                            onClick=${() => jumpToGrammarConcept(gr.concept_key)}
+                          >
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                              <div style="min-width:0;">
+                                <div style="font-weight:700; font-size:13.5px;">
+                                  <span class="pill" style="font-size:10.5px; margin-right:5px;">S${gr.stage}</span>
+                                  ${gr.title}
+                                </div>
+                                <div style="font-size:12.5px; color:var(--accent); font-family:var(--font-cjk); margin-top:2px;">
+                                  ${gr.pattern}
+                                </div>
+                              </div>
+                              <${StatusPill} state=${gLive} />
                             </div>
                           </div>
-                        </div>
-                        <${StatusPill} state=${live} />
-                      </div>
-
-                      <div
-                        style="font-size:13px; margin-top:5px; line-height:1.45; cursor:pointer;"
-                        onClick=${() => openWordDetail(r.simplified, matchedKey)}
-                      >
-                        ${shown.length === 1
-                          ? summarizeReading(shown[0], 3)
-                          : shown.slice(0, 3).map(
-                              (rd) => html`
-                                <div key=${rd.concept_key} style="margin-bottom:2px;">
-                                  <strong style="color:var(--accent); font-size:12.5px;">${formatReadingLabel(rd, dupPinyins)}:</strong>${" "}
-                                  ${summarizeReading(rd, 2)}
-                                </div>
-                              `
-                            )}
-                      </div>
-
-                      <${ConceptActions}
-                        conceptKey=${r.concept_key}
-                        display=${r.simplified}
-                        skill="reading"
-                        audioUrl=${r.audio_url}
-                        state=${live}
-                      />
+                        `;
+                      })}
                     </div>
-                  `;
-                })}
+                  `}
+
+                  ${searchResults.value.length > 0 &&
+                  html`
+                    <div>
+                      ${grammarSearchResults.value.length > 0 &&
+                      html`
+                        <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); margin-bottom:6px;">
+                          Dictionary Words (${searchResults.value.length})
+                        </div>
+                      `}
+                      ${searchResults.value.map((r) => {
+                        const allReadings = Array.isArray(r.readings) && r.readings.length ? r.readings : [r];
+                        const nonRare = allReadings.filter((rd) => rd.reading_tier !== "rare");
+                        const shown = nonRare.length ? nonRare : allReadings.slice(0, 1);
+                        const dupPinyins = getDuplicatePinyins(shown);
+                        const matchedKey = r.matched_concept_key || r.concept_key;
+                        const live = getLiveState(r.concept_key, "reading", r.reading_state);
+                        return html`
+                          <div key=${r.simplified} class="dict-entry">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                              <div
+                                style="cursor:pointer; flex:1; min-width:0;"
+                                onClick=${() => openWordDetail(r.simplified, matchedKey)}
+                              >
+                                <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                                  <span class="dict-word" style="font-size:22px;">${r.simplified}</span>
+                                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                    ${shown.slice(0, 4).map(
+                                      (rd) => html`
+                                        <span key=${rd.concept_key} class="reading-chip">
+                                          ${formatReadingLabel(rd, dupPinyins)}
+                                        </span>
+                                      `
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              <${StatusPill} state=${live} />
+                            </div>
+
+                            <div
+                              style="font-size:13px; margin-top:5px; line-height:1.45; cursor:pointer;"
+                              onClick=${() => openWordDetail(r.simplified, matchedKey)}
+                            >
+                              ${shown.length === 1
+                                ? summarizeReading(shown[0], 3)
+                                : shown.slice(0, 3).map(
+                                    (rd) => html`
+                                      <div key=${rd.concept_key} style="margin-bottom:2px;">
+                                        <strong style="color:var(--accent); font-size:12.5px;">${formatReadingLabel(rd, dupPinyins)}:</strong>${" "}
+                                        ${summarizeReading(rd, 2)}
+                                      </div>
+                                    `
+                                  )}
+                            </div>
+
+                            <${ConceptActions}
+                              conceptKey=${r.concept_key}
+                              display=${r.simplified}
+                              skill="reading"
+                              audioUrl=${r.audio_url}
+                              state=${live}
+                            />
+                          </div>
+                        `;
+                      })}
+                    </div>
+                  `}
+                `}
         </div>
       `}
 
@@ -772,8 +847,18 @@ export function DictionaryInspector({ inputRef }) {
               <${StatusPill}
                 state=${getLiveState(
                   conceptDetail.value.concept_key,
-                  conceptDetail.value.kind === "char" ? "writing" : "reading",
-                  conceptDetail.value.states?.[conceptDetail.value.kind === "char" ? "writing" : "reading"]
+                  conceptDetail.value.kind === "char"
+                    ? "writing"
+                    : conceptDetail.value.kind === "grammar"
+                      ? "grammar"
+                      : "reading",
+                  conceptDetail.value.states?.[
+                    conceptDetail.value.kind === "char"
+                      ? "writing"
+                      : conceptDetail.value.kind === "grammar"
+                        ? "grammar"
+                        : "reading"
+                  ]
                 )}
               />
             </div>
@@ -838,7 +923,66 @@ export function DictionaryInspector({ inputRef }) {
                 </div>
               </div>
             `}
+
+            ${conceptDetail.value.grammar &&
+            html`
+              <div style="font-size:13px; margin-top:8px;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                  <span class="pill">Stage ${conceptDetail.value.grammar.stage}</span>
+                  <span class="pill">${conceptDetail.value.grammar.category}</span>
+                </div>
+                <div style="color:var(--ink-muted); line-height:1.45;">
+                  ${conceptDetail.value.grammar.summary}
+                </div>
+                <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+                  <button
+                    class="btn btn-sm btn-primary"
+                    onClick=${() => jumpToGrammarConcept(conceptDetail.value.concept_key)}
+                  >
+                    Open Full Lesson ↗
+                  </button>
+                </div>
+                <${ConceptActions}
+                  conceptKey=${conceptDetail.value.concept_key}
+                  display=${conceptDetail.value.grammar.title}
+                  skill="grammar"
+                  state=${getLiveState(
+                    conceptDetail.value.concept_key,
+                    "grammar",
+                    conceptDetail.value.states?.grammar
+                  )}
+                />
+              </div>
+            `}
           </div>
+
+          ${(conceptDetail.value.related_grammar || []).length > 0 &&
+          html`
+            <div style="margin:12px 0;">
+              <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">
+                Grammar Patterns Using This Word
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${conceptDetail.value.related_grammar.map(
+                  (rg) => html`
+                    <button
+                      key=${rg.concept_key}
+                      class="dict-grammar-link"
+                      onClick=${() => jumpToGrammarConcept(rg.concept_key)}
+                    >
+                      <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+                        <strong style="font-size:13px;">${rg.title}</strong>
+                        <span class="pill" style="font-size:10.5px;">S${rg.stage}</span>
+                      </div>
+                      <div style="font-size:12px; color:var(--accent); font-family:var(--font-cjk); margin-top:2px;">
+                        ${rg.pattern}
+                      </div>
+                    </button>
+                  `
+                )}
+              </div>
+            </div>
+          `}
 
           ${(conceptDetail.value.characters || []).length > 0 &&
           html`

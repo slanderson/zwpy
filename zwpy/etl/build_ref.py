@@ -50,7 +50,9 @@ from zwpy.config import (
     get_ref_db_path,
     get_ref_manifest_path,
 )
+from zwpy.engine.segment import segment_text
 from zwpy.etl.frequency import load_subtlex_ch
+from zwpy.etl.grammar_loader import load_grammar_bundle
 from zwpy.etl.kaikki import (
     build_cedict_fallback_senses,
     is_surname_only_cedict,
@@ -259,13 +261,28 @@ def _create_schema(conn: sqlite3.Connection) -> None:
 
         CREATE TABLE grammar_points (
             concept_key TEXT PRIMARY KEY,
-            parent_key TEXT,
-            hsk_level TEXT NOT NULL,
-            group_name TEXT NOT NULL DEFAULT '',
+            slug TEXT NOT NULL UNIQUE,
+            stage INTEGER NOT NULL,
             category TEXT NOT NULL DEFAULT '',
-            details TEXT NOT NULL DEFAULT '',
-            content TEXT NOT NULL DEFAULT '',
-            english_notes TEXT NOT NULL DEFAULT ''
+            title TEXT NOT NULL,
+            pattern TEXT NOT NULL DEFAULT '',
+            summary TEXT NOT NULL DEFAULT '',
+            explanation_md TEXT NOT NULL DEFAULT '',
+            pitfalls_json TEXT NOT NULL DEFAULT '[]',
+            references_json TEXT NOT NULL DEFAULT '[]',
+            key_lexemes_json TEXT NOT NULL DEFAULT '[]',
+            has_full_lesson INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX idx_grammar_points_stage ON grammar_points(stage, category);
+
+        CREATE VIRTUAL TABLE grammar_fts USING fts5(
+            concept_key UNINDEXED,
+            title,
+            pattern,
+            category,
+            summary,
+            explanation_md,
+            key_lexemes
         );
 
         CREATE TABLE curriculum_tracks (
@@ -300,6 +317,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             seq_index INTEGER NOT NULL,
             target_concept_key TEXT,
             raw_text TEXT NOT NULL,
+            pinyin TEXT NOT NULL DEFAULT '',
             en_translation TEXT NOT NULL DEFAULT '',
             tokenizer_version TEXT NOT NULL DEFAULT 'v1'
         );
@@ -316,6 +334,17 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             concept_key TEXT,
             PRIMARY KEY (text_id, token_idx)
         );
+        CREATE INDEX idx_ref_text_tokens_concept ON ref_text_tokens(concept_key);
+
+        CREATE TABLE ref_text_concepts (
+            text_id TEXT NOT NULL,
+            concept_key TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'uses',
+            highlight TEXT NOT NULL DEFAULT '',
+            note TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY (text_id, concept_key)
+        );
+        CREATE INDEX idx_ref_text_concepts_concept ON ref_text_concepts(concept_key, role);
         """
     )
 
@@ -1011,36 +1040,53 @@ def build_ref_db(
                 )
             )
 
-    # 6. Load hsk30-grammar.csv (573 grammar points)
-    grammar_rows: list[dict[str, Any]] = []
-    with open(hsk30_dir / "hsk30-grammar.csv", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            lvl = row["Level"].strip()
-            num = int(row["No"].strip())
-            gkey = make_gram_key(lvl, num)
-            grammar_rows.append(
-                {
-                    "concept_key": gkey,
-                    "parent_key": None,
-                    "hsk_level": lvl,
-                    "group_name": row.get("Group", "").strip(),
-                    "category": row.get("Category", "").strip(),
-                    "details": row.get("Details", "").strip(),
-                    "content": row.get("Content", "").strip(),
-                    "english_notes": "",
-                }
+    # 6. Load curated grammar ontology & staged lessons (202 source-agnostic concepts + spoken sentences)
+    grammar_rows, grammar_sentences = load_grammar_bundle()
+
+    def _resolve_lexemes_for_surface(surface: str, max_hits: int = 2) -> list[str]:
+        """Resolve a simplified headword to its canonical lexeme key(s) in ref.db."""
+        cands = lexemes_by_simp.get(surface, [])
+        if not cands:
+            return []
+        # Prefer HSK 3.0 primary readings, then non-proper entries sorted by frequency
+        hsk_pref = set(hsk30_keys_by_simp.get(surface, []))
+        ranked = sorted(
+            cands,
+            key=lambda k: (
+                0 if k in hsk_pref else 1,
+                1 if lexemes[k].get("sense_tag") else 0,
+                lexemes[k].get("freq_rank") or 999999,
+            ),
+        )
+        # Keep non-proper readings (or first entry if all tagged)
+        non_proper = [k for k in ranked if not lexemes[k].get("sense_tag")]
+        chosen = non_proper[:max_hits] if non_proper else ranked[:1]
+        return chosen
+
+    for g in grammar_rows:
+        gkey = g["concept_key"]
+        stage_str = str(g["stage"])
+        stage_counters[("ref:grammar_core", stage_str)] += 1
+        curriculum_items.append(
+            (
+                "ref:grammar_core",
+                stage_str,
+                stage_counters[("ref:grammar_core", stage_str)],
+                gkey,
+                "grammar",
+                "[]",
             )
-            stage_counters[("ref:hsk30_grammar", lvl)] += 1
-            curriculum_items.append(
-                (
-                    "ref:hsk30_grammar",
-                    lvl,
-                    stage_counters[("ref:hsk30_grammar", lvl)],
-                    gkey,
-                    "grammar",
-                    "[]",
+        )
+        # Bidirectional contrast links
+        for other_gkey in g.get("contrast_keys", []):
+            relations.append((gkey, "contrasts_with", other_gkey, "{}"))
+            relations.append((other_gkey, "contrasts_with", gkey, "{}"))
+        # Key lexeme links (grammar -> lexeme, queried in both directions)
+        for surface in g.get("key_lexemes", []):
+            for lkey in _resolve_lexemes_for_surface(surface, max_hits=2):
+                relations.append(
+                    (gkey, "uses_lexeme", lkey, json.dumps({"surface": surface}, ensure_ascii=False))
                 )
-            )
 
     # 7. Compute lightweight UI badges & curriculum membership per concept
     badges_map: dict[str, list[str]] = defaultdict(list)
@@ -1051,7 +1097,7 @@ def build_ref_db(
         "ref:hsk20_vocab": "HSK2",
         "ref:hsk30_chars_reading": "Char",
         "ref:hsk30_chars_writing": "Write",
-        "ref:hsk30_grammar": "Gram",
+        "ref:grammar_core": "Gram",
     }
     for track_id, stage, _order, ckey, _skill, _prereq in curriculum_items:
         pref = badge_prefix.get(track_id)
@@ -1397,10 +1443,10 @@ def build_ref_db(
                     "ivankra/hsk30 (hsk30-chars.csv)",
                 ),
                 (
-                    "ref:hsk30_grammar",
-                    "HSK 3.0 Grammar Syllabus",
-                    "573 HSK 3.0 grammar points",
-                    "ivankra/hsk30 (hsk30-grammar.csv)",
+                    "ref:grammar_core",
+                    "Mandarin Grammar Curriculum",
+                    "202 curated learner-oriented Mandarin grammar concepts (Stages 1–7)",
+                    "zwpy curated (HSK 3.0, AllSet, Yufa!, Ross & Ma, Li & Thompson, Liu Yuehua)",
                 ),
             ]
             conn.executemany(
@@ -1609,8 +1655,6 @@ def build_ref_db(
             )
 
             if ref_texts_batch:
-                from zwpy.engine.segment import segment_text
-
                 conn.execute(
                     "INSERT INTO ref_media_sources (id, kind, title, meta_json) VALUES (?, ?, ?, ?)",
                     (
@@ -1651,32 +1695,48 @@ def build_ref_db(
                     ref_tokens_batch,
                 )
 
-            # Grammar points + concepts
+            # Grammar points + concepts + FTS
             gram_concepts_batch = []
             gram_rows_batch = []
+            gram_fts_batch = []
             for g in grammar_rows:
                 gkey = g["concept_key"]
-                display = g["details"] or g["category"] or g["content"][:24]
+                key_lex_list = g.get("key_lexemes", [])
                 gram_concepts_batch.append(
                     (
                         gkey,
                         "grammar",
-                        display,
-                        "",
+                        g["title"],
+                        g["pattern"],
                         json.dumps(badges_map.get(gkey, []), ensure_ascii=False),
-                        _stage_sort_key(g["hsk_level"])[0] * 1000,
+                        g["stage"] * 1000 + g["order_in_catalog"],
                     )
                 )
                 gram_rows_batch.append(
                     (
                         gkey,
-                        g["parent_key"],
-                        g["hsk_level"],
-                        g["group_name"],
+                        g["slug"],
+                        g["stage"],
                         g["category"],
-                        g["details"],
-                        g["content"],
-                        g["english_notes"],
+                        g["title"],
+                        g["pattern"],
+                        g["summary"],
+                        g["explanation_md"],
+                        json.dumps(g.get("pitfalls", []), ensure_ascii=False),
+                        json.dumps(g.get("references", []), ensure_ascii=False),
+                        json.dumps(key_lex_list, ensure_ascii=False),
+                        1 if g.get("has_full_lesson") else 0,
+                    )
+                )
+                gram_fts_batch.append(
+                    (
+                        gkey,
+                        g["title"],
+                        g["pattern"],
+                        g["category"],
+                        g["summary"],
+                        g["explanation_md"],
+                        " ".join(key_lex_list),
                     )
                 )
             conn.executemany(
@@ -1685,12 +1745,119 @@ def build_ref_db(
             )
             conn.executemany(
                 """
-                INSERT INTO grammar_points
-                    (concept_key, parent_key, hsk_level, group_name, category, details, content, english_notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO grammar_points (
+                    concept_key, slug, stage, category, title, pattern, summary,
+                    explanation_md, pitfalls_json, references_json, key_lexemes_json,
+                    has_full_lesson
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 gram_rows_batch,
             )
+            conn.executemany(
+                """
+                INSERT INTO grammar_fts (
+                    concept_key, title, pattern, category, summary, explanation_md, key_lexemes
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                gram_fts_batch,
+            )
+
+            # Curated grammar example sentences -> ref_media_sources, ref_texts, ref_text_tokens, ref_text_concepts
+            if grammar_sentences:
+                conn.execute(
+                    """
+                    INSERT INTO ref_media_sources (id, kind, title, meta_json)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (
+                        "ref:grammar_examples",
+                        "grammar_sentences",
+                        "Curated Grammar Example Sentences",
+                        json.dumps({"tokenizer_version": "v1"}),
+                    ),
+                )
+                ref_texts_batch = []
+                ref_tokens_batch = []
+                ref_text_concepts_batch = []
+                for s in grammar_sentences:
+                    toks = segment_text(s["raw_text"])
+                    sent_pinyin = " ".join(
+                        t["pinyin"] for t in toks if t["pinyin"]
+                    ).strip()
+                    ref_texts_batch.append(
+                        (
+                            s["text_id"],
+                            s["media_id"],
+                            s["seq_index"],
+                            s["primary_concept_key"],
+                            s["raw_text"],
+                            sent_pinyin,
+                            s["en_translation"],
+                            "v1",
+                        )
+                    )
+                    for tok_idx, tok in enumerate(toks):
+                        tok_ckey = None
+                        if tok["token_type"] == "word":
+                            resolved = _resolve_lexemes_for_surface(tok["surface"], max_hits=1)
+                            tok_ckey = resolved[0] if resolved else None
+                        ref_tokens_batch.append(
+                            (
+                                s["text_id"],
+                                tok_idx,
+                                tok["start"],
+                                tok["end"],
+                                tok["surface"],
+                                tok["token_type"],
+                                tok["pinyin"],
+                                tok_ckey,
+                            )
+                        )
+                    ref_text_concepts_batch.append(
+                        (
+                            s["text_id"],
+                            s["primary_concept_key"],
+                            "primary",
+                            s["highlight"],
+                            s["note"],
+                        )
+                    )
+                    for sec_key in s.get("secondary_concept_keys", []):
+                        ref_text_concepts_batch.append(
+                            (s["text_id"], sec_key, "uses", "", "")
+                        )
+
+                conn.executemany(
+                    """
+                    INSERT INTO ref_texts (
+                        id, media_id, seq_index, target_concept_key, raw_text,
+                        pinyin, en_translation, tokenizer_version
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    ref_texts_batch,
+                )
+                conn.executemany(
+                    """
+                    INSERT INTO ref_text_tokens (
+                        text_id, token_idx, start_idx, end_idx, surface,
+                        token_type, pinyin, concept_key
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    ref_tokens_batch,
+                )
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO ref_text_concepts (
+                        text_id, concept_key, role, highlight, note
+                    )
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    ref_text_concepts_batch,
+                )
 
             # Curriculum items (deduplicated by PK via INSERT OR IGNORE)
             conn.executemany(
@@ -1770,12 +1937,15 @@ def build_ref_db(
             "curated_senses": curated_applied,
             "ref_texts": conn.execute("SELECT COUNT(*) FROM ref_texts").fetchone()[0],
             "grammar_points": conn.execute("SELECT COUNT(*) FROM grammar_points").fetchone()[0],
+            "ref_texts": conn.execute("SELECT COUNT(*) FROM ref_texts").fetchone()[0],
+            "ref_text_concepts": conn.execute("SELECT COUNT(*) FROM ref_text_concepts").fetchone()[0],
             "curriculum_items": conn.execute("SELECT COUNT(*) FROM curriculum_items").fetchone()[0],
             "word_characters": conn.execute("SELECT COUNT(*) FROM word_characters").fetchone()[0],
             "concept_relations": conn.execute("SELECT COUNT(*) FROM concept_relations").fetchone()[0],
         }
         # Optimize FTS and compact DB before finalizing
         conn.execute("INSERT INTO lexemes_fts(lexemes_fts) VALUES('optimize')")
+        conn.execute("INSERT INTO grammar_fts(grammar_fts) VALUES('optimize')")
         conn.commit()
     finally:
         conn.close()

@@ -580,14 +580,17 @@ def test_dynamic_manifest_and_authenticated_dev_metadata(
     with TestClient(create_app()) as tc_prod:
         m_prod = tc_prod.get("/static/manifest.json").json()
         assert m_prod["theme_color"] == "#1e293b"
-        assert m_prod["icons"][0]["src"] == "/static/apple-touch-icon.png"
+        assert m_prod["icons"] == [
+            {"src": "/static/apple-touch-icon.png?v=2", "sizes": "180x180", "type": "image/png"}
+        ]
         prod_icon = tc_prod.get("/static/apple-touch-icon.png")
         assert prod_icon.status_code == 200
         assert prod_icon.headers["content-type"] == "image/png"
         assert tc_prod.get("/apple-touch-icon.png").content == prod_icon.content
+        assert tc_prod.get("/apple-touch-icon-precomposed.png").content == prod_icon.content
         prod_html = tc_prod.get("/").text
         assert 'content="zwpy"' in prod_html
-        assert 'href="/static/apple-touch-icon.png"' in prod_html
+        assert 'href="/static/apple-touch-icon.png?v=2"' in prod_html
 
     # Dev manifest & apple-touch-icon use red #b83b2a and auth/me hides dev_backend until authenticated
     monkeypatch.setenv("ZWPY_ENV", "dev")
@@ -596,7 +599,9 @@ def test_dynamic_manifest_and_authenticated_dev_metadata(
     with TestClient(create_app()) as tc_dev:
         m_dev = tc_dev.get("/static/manifest.json").json()
         assert m_dev["theme_color"] == "#b83b2a"
-        assert m_dev["icons"][0]["src"] == "/static/apple-touch-icon.png"
+        assert m_dev["icons"] == [
+            {"src": "/static/apple-touch-icon.png?v=2", "sizes": "180x180", "type": "image/png"}
+        ]
         dev_icon = tc_dev.get("/static/apple-touch-icon.png")
         assert dev_icon.status_code == 200
         assert dev_icon.content != prod_icon.content

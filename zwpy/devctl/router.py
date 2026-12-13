@@ -708,7 +708,12 @@ def create_router_app(
         resp = Response(content=upstream.content, status_code=upstream.status_code)
         for k, v in upstream.headers.multi_items():
             kl = k.lower()
-            if kl in _HOP_BY_HOP_HEADERS or kl in {"content-length", "content-encoding"}:
+            if kl in _HOP_BY_HOP_HEADERS or kl in {
+                "content-length",
+                "content-encoding",
+                "date",
+                "server",
+            }:
                 continue
             resp.headers.append(k, v)
         resp.headers["X-Zwpy-Dev-Backend"] = cfg.slug

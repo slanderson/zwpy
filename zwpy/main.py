@@ -29,8 +29,6 @@ def create_app() -> FastAPI:
         path = request.url.path
         if (
             path == "/"
-            or path == "/apple-touch-icon.png"
-            or path == "/static/apple-touch-icon.png"
             or path == "/static/styles.css"
             or path == "/static/manifest.json"
             or path.startswith("/static/js/")
@@ -63,10 +61,17 @@ def create_app() -> FastAPI:
         icon_path = STATIC_DIR / filename
         if not icon_path.exists():
             raise HTTPException(status_code=404, detail="Icon not found")
-        return FileResponse(icon_path, media_type="image/png")
+        return FileResponse(
+            icon_path,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=300"},
+        )
 
     @app.get("/static/apple-touch-icon.png", include_in_schema=False)
     @app.get("/apple-touch-icon.png", include_in_schema=False)
+    @app.get("/apple-touch-icon-precomposed.png", include_in_schema=False)
+    @app.get("/apple-touch-icon-180x180.png", include_in_schema=False)
+    @app.get("/favicon.ico", include_in_schema=False)
     def get_apple_touch_icon() -> FileResponse:
         return _apple_touch_icon_response()
 
@@ -76,37 +81,16 @@ def create_app() -> FastAPI:
 
         manifest_path = STATIC_DIR / "manifest.json"
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        icon_entry = {
+            "src": "/static/apple-touch-icon.png?v=2",
+            "sizes": "180x180",
+            "type": "image/png",
+        }
         if get_app_env() == "dev":
             data["name"] = "zwpy (dev) — Chinese Learning"
             data["short_name"] = "zwpy dev"
             data["theme_color"] = "#b83b2a"
-            data["icons"] = [
-                {
-                    "src": "/static/apple-touch-icon.png",
-                    "sizes": "180x180",
-                    "type": "image/png",
-                },
-                {
-                    "src": (
-                        "data:image/svg+xml,"
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"
-                        "<rect width='100' height='100' rx='22' fill='%23b83b2a'/>"
-                        "<text x='50' y='68' text-anchor='middle' font-size='56' "
-                        "fill='%23f7f5f0' font-family='sans-serif'>字</text></svg>"
-                    ),
-                    "sizes": "any",
-                    "type": "image/svg+xml",
-                },
-            ]
-        else:
-            data["icons"] = [
-                {
-                    "src": "/static/apple-touch-icon.png",
-                    "sizes": "180x180",
-                    "type": "image/png",
-                },
-                *data.get("icons", []),
-            ]
+        data["icons"] = [icon_entry]
         return JSONResponse(data, media_type="application/manifest+json")
 
     STATIC_DIR.mkdir(parents=True, exist_ok=True)

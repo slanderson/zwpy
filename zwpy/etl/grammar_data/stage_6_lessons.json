@@ -1,0 +1,1023 @@
+{
+  "stage": 6,
+  "lessons": {
+    "written-particles-suo-yu-er": {
+      "explanation_md": "These four classical-origin particles are the backbone of **formal and written modern Chinese** (news, essays, academic prose, and speeches). Recognizing how they differ from spoken grammar instantly makes formal reading and writing far clearer.\n\n- **`所` (`suǒ`) — Object Nominalizer**: Placed **right before a transitive verb** in `Subj + 所 + V + 的 (+ N)` to mean *'what Subj Vs / the N that Subj Vs'* (`我所知道的情况`, `他所写的文章`).\n- **`于` (`yú`) — Post-Verbal Preposition**: Attaches **after** a verb or adjective (`V/Adj + 于 + Time/Place/Target`), replacing spoken `在`, `到`, `给`, or `对` (`出生于北京`, `毕业于名校`, `有助于理解`).\n- **`而` (`ér`) — Versatile Formal Linker**: Connects two adjectives, verb phrases, or clauses—either **harmoniously** (*'and'*: `简单而有效`) or **contrastively** (*'yet / whereas'*: `华而不实`, `忙而不乱`). Let context tell you which!\n- **`与` (`yǔ`) & `同` (`tóng`) — Formal 'And / With'**: Written counterparts to `和` and `跟`. `与` links nouns or frames relationships (`机遇与挑战`, `与去年相比`); `同` works similarly as a formal coverb meaning *'with / alongside'* (`同各方合作`).",
+      "pitfalls": [
+        "Place 于 AFTER the verb (出生于苏州), NOT before it like spoken 在 (*于苏州出生 sounds archaic/wrong in standard prose).",
+        "所 can only point to the OBJECT of a transitive verb (他所提出的理论 'the theory he proposed'), never the subject/doer (*所提出理论的学者 is ungrammatical; drop 所).",
+        "与 and 同 only link noun phrases or serve as 'with' coverbs (政府与企业)—never use them to join two full clauses (*他来了，与我走了 is wrong; use 而)."
+      ],
+      "sentences": [
+        {
+          "text": "他所编写的那本教材条理清晰，深受年轻教师的欢迎。",
+          "pinyin": "tā suǒ biān xiě de nà běn jiào cái tiáo lǐ qīng xī, shēn shòu nián qīng jiào shī de huān yíng",
+          "en": "The textbook he compiled is clearly structured and warmly welcomed by young teachers.",
+          "highlight": "所|的",
+          "note": "所 precedes the transitive verb 编写 in a relative clause with 的 to spotlight the textbook as what he compiled.",
+          "secondary": [
+            "relative-clauses-de",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "这位著名建筑师出生于苏州，年轻时曾赴海外深造。",
+          "pinyin": "zhè wèi zhù míng jiàn zhù shī chū shēng yú sū zhōu, nián qīng shí céng fù hǎi wài shēn zào",
+          "en": "This renowned architect was born in Suzhou and went abroad for further study in his youth.",
+          "highlight": "于",
+          "note": "Formal 于 attaches directly after the verb 出生 to introduce the birthplace, replacing spoken 在.",
+          "secondary": [
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "这种教学方法简单而有效，非常适合初学者用来打基础。",
+          "pinyin": "zhè zhǒng jiào xué fāng fǎ jiǎn dān ér yǒu xiào, fēi cháng shì hé chū xué zhě yòng lái dǎ jī chǔ",
+          "en": "This teaching method is simple yet effective, making it ideal for beginners to build a foundation.",
+          "highlight": "而",
+          "note": "而 joins two complementary qualities (简单 and 有效) cleanly in semi-formal prose.",
+          "secondary": [
+            "affixes-modern-formal",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "有些城市一味追求高楼大厦，而忽视了社区绿地的建设。",
+          "pinyin": "yǒu xiē chéng shì yī wèi zhuī qiú gāo lóu dà shà, ér hū shì le shè qū lǜ dì de jiàn shè",
+          "en": "Some cities single-mindedly chase skyscrapers while neglecting the development of neighborhood green spaces.",
+          "highlight": "而",
+          "note": "Here 而 links two contrasting actions, adding a critical 'whereas / while' turn between clauses.",
+          "secondary": [
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "会议围绕城市发展与环境保护展开了讨论，并同专家团队交换了意见。",
+          "pinyin": "huì yì wéi rào chéng shì fā zhǎn yǔ huán jìng bǎo hù zhǎn kāi le tǎo lùn, bìng tóng zhuān jiā tuán duì jiāo huàn le yì jiàn",
+          "en": "The meeting centered on urban development and environmental protection, and exchanged views with the expert team.",
+          "highlight": "与|同",
+          "note": "Formal 与 pairs two noun concepts (城市发展 and 环境保护), while 同 functions as a formal coverb meaning 'with'.",
+          "secondary": [
+            "you-zucheng-etc",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "bei-gei-suo-passive": {
+      "explanation_md": "Mandarin passives split sharply by register at Stage 6—one intensely **colloquial**, the other distinctly **formal and literary**:\n\n- **Spoken Intensifying Passive (`被 / 叫 / 让 + Agent + 给 + V`)**: Inserting `给` before the verb adds **vivid colloquial punch**, often highlighting surprise, frustration, or helplessness (*'got completely...'*). Keep an explicit agent—even a generic `人` (`让人给骗了`).\n- **Written Literary Passive (`被 / 为 + Agent + 所 + V`)**: Used in essays, news, and formal speech (`为世人所知`, `被社会所接受`). Notice two key rules:\n  1. `为` is read **second tone `wéi`** (*'by'*), NOT `wèi` (*'for'*).\n  2. Unlike everyday `被` passives, `被 / 为……所……` **does not need `了` or a result complement**—the `所 + V` frame itself completes the predicate cleanly.",
+      "pitfalls": [
+        "Read 为 as wéi (2nd tone) in 为……所……, and keep it strictly for formal contexts—never say *我的伞为室友所拿错了 in casual chat.",
+        "With spoken 被/叫/让……给……, include an explicit agent (even generic 人): avoid *钱包被给偷了 without an agent.",
+        "Do not attach 了 directly after 所 + V in formal passives (*为大众所接受了 sounds awkward; drop 了)."
+      ],
+      "sentences": [
+        {
+          "text": "我放在冰箱里的那半个西瓜，不知什么时候被弟弟给吃光了。",
+          "pinyin": "wǒ fàng zài bīng xiāng lǐ de nà bàn gè xī guā, bù zhī shén me shí hou bèi dì di gěi chī guāng le",
+          "en": "The half watermelon I left in the fridge somehow got polished off by my little brother.",
+          "highlight": "被|给",
+          "note": "Adding colloquial 给 after the agent 弟弟 intensifies the speaker's mild exasperation over the eaten watermelon.",
+          "secondary": [
+            "bei-passive-core",
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "如果不是朋友及时提醒，我差点儿让那个推销员给忽悠了。",
+          "pinyin": "rú guǒ bù shì péng you jí shí tí xǐng, wǒ chà diǎnr ràng nà gè tuī xiāo yuán gěi hū you le",
+          "en": "If my friend hadn't reminded me in time, I would've almost been sweet-talked into buying by that salesperson.",
+          "highlight": "让|给",
+          "note": "Spoken 让……给…… pairs naturally with colloquial verb 忽悠 to emphasize a narrow escape from being misled.",
+          "secondary": [
+            "ruguo-yaoshi-if",
+            "bei-passive-core"
+          ]
+        },
+        {
+          "text": "许多传统手艺因为缺乏年轻传承人，正渐渐被现代社会所遗忘。",
+          "pinyin": "xǔ duō chuán tǒng shǒu yì yīn wèi quē fá nián qīng chuán chéng rén, zhèng jiàn jiàn bèi xiàn dài shè huì suǒ yí wàng",
+          "en": "Due to a lack of young inheritors, many traditional crafts are gradually being forgotten by modern society.",
+          "highlight": "被|所",
+          "note": "Semi-formal 被……所…… elevates the passive tone and ends cleanly on the bare disyllabic verb 遗忘 without 了.",
+          "secondary": [
+            "written-particles-suo-yu-er",
+            "zai-progressive"
+          ]
+        },
+        {
+          "text": "这位画家早年默默无闻，直到晚年他的作品才逐渐为世人所赏识。",
+          "pinyin": "zhè wèi huà jiā zǎo nián mò mò wú wén, zhí dào wǎn nián tā de zuò pǐn cái zhú jiàn wéi shì rén suǒ shǎng shí",
+          "en": "This painter was unknown in his early years; only in his later life did his works gradually win the world's appreciation.",
+          "highlight": "为|所",
+          "note": "Literary 为 (wéi)……所…… frames 世人 as the agent appreciating the painter's work in formal biographical prose.",
+          "secondary": [
+            "jiu-vs-cai",
+            "written-particles-suo-yu-er"
+          ]
+        },
+        {
+          "text": "任何违背行业规范、损害消费者利益的做法，都绝不能为市场所容忍。",
+          "pinyin": "rèn hé wéi bèi háng yè guī fàn, sǔn hài xiāo fèi zhě lì yì de zuò fǎ, dōu jué bù néng wéi shì chǎng suǒ róng rěn",
+          "en": "Any practice that violates industry standards and harms consumer interests can never be tolerated by the market.",
+          "highlight": "为|所",
+          "note": "Formal 为……所…… pairs with negated modal 绝不能 to deliver an authoritative policy-style judgment.",
+          "secondary": [
+            "mei-ge-renhe-dou",
+            "adverbs-neg-emphasis-genben-bing"
+          ]
+        }
+      ]
+    },
+    "budan-bu-faner": {
+      "explanation_md": "While `不但……，而且……` pushes further in the **same** direction, **`不但不 / 不但没(有)……，反而……`** flips expectations upside down: *'not only did it NOT do A, on the contrary it did the opposite B!'*\n\n- **Negation choice**: Use `不但不` (`不仅不` / `不光不`) for refusal, attitude, or general facts, and `不但没(有)` for unrealized past events.\n- **`反而` vs `反倒`**: Both mean *'on the contrary / instead'*, with `反倒` sounding slightly more conversational (`反倒还……`).\n- **Subject placement**: Same rule as `不但……而且……`—when both clauses share one subject, put it **before `不但`** (`他不但不道歉，反而怪别人`); when subjects differ, each subject sits **after** its connector.",
+      "pitfalls": [
+        "Do NOT pair negated 不但没 with 而且 when the second clause reverses expectation: say 雨不但没停，反而更大了, not *雨不但没停，而且更大了.",
+        "Never place a shared subject after 不但: say 价格不但没降，反而涨了, not *不但价格没降，反而涨了.",
+        "Keep 不 vs 没(有) accurate: use 不但没(有) for past/completed events (*雨不但不停 is wrong for a specific storm)."
+      ],
+      "sentences": [
+        {
+          "text": "这场春雨下了一整天，气温不但没回升，反而比昨天更低了。",
+          "pinyin": "zhè chǎng chūn yǔ xià le yī zhěng tiān, qì wēn bù dàn méi huí shēng, fǎn ér bǐ zuó tiān gèng dī le",
+          "en": "This spring rain poured all day; not only did the temperature fail to rise, it actually dropped lower than yesterday.",
+          "highlight": "不但没|反而",
+          "note": "Shared subject 气温 sits before 不但没, and 反而 introduces the counter-expected drop in temperature.",
+          "secondary": [
+            "bi-comparison-basic",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "被指出错误以后，他不但不虚心接受，反而找了一堆借口来推卸责任。",
+          "pinyin": "bèi zhǐ chū cuò wù yǐ hòu, tā bù dàn bù xū xīn jiē shòu, fǎn ér zhǎo le yī duī jiè kǒu lái tuī xiè zé rèn",
+          "en": "After his mistake was pointed out, not only did he refuse to accept it humbly, he instead made up a pile of excuses to shirk responsibility.",
+          "highlight": "不但不|反而",
+          "note": "不但不 highlights willful refusal rather than simple non-occurrence, escalating to 反而 with a contrasting reaction.",
+          "secondary": [
+            "bei-passive-core",
+            "de-shihou-when"
+          ]
+        },
+        {
+          "text": "这项新规实施后，交通拥堵不仅没有缓解，反而因为绕行变得更加严重。",
+          "pinyin": "zhè xiàng xīn guī shí shī hòu, jiāo tōng yōng dǔ bù jǐn méi yǒu huǎn jiě, fǎn ér yīn wèi rào xíng biàn de gèng jiā yán zhòng",
+          "en": "After this new regulation took effect, not only did traffic congestion not ease, it actually grew worse due to detours.",
+          "highlight": "不仅没有|反而",
+          "note": "Slightly more formal 不仅没有 pairs with 反而 to report an unintended policy backfire.",
+          "secondary": [
+            "complement-state-de",
+            "de-shihou-when"
+          ]
+        },
+        {
+          "text": "本来想靠节食减肥，结果体重不但没降下来，反倒还重了两斤。",
+          "pinyin": "běn lái xiǎng kào jié shí jiǎn féi, jié guǒ tǐ zhòng bù dàn méi jiàng xià lái, fǎn dào hái zhòng le liǎng jīn",
+          "en": "I originally hoped to lose weight by dieting, yet not only did my weight not come down, I actually gained a kilo instead.",
+          "highlight": "不但没|反倒",
+          "note": "Conversational 反倒 combines with 还 after 不但没 to underscore an ironic reverse outcome.",
+          "secondary": [
+            "adverbs-probing-daodi-jiujing",
+            "complement-dir-xiaqu-xialai"
+          ]
+        },
+        {
+          "text": "那场误会闹得很大，不但当事人没出面澄清，反而旁观者先在网上传开了谣言。",
+          "pinyin": "nà chǎng wù huì nào de hěn dà, bù dàn dāng shì rén méi chū miàn chéng qīng, fǎn ér páng guān zhě xiān zài wǎng shàng chuán kāi le yáo yán",
+          "en": "That misunderstanding blew up badly—not only did the people involved fail to step up and clarify, onlookers actually spread rumors online first.",
+          "highlight": "不但|没|反而",
+          "note": "Because the two clauses have different subjects (当事人 vs 旁观者), each subject follows its own connector.",
+          "secondary": [
+            "complement-state-de",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "lian-dou-geng": {
+      "explanation_md": "Stage 6 upgrades `连……都/也……` (*'even...'*) into a two-step **a fortiori argument**: if even an extreme baseline passes or fails, then **all the more so** (`更`, `更何况`, `更不用说`) for the next case.\n\n- **`连 + Extreme A + 都/也……，更 / 更何况 / 更不用说 + B`**:\n  - **Downward**: *'Even [capable/easy A] can't..., much less / let alone B.'* (`连专家都拿不准，更不用说新手了`)\n  - **Upward**: *'Even [distant/unlikely A] does..., how much more so B!'* (`连路人都愿意帮，更何况朋友呢？`)\n- **`不是……，还 / 还是……`**: Sets an unexpected or conceded baseline to emphasize that something **still** holds true or remains the real issue (*'It's not even A, yet still B'* or *'It's not that..., it's still that...'*).",
+      "pitfalls": [
+        "Always place the stronger extreme in the 连……都 clause and the more obvious consequence in the 更…… clause—reversing them breaks the logic.",
+        "更何况 ('how much more / let alone') often appears in rhetorical questions ending with 呢, whereas 更不用说 ('needless to say') works best in declarative statements.",
+        "With 不是……，还/还是……, do not confuse it with 不是……，而是…… (flat correction): 还/还是 preserves a conceded nuance ('even though not A, still B')."
+      ],
+      "sentences": [
+        {
+          "text": "这道压轴题连班上的数学尖子都算不出来，我更无从下手了。",
+          "pinyin": "zhè dào yā zhòu tí lián bān shàng de shù xué jiān zi dōu suàn bù chū lái, wǒ gèng wú cóng xià shǒu le",
+          "en": "Even the class math whiz couldn't solve this final problem, so I have even less idea where to begin.",
+          "highlight": "连|都|更",
+          "note": "连……都 establishes the strongest student failing as a baseline, making 更 ('all the more') in the second clause feel inevitable.",
+          "secondary": [
+            "lian-dou-even",
+            "complement-potential"
+          ]
+        },
+        {
+          "text": "这几年房价涨得太快，连市郊的房子也买不起，更不用说市中心了。",
+          "pinyin": "zhè jǐ nián fáng jià zhǎng de tài kuài, lián shì jiāo de fáng zi yě mǎi bù qǐ, gèng bù yòng shuō shì zhōng xīn le",
+          "en": "Housing prices have risen so fast in recent years that people can't even afford homes in the suburbs, let alone downtown.",
+          "highlight": "连|也|更不用说",
+          "note": "连……也…… sets up suburban housing as the lower bar, which 更不用说 extends effortlessly to downtown.",
+          "secondary": [
+            "lian-dou-even",
+            "complement-potential"
+          ]
+        },
+        {
+          "text": "连素不相识的路人都愿意帮忙，更何况是相交多年的老朋友呢？",
+          "pinyin": "lián sù bù xiāng shí de lù rén dōu yuàn yì bāng máng, gèng hé kuàng shì xiāng jiāo duō nián de lǎo péng you ne",
+          "en": "Even total strangers passing by are willing to help, to say nothing of old friends who have known each other for years!",
+          "highlight": "连|都|更何况",
+          "note": "An upward a fortiori step pairs 连……都 with rhetorical 更何况……呢 to argue from strangers to close friends.",
+          "secondary": [
+            "lian-dou-even",
+            "rhetorical-questions"
+          ]
+        },
+        {
+          "text": "今天既不是节假日，又不是周末，景区里的人还这么多！",
+          "pinyin": "jīn tiān jì bù shì jié jià rì, yòu bù shì zhōu mò, jǐng qū lǐ de rén hái zhè me duō",
+          "en": "Today is neither a public holiday nor even the weekend, yet there are still so many people in the scenic area!",
+          "highlight": "不是|还",
+          "note": "Negating expected peak times with 不是 sets up 还 to express surprise that the crowd is still so large.",
+          "secondary": [
+            "ji-you-both",
+            "zheme-name-demonstrative"
+          ]
+        },
+        {
+          "text": "不是大家不重视这个项目，还是现有的人手实在太紧张了。",
+          "pinyin": "bú shì dà jiā bù zhòng shì zhè gè xiàng mù, hái shì xiàn yǒu de rén shǒu shí zài tài jǐn zhāng le",
+          "en": "It's not that everyone isn't taking this project seriously; it's still that our current staffing is simply stretched too thin.",
+          "highlight": "不是|还是",
+          "note": "不是 rules out a mistaken assumption while 还是 points back to the stubborn underlying constraint.",
+          "secondary": [
+            "negation-bu-vs-mei"
+          ]
+        }
+      ]
+    },
+    "yaome-yaome": {
+      "explanation_md": "**`要么 + Option A，要么 + Option B`** expresses a **forced, decisive binary choice** with no middle ground (*'either A or B—pick one'*).\n\n- **Compare Mandarin's three 'either/or' pairs**:\n  - `或者……，或者……`: Open, relaxed suggestions (*'maybe A, maybe B'*).\n  - `不是……，就是……`: Observed habits or deductions (*'always either A or B'*).\n  - **`要么……，要么……`**: **Hard ultimatum or resolute decision** between mutually exclusive paths.\n- **Subject placement**: Put a shared subject **before** the first `要么` (`咱们要么坐高铁，要么坐飞机`); when two different people are choosing/acting, put each subject **after** `要么` (`要么你去，要么我去`).\n- **Emphatic variant**: `要么不 V，要 V 就……` (*'either don't do it at all, or if you do, go all the way'*).",
+      "pitfalls": [
+        "NEVER use 要么……要么…… inside a yes/no or choice question (*你要么喝茶要么喝咖啡吗？ is wrong; use 还是).",
+        "Do not use 要么……要么…… for casual, low-stakes possibilities like weekend hobbies—或者……或者…… sounds far more natural.",
+        "When both clauses share the same subject, keep it before the first 要么 rather than repeating it after each 要么."
+      ],
+      "sentences": [
+        {
+          "text": "时间已经来不及了，我们要么立刻打车过去，要么干脆改约明天。",
+          "pinyin": "shí jiān yǐ jīng lái bù jí le, wǒ men yào me lì kè dǎ chē guò qù, yào me gān cuì gǎi yuē míng tiān",
+          "en": "We're running out of time—either we grab a cab right now, or we just reschedule for tomorrow.",
+          "highlight": "要么|要么",
+          "note": "Shared subject 我们 precedes 要么……要么 to force an immediate binary decision under time pressure.",
+          "secondary": [
+            "laideji-shuobuding-yiban",
+            "adverbs-bijing-mingming-chadianr"
+          ]
+        },
+        {
+          "text": "这次汇报必须有个负责人，要么你上台主讲，要么我来统筹材料。",
+          "pinyin": "zhè cì huì bào bì xū yǒu gè fù zé rén, yào me nǐ shàng tái zhǔ jiǎng, yào me wǒ lái tǒng chóu cái liào",
+          "en": "This briefing has to have someone in charge—either you go up and present, or I'll coordinate the materials.",
+          "highlight": "要么|要么",
+          "note": "With two different agents (你 and 我), each subject follows its own 要么 to divide responsibilities cleanly.",
+          "secondary": [
+            "modals-yinggai-bixu-dei"
+          ]
+        },
+        {
+          "text": "我做事向来干脆，要么不做，要做就一定要做到最好。",
+          "pinyin": "wǒ zuò shì xiàng lái gān cuì, yào me bù zuò, yào zuò jiù yī dìng yào zuò dào zuì hǎo",
+          "en": "I've always been decisive about what I do—either I don't do it, or if I do, I make sure to do it best.",
+          "highlight": "要么|就",
+          "note": "The compressed frame 要么不V，要V就…… contrasts total refusal with all-out commitment.",
+          "secondary": [
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "面对这样的市场竞争，企业要么加快创新步伐，要么被行业淘汰。",
+          "pinyin": "miàn duì zhè yàng de shì chǎng jìng zhēng, qǐ yè yào me jiā kuài chuàng xīn bù fá, yào me bèi háng yè táo tài",
+          "en": "Facing market competition like this, companies either pick up the pace of innovation or get eliminated by the industry.",
+          "highlight": "要么|要么",
+          "note": "要么……要么…… sharpens a stark survival dilemma with zero middle ground.",
+          "secondary": [
+            "bei-passive-core"
+          ]
+        },
+        {
+          "text": "这笔预算只能保一个项目，要么投给研发部，要么用来开拓新市场。",
+          "pinyin": "zhè bǐ yù suàn zhǐ néng bǎo yī gè xiàng mù, yào me tóu gěi yán fā bù, yào me yòng lái kāi tuò xīn shì chǎng",
+          "en": "This budget can only cover one project—either invest it in R&D or use it to open up new markets.",
+          "highlight": "要么|要么",
+          "note": "The two mutually exclusive allocations follow 只能 to show only one option can be chosen.",
+          "secondary": [
+            "scope-zhi-guang-jin",
+            "serial-verbs"
+          ]
+        }
+      ]
+    },
+    "fanshi-dou": {
+      "explanation_md": "**`凡是 / 凡……，都 / 皆……`** expresses **universal scope without exception** (*'every single / any X whatsoever...'*)—an essential pattern for rules, policies, and sweeping generalizations.\n\n- **Everyday & Semi-Formal (`凡是 + Category，都 + Rule`)**: `凡是` can introduce a noun (`凡是会员`), a verb phrase (`凡是违反规定的`), or a whole clause. The main clause almost always needs `都` (or `全` / `一概`).\n- **Formal & Written (`凡 + Short Phrase，皆 / 均 + Predicate`)**: Dropping `是` leaves concise `凡`, which pairs naturally with literary **`皆`** (`jiē`, *'all'*) or **`均`** (`jūn`) in regulations, notices, and proverbs (`凡事皆有因果`, `凡入馆者，皆须登记`).",
+      "pitfalls": [
+        "NEVER omit 都 (or formal 皆 / 均) in the second clause: say 凡是报名的都能参加, not *凡是报名的能参加.",
+        "凡是 requires an open category or set, not a single specific person (*凡是小王说的话，我都信 is odd; say 小王说的每句话).",
+        "Match your register: don't mix casual 凡是 with literary 皆 (?凡是参加聚会的朋友，皆很高兴)—pair 凡是 with 都, and 凡 with 皆 or 均."
+      ],
+      "sentences": [
+        {
+          "text": "凡是提前在网上预约的观众，都可以走快速通道入馆参观。",
+          "pinyin": "fán shì tí qián zài wǎng shàng yù yuē de guān zhòng, dōu kě yǐ zǒu kuài sù tōng dào rù guǎn cān guān",
+          "en": "All visitors who book online in advance may enter the museum through the express lane.",
+          "highlight": "凡是|都",
+          "note": "凡是 defines the qualifying category (提前预约的观众) and pairs with mandatory 都 in the policy rule.",
+          "secondary": [
+            "relative-clauses-de",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "凡是涉及个人隐私的资料，公司内部都必须严格加密保存。",
+          "pinyin": "fán shì shè jí gè rén yǐn sī de zī liào, gōng sī nèi bù dōu bì xū yán gé jiā mì bǎo cún",
+          "en": "Any materials involving personal privacy must be strictly encrypted and stored internally by the company.",
+          "highlight": "凡是|都",
+          "note": "The topic noun phrase headed by 凡是 fronts the whole category before 都必须 states the universal obligation.",
+          "secondary": [
+            "modals-yinggai-bixu-dei"
+          ]
+        },
+        {
+          "text": "凡事皆有因果，只要踏实付出，时间总会给你满意的答案。",
+          "pinyin": "fán shì jiē yǒu yīn guǒ, zhǐ yào tā shí fù chū, shí jiān zǒng huì gěi nǐ mǎn yì de dá àn",
+          "en": "Everything has its cause and effect; as long as you put in solid effort, time will eventually give you a satisfying answer.",
+          "highlight": "凡|皆",
+          "note": "Compact 凡事 pairs with literary 皆 in a concise four-character maxim meaning 'everything without exception'.",
+          "secondary": [
+            "zhiyao-jiu"
+          ]
+        },
+        {
+          "text": "凡在活动期间消费满两百元者，皆可免费领取礼品一份。",
+          "pinyin": "fán zài huó dòng qī jiān xiāo fèi mǎn liǎng bǎi yuán zhě, jiē kě miǎn fèi lǐng qǔ lǐ pǐn yī fèn",
+          "en": "Anyone spending at least two hundred yuan during the promotion period is eligible to receive one complimentary gift.",
+          "highlight": "凡|皆",
+          "note": "Formal notice style uses monosyllabic 凡……者 together with 皆可 for crisp, official eligibility terms.",
+          "secondary": []
+        },
+        {
+          "text": "凡是读过这部长篇小说的人，几乎没有不被主人公的命运打动的。",
+          "pinyin": "fán shì dú guò zhè bù cháng piān xiǎo shuō de rén, jī hū méi yǒu bù bèi zhǔ rén gōng de mìng yùn dǎ dòng de",
+          "en": "Virtually everyone who has read this novel is moved by the protagonist's fate.",
+          "highlight": "凡是|没有不",
+          "note": "Instead of 都, double negation (没有不) fulfills the universal force of 凡是 with extra emotional weight.",
+          "secondary": [
+            "double-negation",
+            "bei-passive-core"
+          ]
+        }
+      ]
+    },
+    "bu-bu-contracted": {
+      "explanation_md": "Mandarin frequently compresses a **necessary condition** (*'won't V2 unless V1 / not until V1'*) into a tight **`不 + V1 + 不 + V2`** frame—dropping `如果` and `就` completely.\n\n- **Classic Idioms & Promises**: `不见不散` (*'won't leave until we meet'*), `不打不相识` (*'become friends after a clash'*).\n- **Productive Rules & General Truths**: `不完成任务不许下班`, `不亲自试试不知道`.\n- **Discovery Contrast (`不 + V + 不知道，一 + V + 吓一跳 / 才发现……`)**: Pairs a negative conditional with an `一……` realization to contrast ignorance before trying with shock or clarity afterward.",
+      "pitfalls": [
+        "Do NOT confuse verbal conditionals 不V1不V2 ('unless V1, not V2') with descriptive four-character adjectives like 不大不小 or 不慌不忙 ('neither A nor B').",
+        "Keep the required trigger first and the consequence second (不尝不知道, NEVER *不知道不尝).",
+        "In general truths and idioms, keep 不 even when referring to general experience (不查不知道); don't swap in *没查不知道."
+      ],
+      "sentences": [
+        {
+          "text": "咱们约好明天早上八点在公园南门集合，不见不散啊！",
+          "pinyin": "zán men yuē hǎo míng tiān zǎo shang bā diǎn zài gōng yuán nán mén jí hé, bù jiàn bú sàn a",
+          "en": "Let's meet at eight tomorrow morning at the south gate of the park—be there or be square!",
+          "highlight": "不见不散",
+          "note": "The fixed contraction 不见不散 literally packs 'unless we see each other, we won't disperse' into four syllables.",
+          "secondary": [
+            "dates-time-money",
+            "particle-a-la-ma"
+          ]
+        },
+        {
+          "text": "教练规定得非常严格，不完成今天的热身训练，谁也不许进场打球。",
+          "pinyin": "jiào liàn guī dìng de fēi cháng yán gé, bù wán chéng jīn tiān de rè shēn xùn liàn, shuí yě bù xǔ jìn chǎng dǎ qiú",
+          "en": "The coach sets strict rules: unless you finish today's warm-up drills, nobody is allowed onto the court to play.",
+          "highlight": "不|不",
+          "note": "Productive 不……不…… makes completing the warm-up an absolute prerequisite for stepping onto the court.",
+          "secondary": [
+            "wh-indefinite-universal",
+            "complement-state-de"
+          ]
+        },
+        {
+          "text": "这几个品牌的耳机看着差不多，不亲自戴上试听，根本不知道音质差距这么大。",
+          "pinyin": "zhè jǐ gè pǐn pái de ěr jī kàn zhe chà bù duō, bù qīn zì dài shàng shì tīng, gēn běn bù zhī dào yīn zhì chā jù zhè me dà",
+          "en": "These brands of headphones look similar; until you actually put them on and listen, you have no idea how huge the sound-quality gap is.",
+          "highlight": "不|不",
+          "note": "不亲自……根本不知道…… contracts 'unless you try them yourself, you won't realize...' without any conjunction.",
+          "secondary": [
+            "adverbs-neg-emphasis-genben-bing",
+            "zhe-continuous"
+          ]
+        },
+        {
+          "text": "平时觉得自己记性挺好，结果不查不知道，一查才发现今年忘办的事还真不少！",
+          "pinyin": "píng shí jué de zì jǐ jì xìng tǐng hǎo, jié guǒ bù chá bù zhī dào, yī chá cái fā xiàn jīn nián wàng bàn de shì hái zhēn bù shǎo",
+          "en": "Normally I think my memory is pretty good, but you don't know until you check—the moment I checked, I realized how many things I forgot to handle this year!",
+          "highlight": "不|不|一",
+          "note": "不查不知道 pairs directly with 一查才发现 to dramatize the sudden contrast between assumption and discovery.",
+          "secondary": [
+            "jiu-vs-cai"
+          ]
+        },
+        {
+          "text": "他俩刚进公司时经常因为方案起争执，没想到后来成了最好的搭档，真是“不打不相识”。",
+          "pinyin": "tā liǎ gāng jìn gōng sī shí jīng cháng yīn wèi fāng àn qǐ zhēng zhí, méi xiǎng dào hòu lái chéng le zuì hǎo de dā dàng, zhēn shì bù dǎ bù xiāng shí",
+          "en": "When the two of them first joined the company they often argued over proposals, yet they ended up becoming best partners—truly friends forged through friction.",
+          "highlight": "不打不相识",
+          "note": "The proverb 不打不相识 uses the 不……不…… conditional frame to mean 'without clashing first, you wouldn't truly know each other'.",
+          "secondary": [
+            "gang-vs-gangcai"
+          ]
+        }
+      ]
+    },
+    "shier-yishi": {
+      "explanation_md": "These structures serve as the **formal and literary** counterparts to everyday spoken `一会儿……一会儿……` and `就`:\n\n- **`时而……，时而……` / `一时……，一时……` (*'at times..., at times...'*)**:\n  - `时而` is polished and vivid, ideal for scenery, weather, music, or shifting moods in prose (`山路时而陡峭，时而平缓`).\n  - `一时……，一时……` spotlights **fickle, sudden, or impulsive changes** in emotion or behavior (`他一时激动，一时沉默`).\n- **`……便……` (`biàn`)**: Written/narrative twin of `就` (*'then / thereupon'*). Common in stories, biographies, and journalism after `一……`, `刚……`, or a completed clause (`话音刚落，全场便响起掌声`). Note that `便` **cannot** replace `就` in meanings like *'only'* (`就我一个人`) or `早就不` (`早已`).",
+      "pitfalls": [
+        "Pronounce 便 as biàn (4th tone) here, NOT pián (as in 便宜 piányi).",
+        "Do not mix spoken 一会儿 with literary 时而 in the same pair (*时而下雨，一会儿晴了 sounds jarring).",
+        "Never use 便 in casual imperatives or non-sequential uses of 就 (*他就便来了 or *房间里便我一个人 are ungrammatical)."
+      ],
+      "sentences": [
+        {
+          "text": "秋天的海面变化多端，海风时而轻柔拂面，时而卷起阵阵白色的浪花。",
+          "pinyin": "qiū tiān de hǎi miàn biàn huà duō duān, hǎi fēng shí ér qīng róu fú miàn, shí ér juǎn qǐ zhèn zhèn bái sè de làng huā",
+          "en": "The autumn sea is full of shifting moods: the sea breeze at times brushes gently across the face, and at times whips up crests of white foam.",
+          "highlight": "时而|时而",
+          "note": "Literary 时而……时而…… paints an alternating rhythm of calm and rough sea breezes in descriptive prose.",
+          "secondary": [
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "这位作家笔下的故事节奏紧凑，让读者时而屏息紧张，时而忍不住会心一笑。",
+          "pinyin": "zhè wèi zuò jiā bǐ xià de gù shi jié zòu jǐn còu, ràng dú zhě shí ér bǐng xī jǐn zhāng, shí ér rěn bù zhù huì xīn yī xiào",
+          "en": "The stories under this writer's pen are tightly paced, leaving readers at times holding their breath in suspense and at times smiling knowingly.",
+          "highlight": "时而|时而",
+          "note": "时而 alternates between two contrasting emotional reactions without sounding chatty like 一会儿.",
+          "secondary": [
+            "pivotal-sentences",
+            "complement-potential"
+          ]
+        },
+        {
+          "text": "面对突如其来的变故，他心里一时慌乱，一时又强迫自己保持镇定。",
+          "pinyin": "miàn duì tū rú qí lái de biàn gù, tā xīn lǐ yī shí huāng luàn, yī shí yòu qiǎng pò zì jǐ bǎo chí zhèn dìng",
+          "en": "Faced with the sudden turn of events, he felt panicked one moment, yet forced himself to stay composed the next.",
+          "highlight": "一时|一时",
+          "note": "一时……一时…… captures abrupt, unstable swings in mental state under sudden pressure.",
+          "secondary": [
+            "locative-position-words"
+          ]
+        },
+        {
+          "text": "老教授刚一走上讲台，原本嘈杂的阶梯教室便立刻安静了下来。",
+          "pinyin": "lǎo jiào shòu gāng yī zǒu shàng jiǎng tái, yuán běn cáo zá de jiē tī jiào shì biàn lì kè ān jìng le xià lái",
+          "en": "The moment the old professor stepped onto the podium, the previously noisy lecture hall immediately fell quiet.",
+          "highlight": "一|便",
+          "note": "Formal narrative 便 replaces spoken 就 after 刚一…… to mark an immediate, crisp consequence.",
+          "secondary": [
+            "yi-jiu-as-soon-as",
+            "complement-dir-xiaqu-xialai"
+          ]
+        },
+        {
+          "text": "她简单收拾好随身行李，告别了家人，第二天清晨便踏上了南下的列车。",
+          "pinyin": "tā jiǎn dān shōu shi hǎo suí shēn xíng li, gào bié le jiā rén, dì èr tiān qīng chén biàn tà shàng le nán xià de liè chē",
+          "en": "She packed her carry-on luggage, bade farewell to her family, and at dawn the next day boarded the southbound train.",
+          "highlight": "便",
+          "note": "便 smoothly links the timeline phrase 第二天清晨 to the next narrative action in written storytelling.",
+          "secondary": [
+            "complement-resultative",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "coverbs-yanzhe-ju-yin-chu": {
+      "explanation_md": "This group combines vivid **path/presence coverbs** with **monosyllabic written coverbs** ubiquitous in news and formal reports:\n\n- **`沿着` / `顺着` + Path (*'along / following'*)**: `沿着` traces a physical edge or line of thought (`沿着河岸`, `沿着这个思路`). `顺着` emphasizes going **with** a natural flow, slope, or clue (`顺着水流`, `顺着这条线索`).\n- **`当着 + Person (+ 的面)` (*'right in front of someone'*)**: Adds strong social weight (*'in front of everyone / to someone's face'*).\n- **Compact News & Formal Coverbs**:\n  - **`据` (`jù`)**: Short for `根据` (*'according to'*), followed by a source (`据报道`, `据统计`).\n  - **`因` (`yīn`)**: Short for `因为` (*'due to'*), taking a **noun or short phrase** (`因天气原因`, `因病缺席`).\n  - **`除……(以)外`**: Concise written form of `除了……(以)外` (`除周末外`).",
+      "pitfalls": [
+        "Use 当着……的面 (or 当着 + Person) for 'in front of someone'—never say *在大家的面说.",
+        "Written 据 and 因 take compact nouns or short report phrases (据统计, 因天气原因), not loose chatty clauses (*因今天起晚了，所以我迟到了).",
+        "Distinguish 沿着 (tracing any boundary in either direction) from 顺着 (following the natural flow/direction, e.g., 顺着楼梯下去 or 顺着线索)."
+      ],
+      "sentences": [
+        {
+          "text": "晚饭后，我们沿着湖边那条林荫小道慢慢散步，吹着微风聊了好久。",
+          "pinyin": "wǎn fàn hòu, wǒ men yán zhe hú biān nà tiáo lín yīn xiǎo dào màn màn sàn bù, chuī zhe wēi fēng liáo le hǎo jiǔ",
+          "en": "After dinner, we strolled slowly along the tree-lined path by the lake, chatting for a long time in the gentle breeze.",
+          "highlight": "沿着",
+          "note": "沿着 introduces the physical route (林荫小道) that the action 散步 follows.",
+          "secondary": [
+            "adj-reduplication",
+            "zhe-continuous"
+          ]
+        },
+        {
+          "text": "顺着这位老编辑提供的线索查下去，记者很快还原了整件事的来龙去脉。",
+          "pinyin": "shùn zhe zhè wèi lǎo biān jí tí gōng de xiàn suǒ chá xià qù, jì zhě hěn kuài huán yuán le zhěng jiàn shì de lái lóng qù mài",
+          "en": "Following the leads provided by this veteran editor, the reporter quickly pieced together the full story from start to finish.",
+          "highlight": "顺着",
+          "note": "Figurative 顺着 expresses following the logical trail of clues forward to uncover the truth.",
+          "secondary": [
+            "complement-dir-xiaqu-xialai",
+            "relative-clauses-de"
+          ]
+        },
+        {
+          "text": "据气象部门通报，多趟列车因持续强降雪天气而临时调整了发车时间。",
+          "pinyin": "jù qì xiàng bù mén tōng bào, duō tàng liè chē yīn chí xù qiáng jiàng xuě tiān qì ér lín shí tiáo zhěng le fā chē shí jiān",
+          "en": "According to a notice from the meteorological bureau, multiple trains temporarily adjusted their departure times due to persistent heavy snowfall.",
+          "highlight": "据|因",
+          "note": "Journalistic 据 cites the official source, while compact 因 pairs with a noun phrase (and 而) to state the cause.",
+          "secondary": [
+            "written-particles-suo-yu-er",
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "除极少数偏远山区外，该省绝大多数乡镇今年都已接通了高速网络。",
+          "pinyin": "chú jí shǎo shù piān yuǎn shān qū wài, gāi shěng jué dà duō shù xiāng zhèn jīn nián dōu yǐ jiē tōng le gāo sù wǎng luò",
+          "en": "Except for a tiny number of remote mountain areas, the vast majority of townships in the province have already been connected to high-speed internet this year.",
+          "highlight": "除|外",
+          "note": "Formal 除……外 trims spoken 除了……以外 down to crisp report style while marking an exception.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "当着这么多老前辈的面，他坦然承认了自己的失误，反而赢得了大家的尊重。",
+          "pinyin": "dāng zhe zhè me duō lǎo qián bèi de miàn, tā tǎn rán chéng rèn le zì jǐ de shī wù, fǎn ér yíng dé le dà jiā de zūn zhòng",
+          "en": "Right in front of so many senior colleagues, he candidly admitted his mistake and ended up earning everyone's respect instead.",
+          "highlight": "当着|的面",
+          "note": "当着……的面 spotlights the social pressure of making the admission openly before senior peers.",
+          "secondary": [
+            "raner-que-faner",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "modal-particles-bale-eryi": {
+      "explanation_md": "Sentence-final **`罢了`** (`bà le`) and **`而已`** (`ér yǐ`) mean *'nothing more than / merely / that's all'*. They are essential for **downplaying achievements, reassuring others, or dismissing exaggeration**.\n\n- **Typical Partners**: Almost always paired with a limiting adverb earlier in the clause: `只是`, `不过`, `只不过`, `无非` (*'nothing other than'*), or `也就` (*'only around'*).\n- **Nuance & Register**:\n  - **`而已`**: Neutral, matter-of-fact, works in both **polite speech and formal writing** (`我只是实话实说而已`).\n  - **`罢了`**: Slightly more **colloquial, dismissive, or resigned**—often implies *'no big deal / don't overthink it'* (`不过是开个玩笑罢了`).\n  - **`无非`**: Strips away complexity to point out a plain motive (`他无非是想省点儿钱罢了`).",
+      "pitfalls": [
+        "Always place 罢了 and 而已 at the very END of the clause—never before the verb (*我而已说了两句 is ungrammatical).",
+        "Never stack 罢了 and 而已 together (*只不过是误会罢了而已), and never add 了 after 而已 (*而已了).",
+        "Pronounce 罢了 with a neutral-tone le (bà le), NOT bà liǎo."
+      ],
+      "sentences": [
+        {
+          "text": "我只是顺手帮了个小忙而已，你实在不用这么客气地专门来道谢。",
+          "pinyin": "wǒ zhǐ shì shùn shǒu bāng le gè xiǎo máng ér yǐ, nǐ shí zài bù yòng zhè me kè qi de zhuān mén lái dào xiè",
+          "en": "I only lent a small hand in passing—there's really no need for you to be so polite and come thank me specially.",
+          "highlight": "只是|而已",
+          "note": "只是……而已 politely minimizes the favor to put the listener at ease.",
+          "secondary": [
+            "scope-zhi-guang-jin",
+            "de-adverbial-manner"
+          ]
+        },
+        {
+          "text": "眼前的挫折只不过是成长路上的一次小考验而已，挺过去就好了。",
+          "pinyin": "yǎn qián de cuò zhé zhǐ bù guò shì chéng zhǎng lù shàng de yī cì xiǎo kǎo yàn ér yǐ, tǐng guò qù jiù hǎo le",
+          "en": "The setback in front of you is merely a small test on the road to growing up—hang in there and you'll be fine.",
+          "highlight": "只不过|而已",
+          "note": "只不过……而已 frames the difficulty as temporary and minor rather than overwhelming.",
+          "secondary": [
+            "complement-directional-compound"
+          ]
+        },
+        {
+          "text": "别把那些网上的传言太当真，大家不过是茶余饭后随便聊聊罢了。",
+          "pinyin": "bié bǎ nà xiē wǎng shàng de chuán yán tài dàng zhēn, dà jiā bù guò shì chá yú fàn hòu suí biàn liáo liao bà le",
+          "en": "Don't take those online rumors too seriously—people are just casually chatting over tea after dinner, that's all.",
+          "highlight": "不过|罢了",
+          "note": "不过……罢了 gives a breezy, dismissive tone to wave away idle gossip.",
+          "secondary": [
+            "ba-construction-core",
+            "imperative-bie-buyao"
+          ]
+        },
+        {
+          "text": "她绕了那么大一个弯子，无非是想让我主动替她分担那项工作罢了。",
+          "pinyin": "tā rào le nà me dà yī gè wān zi, wú fēi shì xiǎng ràng wǒ zhǔ dòng tì tā fēn dān nà xiàng gōng zuò bà le",
+          "en": "She beat around the bush for so long for no other reason than wanting me to volunteer to share that workload for her.",
+          "highlight": "无非|罢了",
+          "note": "无非……罢了 cuts straight through excuses to expose the simple underlying motive.",
+          "secondary": [
+            "pivotal-sentences",
+            "coverbs-genju-yiju-ping"
+          ]
+        },
+        {
+          "text": "他看起来每天忙忙碌碌的，其实真正算得上核心任务的，也就两三件而已。",
+          "pinyin": "tā kàn qǐ lái měi tiān máng máng lù lù de, qí shí zhēn zhèng suàn de shàng hé xīn rèn wu de, yě jiù liǎng sān jiàn ér yǐ",
+          "en": "He looks super busy every day, yet the tasks that truly count as core work are really only two or three at most.",
+          "highlight": "也就|而已",
+          "note": "也就……而已 downplays the actual number of core tasks in contrast to appearances.",
+          "secondary": [
+            "kanqilai-kanshangqu",
+            "adj-reduplication"
+          ]
+        }
+      ]
+    },
+    "adverbs-pianpian-haoburongyi": {
+      "explanation_md": "Five high-frequency native expressions for **exasperation, hard-won effort, soft criticism, and conversational pivots**:\n\n- **`偏` / `偏偏` (*'contrarily / of all times'*)**: Expresses willful defiance (`叫他别去，他偏去`) or maddening bad luck (`平时不堵，偏偏赶时间堵车`).\n- **`好不容易` = `好容易` (*'with great difficulty'*)**: **Watch out!** Both mean **hard, NOT easy**—`不` can drop out without changing the meaning! Pair with `才` (`好不容易才找到`).\n- **`不怎么 + Adj/V` vs `不怎么样`**: `不怎么` softens negation (*'not particularly'*: `不怎么累`); standalone predicate `不怎么样` means *'pretty mediocre / nothing special'* (`水平不怎么样`).\n- **`算了`**: *'Forget it / let it go'*—drops an argument or accepts a compromise.\n- **`就是说` (`也就是说`)**: *'In other words / meaning that...'*—spells out the practical implication.",
+      "pitfalls": [
+        "好容易 means the EXACT same thing as 好不容易 ('with great difficulty'), NEVER 'very easy'—and pair it with 才, not 就 (*好不容易就买到了 is wrong).",
+        "不怎么 modifies an adjective or verb (这菜不怎么辣), whereas 不怎么样 acts as the full predicate by itself (这菜不怎么样, NEVER *这菜不怎么样辣).",
+        "Do not confuse 偏偏 ('perversely / as bad luck would have it') with neutral contrast 反而 ('on the contrary')."
+      ],
+      "sentences": [
+        {
+          "text": "大家都劝他先别急着辞职，可他偏偏不听，结果现在找工作处处碰壁。",
+          "pinyin": "dà jiā dōu quàn tā xiān bié jí zhe cí zhí, kě tā piān piān bù tīng, jié guǒ xiàn zài zhǎo gōng zuò chù chù pèng bì",
+          "en": "Everyone advised him not to rush into quitting, yet he stubbornly wouldn't listen, and now he's hitting walls everywhere job-hunting.",
+          "highlight": "偏偏",
+          "note": "偏偏 captures the speaker's exasperation at his willful refusal to follow everyone's advice.",
+          "secondary": [
+            "imperative-bie-buyao"
+          ]
+        },
+        {
+          "text": "我们排了两个多小时的队，好不容易才买到这几张限量版展会的门票。",
+          "pinyin": "wǒ men pái le liǎng gè duō xiǎo shí de duì, hǎo bù róng yì cái mǎi dào zhè jǐ zhāng xiàn liàng bǎn zhǎn huì de mén piào",
+          "en": "We stood in line for over two hours and only just managed to get these limited-edition exhibition tickets.",
+          "highlight": "好不容易|才",
+          "note": "好不容易 pairs with 才 to stress how hard-won the tickets were after a long wait.",
+          "secondary": [
+            "jiu-vs-cai",
+            "complement-duration"
+          ]
+        },
+        {
+          "text": "那家网红餐厅的环境其实不怎么样，菜的味道也并不怎么惊艳。",
+          "pinyin": "nà jiā wǎng hóng cān tīng de huán jìng qí shí bù zěn me yàng, cài de wèi dào yě bìng bù zěn me jīng yàn",
+          "en": "The ambiance at that hyped restaurant is actually pretty mediocre, and the food isn't particularly impressive either.",
+          "highlight": "不怎么样|不怎么",
+          "note": "Standalone 不怎么样 evaluates the ambiance as so-so, while 不怎么 softens the negation before the adjective 惊艳.",
+          "secondary": [
+            "adverbs-probing-daodi-jiujing",
+            "adverbs-neg-emphasis-genben-bing"
+          ]
+        },
+        {
+          "text": "算了，既然大家的时间怎么都凑不到一块儿，这次聚餐就改到下个月再约吧。",
+          "pinyin": "suàn le, jì rán dà jiā de shí jiān zěn me dōu còu bù dào yī kuàir, zhè cì jù cān jiù gǎi dào xià gè yuè zài yuē ba",
+          "en": "Forget it—since nobody's schedules can line up anyway, let's push this get-together to next month.",
+          "highlight": "算了",
+          "note": "Sentence-initial 算了 signals giving up on forcing the original schedule and moving on calmly.",
+          "secondary": [
+            "jiran-jiu",
+            "complement-potential"
+          ]
+        },
+        {
+          "text": "新规定要求下个月起取消纸质发票，就是说以后报销全都要用电子版了。",
+          "pinyin": "xīn guī dìng yāo qiú xià gè yuè qǐ qǔ xiāo zhǐ zhì fā piào, jiù shì shuō yǐ hòu bào xiāo quán dōu yào yòng diàn zǐ bǎn le",
+          "en": "The new rule requires phasing out paper receipts starting next month—meaning from now on, all reimbursements will have to use electronic ones.",
+          "highlight": "就是说",
+          "note": "就是说 bridges a formal rule statement to its concrete everyday takeaway.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "modals-xiang-yao"
+          ]
+        }
+      ]
+    },
+    "affixes-modern-formal": {
+      "explanation_md": "Modern Chinese news, tech, and academic vocabulary grows rapidly through **productive semi-prefixes and semi-suffixes**—knowing them lets you decode hundreds of unfamiliar compounds on sight:\n\n- **Semi-Prefixes**:\n  - **`超-`** (*'super- / ultra- / over-'*): `超大`, `超长`, `超标`\n  - **`反-`** (*'anti- / counter-'*): `反常`, `反思`, `反诈` (*'anti-fraud'*)\n  - **`无-`** (*'-less / non- / un-'*): `无线`, `无偿`, `无障碍`\n  - **`准-`** (*'quasi- / nearly / soon-to-be'*): `准一线城市`, `准毕业生`, `准妈妈`\n- **Semi-Suffixes**:\n  - **`-化`** (*'-ize / -ization'*): `数字化`, `现代化`, `简化`\n  - **`-式`** (*'-style / -type'*): `一站式`, `中国式`, `开放式`\n  - **`-型`** (*'-type / -model / -oriented'*): `新型`, `实用型`, `节能型`\n  - **`-性`** (*'-ness / -ity'*): `灵活性`, `重要性`, `安全性`",
+      "pitfalls": [
+        "Do not coin words blindly by translating English -ize or -ity: 合理化 and 安全性 are standard, whereas *好吃化 or *高兴性 do not exist.",
+        "Distinguish prefix 准- meaning 'quasi-/soon-to-be' (准大学生 'incoming freshman') from 准 meaning 'accurate/on time' (准时, 准确).",
+        "Words ending in -性 (灵活性) are abstract nouns or modifiers, not verbs; pair them with verbs like 提高, 具有, or 缺乏."
+      ],
+      "sentences": [
+        {
+          "text": "随着办公流程的全面数字化，团队跨部门协作的灵活性和效率都显著提高了。",
+          "pinyin": "suí zhe bàn gōng liú chéng de quán miàn shù zì huà, tuán duì kuà bù mén xié zuò de líng huó xìng hé xiào lǜ dōu xiǎn zhù tí gāo le",
+          "en": "With the full digitization of office workflows, both the flexibility and efficiency of cross-department collaboration have improved markedly.",
+          "highlight": "数字化|灵活性",
+          "note": "-化 turns 数字 into a process noun ('digitization'), while -性 turns 灵活 into an abstract noun ('flexibility').",
+          "secondary": [
+            "suizhe-along-with",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "这家社区医院推出了“一站式”预约服务，让实用型智能设备真正方便了老年人。",
+          "pinyin": "zhè jiā shè qū yī yuàn tuī chū le yī zhàn shì yù yuē fú wù, ràng shí yòng xíng zhì néng shè bèi zhēn zhèng fāng biàn le lǎo nián rén",
+          "en": "This community clinic launched a 'one-stop' appointment service, making practical-model smart devices genuinely convenient for seniors.",
+          "highlight": "一站式|实用型",
+          "note": "-式 forms a service-style modifier (一站式 'one-stop'), and -型 classifies a product category (实用型 'practical-type').",
+          "secondary": [
+            "pivotal-sentences",
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "这款新上市的便携电脑不仅拥有超长续航能力，还支持高速无线快充。",
+          "pinyin": "zhè kuǎn xīn shàng shì de biàn xié diàn nǎo bù jǐn yōng yǒu chāo cháng xù háng néng lì, hái zhī chí gāo sù wú xiàn kuài chōng",
+          "en": "This newly launched portable laptop not only boasts ultra-long battery life, it also supports high-speed wireless fast charging.",
+          "highlight": "超|无线",
+          "note": "Semi-prefixes 超- ('ultra-') and 无- ('-less') build concise tech specs: 超长 ('ultra-long') and 无线 ('wireless').",
+          "secondary": [
+            "budan-erqie",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "最近社区开展的反诈宣传活动很接地气，帮不少老人识破了虚假投资陷阱。",
+          "pinyin": "zuì jìn shè qū kāi zhǎn de fǎn zhà xuān chuán huó dòng hěn jiē dì qì, bāng bù shǎo lǎo rén shí pò le xū jiǎ tóu zī xiàn jǐng",
+          "en": "The anti-fraud awareness campaign recently held in the neighborhood is very down-to-earth and helped many seniors spot fake investment traps.",
+          "highlight": "反",
+          "note": "Prefix 反- ('anti-') combines compactly with 诈 ('fraud') to form a modern public-safety term.",
+          "secondary": [
+            "relative-clauses-de",
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "这几年，越来越多的准毕业生选择前往极具活力的准一线城市寻找发展机会。",
+          "pinyin": "zhè jǐ nián, yuè lái yuè duō de zhǔn bì yè shēng xuǎn zé qián wǎng jí jù huó lì de zhǔn yī xiàn chéng shì xún zhǎo fā zhǎn jī huì",
+          "en": "In recent years, more and more soon-to-be graduates are choosing to head to vibrant near-tier-one cities in search of career opportunities.",
+          "highlight": "准|准",
+          "note": "准- means both 'soon-to-be' (准毕业生) and 'nearly / quasi-' (准一线城市) in contemporary social reporting.",
+          "secondary": [
+            "yuelaiyue",
+            "relative-clauses-de"
+          ]
+        }
+      ]
+    },
+    "num-adj-mw-and-distributive": {
+      "explanation_md": "Normally Mandarin blocks adjectives between a number and a measure word (`*一新的本书`). Stage 6 covers a vivid exception plus two expressive distributive frames:\n\n- **`一 + 大 / 小 / 满 / 整 + MW`**: Only these **four** size/fullness adjectives (`大`, `小`, `满`, `整`) can slip directly before a measure word to emphasize scale or volume (`一大碗`, `几小块`, `一满杯`, `一整天`).\n- **`A 一 MW，B 一 MW` (`你一句，我一句`)**: Pairs two actors or items to depict **lively back-and-forth participation** or step-by-step sharing.\n- **`东一 A，西一 A` (`东一句，西一句`)**: Depicts **scattered, disorganized, or piecemeal** actions (*'here a bit, there a bit'*).",
+      "pitfalls": [
+        "ONLY 大, 小, 满, and 整 can sit between a number and a measure word (一大杯, 一整年)—NEVER insert other adjectives (*一红件衣服 or *一好本子 is ungrammatical).",
+        "In paired frames like 你一句，我一句 or 东一块，西一块, keep the two halves parallel in structure and measure word.",
+        "When modifying a noun with 一大/小+MW, you generally omit 的 (一大碗面, not *一大碗的面)."
+      ],
+      "sentences": [
+        {
+          "text": "跑完五公里回来，他一口气喝了一大杯温水，又吃了几小块水果。",
+          "pinyin": "pǎo wán wǔ gōng lǐ huí lái, tā yī kǒu qì hē le yī dà bēi wēn shuǐ, yòu chī le jǐ xiǎo kuài shuǐ guǒ",
+          "en": "Back from running five kilometers, he downed a big glass of warm water in one breath and ate a few small pieces of fruit.",
+          "highlight": "一大杯|小块",
+          "note": "大 and 小 slot directly before the measure words 杯 and 块 to make the portions feel vivid and concrete.",
+          "secondary": [
+            "borrowed-measure-words",
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "为了把这套系统彻底调试稳定，工程师们在机房里足足待了一整天。",
+          "pinyin": "wèi le bǎ zhè tào xì tǒng chè dǐ tiáo shì wěn dìng, gōng chéng shī men zài jī fáng lǐ zú zú dāi le yī zhěng tiān",
+          "en": "To get the system completely debugged and stable, the engineers stayed in the server room for a whole full day.",
+          "highlight": "一整天",
+          "note": "整 inserts between 一 and 天 to emphasize an unbroken, exhausting full day.",
+          "secondary": [
+            "weile-purpose",
+            "ba-construction-core"
+          ]
+        },
+        {
+          "text": "奶奶怕孙子在火车上饿着，临走前硬是往他包里塞了一满袋零食。",
+          "pinyin": "nǎi nai pà sūn zi zài huǒ chē shàng è zhe, lín zǒu qián yìng shì wǎng tā bāo lǐ sāi le yī mǎn dài líng shí",
+          "en": "Worried her grandson might get hungry on the train, Grandma insisted on stuffing a whole full bag of snacks into his backpack before he left.",
+          "highlight": "一满袋",
+          "note": "满 slips between 一 and container classifier 袋 to picture the bag stuffed to the brim.",
+          "secondary": [
+            "coverbs-direction-li-wang-xiang",
+            "zhe-continuous"
+          ]
+        },
+        {
+          "text": "聚餐时大家围坐在一起，你一句我一句地聊起当年上学时的趣事，气氛热闹极了。",
+          "pinyin": "jù cān shí dà jiā wéi zuò zài yī qǐ, nǐ yī jù wǒ yī jù de liáo qǐ dāng nián shàng xué shí de qù shì, qì fēn rè nào jí le",
+          "en": "Sitting around together at dinner, everyone chimed in one after another chatting about funny school-day memories, making the atmosphere super lively.",
+          "highlight": "你一句我一句",
+          "note": "你一句我一句 works adverbially with 地 to capture overlapping, enthusiastic group conversation.",
+          "secondary": [
+            "de-adverbial-manner",
+            "complement-degree-extreme"
+          ]
+        },
+        {
+          "text": "他发言前没列提纲，讲起来东一句西一句的，台下的听众都听糊涂了。",
+          "pinyin": "tā fā yán qián méi liè tí gāng, jiǎng qǐ lái dōng yī jù xī yī jù de, tái xià de tīng zhòng dōu tīng hú tu le",
+          "en": "He didn't make an outline before speaking, so his talk jumped all over the place, leaving the audience completely confused.",
+          "highlight": "东一句西一句",
+          "note": "东一句西一句 vividly characterizes rambling, disorganized remarks jumping from point to point.",
+          "secondary": [
+            "complement-dir-qilai",
+            "complement-resultative"
+          ]
+        }
+      ]
+    },
+    "sui-compact-concession": {
+      "explanation_md": "Stage 6 contrasts two register-marked variations of everyday `虽然……，但是……`:\n\n- **Compact Written `虽……，但 / 却 / 仍……`**: Drops `然` to create **tight, rhythmic prose** ideal for journalism, reviews, and concise summaries (`价格虽高，质量却好`, `人数虽少，效率颇高`). The first clause should stay short and punchy.\n- **Conversational `虽说……，但是 / 不过 / 还是……`**: Literally *'admittedly / even though it's said that...'*, used in **spoken Mandarin** to acknowledge a common point before pivoting to a practical caveat (`虽说有点儿远，不过风景真不错`).",
+      "pitfalls": [
+        "Keep the clause after monosyllabic 虽 brief and crisp (规模虽小); for long, chatty clauses, use full 虽然 instead.",
+        "Like 虽然, both 虽 and 虽说 still require a contrast marker (但, 但是, 不过, 却, 仍, or 还是) in the second clause.",
+        "Avoid mixing registers: pair spoken 虽说 with 不过/但/还是 rather than literary 仍 (?虽说他忙，仍天天锻炼)."
+      ],
+      "sentences": [
+        {
+          "text": "这款软件界面虽简洁，但功能十分强大，几乎能满足日常剪辑的所有需求。",
+          "pinyin": "zhè kuǎn ruǎn jiàn jiè miàn suī jiǎn jié, dàn gōng néng shí fēn qiáng dà, jī hū néng mǎn zú rì cháng jiǎn jí de suǒ yǒu xū qiú",
+          "en": "Though this software's interface is minimalist, its features are remarkably powerful and meet nearly all daily editing needs.",
+          "highlight": "虽|但",
+          "note": "Compact 虽……但…… condenses concession into a brisk, product-review rhythm.",
+          "secondary": [
+            "adverbs-stance-b2"
+          ]
+        },
+        {
+          "text": "两人相隔万里，平时联系虽少，彼此间那份深厚的默契却从未改变。",
+          "pinyin": "liǎng rén xiāng gé wàn lǐ, píng shí lián xì suī shǎo, bǐ cǐ jiān nà fèn shēn hòu de mò qì què cóng wèi gǎi biàn",
+          "en": "Separated by ten thousand miles, though they rarely stay in touch day-to-day, the deep rapport between them has never changed.",
+          "highlight": "虽|却",
+          "note": "Short clause 联系虽少 pairs with adverb 却 in the main clause for lyrical emotional contrast.",
+          "secondary": [
+            "raner-que-faner",
+            "written-zhi-classical-glues"
+          ]
+        },
+        {
+          "text": "受原材料涨价影响，该厂成本压力虽有所上升，整体利润仍保持稳健增长。",
+          "pinyin": "shòu yuán cái liào zhǎng jià yǐng xiǎng, gāi chǎng chéng běn yā lì suī yǒu suǒ shàng shēng, zhěng tǐ lì rùn réng bǎo chí wěn jiàn zēng zhǎng",
+          "en": "Affected by rising raw-material prices, although the plant's cost pressure rose somewhat, overall profits still maintained steady growth.",
+          "highlight": "虽|仍",
+          "note": "Business-report style pairs 虽 with 仍 ('still') to show resilience despite pressure.",
+          "secondary": []
+        },
+        {
+          "text": "虽说老城区这边的巷子窄了点儿，不过邻里之间特别热心，住着很有烟火气。",
+          "pinyin": "suī shuō lǎo chéng qū zhè biān de xiàng zi zhǎi le diǎnr, bù guò lín lǐ zhī jiān tè bié rè xīn, zhù zhe hěn yǒu yān huǒ qì",
+          "en": "Admittedly the alleys over here in the old town are a bit narrow, though the neighbors are super warmhearted and living here feels lively and homey.",
+          "highlight": "虽说|不过",
+          "note": "Spoken 虽说 concedes a minor downside before 不过 introduces the neighborhood's warm appeal.",
+          "secondary": [
+            "suiran-danshi",
+            "zhe-continuous"
+          ]
+        },
+        {
+          "text": "虽说现在网上购物什么都能买到，但过年办年货，大家还是喜欢去热闹的集市逛逛。",
+          "pinyin": "suī shuō xiàn zài wǎng shàng gòu wù shén me dōu néng mǎi dào, dàn guò nián bàn nián huò, dà jiā hái shì xǐ huan qù rè nao de jí shì guàng guang",
+          "en": "Even though you can buy anything online nowadays, when shopping for New Year goods, people still like strolling through bustling street markets.",
+          "highlight": "虽说|但|还是",
+          "note": "虽说 acknowledges modern convenience before 但……还是…… highlights enduring cultural preference.",
+          "secondary": [
+            "wh-indefinite-universal",
+            "yixia-brief-action"
+          ]
+        }
+      ]
+    },
+    "four-char-frames-stage6": {
+      "explanation_md": "Four productive Stage 6 **four-character templates (`四字格`)** that add idiomatic precision across spoken and written registers:\n\n- **`无 A 无 B`** (*'completely without A or B'*): Formal/descriptive frame for total absence (`无忧无虑`, `无影无踪`, `无法无天`).\n- **`或 A 或 B`** (*'to some extent / one or the other'*): Pairs opposites or ranges to hedge or generalize (`或多或少`, `或早或晚`).\n- **`A 这 A 那`** (*'doing A to this and that'*): **Colloquial and critical**—captures nitpicking, fussing, or meddling (`挑这挑那`, `问这问那`, `管这管那`).\n- **`左 A 右 B`** (*'back and forth / every which way'*): Depicts mental vacillation or repeated effort (`左思右想`, `左顾右盼`, `左等右等`).",
+      "pitfalls": [
+        "A这A那 (挑这挑那) is strictly colloquial and mildly exasperated—avoid it in formal reports.",
+        "Do not mix up literary 无A无B with colloquial 没A没B: *没忧没虑 and *无完无了 are not valid expressions.",
+        "或A或B functions as an adverbial or modifier (或多或少有些影响), not as a main clause conjunction like 要么……要么……."
+      ],
+      "sentences": [
+        {
+          "text": "每当看到孩子们在草地上无忧无虑地奔跑嬉戏，大人们工作的疲惫仿佛都消散了。",
+          "pinyin": "měi dāng kàn dào hái zi men zài cǎo dì shàng wú yōu wú lǜ de bēn pǎo xī xì, dà rén men gōng zuò de pí bèi fǎng fú dōu xiāo sàn le",
+          "en": "Whenever they see children running and playing carefree on the grass, the adults' work fatigue seems to melt away.",
+          "highlight": "无忧无虑",
+          "note": "无忧无虑 ('without worry or care') uses 无A无B as a vivid manner modifier with 地.",
+          "secondary": [
+            "mei-ge-renhe-dou",
+            "de-adverbial-manner"
+          ]
+        },
+        {
+          "text": "那只流浪猫刚听见一点儿动静，一溜烟就钻进灌木丛里，消失得无影无踪。",
+          "pinyin": "nà zhī liú làng māo gāng tīng jiàn yī diǎnr dòng jìng, yī liù yān jiù zuān jìn guàn mù cóng lǐ, xiāo shī de wú yǐng wú zōng",
+          "en": "The stray cat had barely heard a faint noise when it darted into the bushes in a flash and vanished without a trace.",
+          "highlight": "无影无踪",
+          "note": "无影无踪 ('no shadow, no trace') serves as a degree/state complement after 消失得.",
+          "secondary": [
+            "gang-vs-gangcai",
+            "complement-state-de"
+          ]
+        },
+        {
+          "text": "长期在高压环境下工作，人的睡眠质量或多或少都会受到一些影响。",
+          "pinyin": "cháng qī zài gāo yā huán jìng xià gōng zuò, rén de shuì mián zhì liàng huò duō huò shǎo dōu huì shòu dào yī xiē yǐng xiǎng",
+          "en": "Working long-term in a high-pressure environment will more or less affect one's sleep quality to some degree.",
+          "highlight": "或多或少",
+          "note": "或多或少 pairs opposites 多 and 少 to hedge 'to some extent, whether a lot or a little'.",
+          "secondary": [
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "朋友好心请你免费体验新店，你就别再挑这挑那的了，大方夸两句吧。",
+          "pinyin": "péng you hǎo xīn qǐng nǐ miǎn fèi tǐ yàn xīn diàn, nǐ jiù bié zài tiāo zhè tiāo nà de le, dà fāng kuā liǎng jù ba",
+          "en": "Your friend kindly invited you to try the new shop for free—stop nitpicking this and that and just pay a gracious compliment or two.",
+          "highlight": "挑这挑那",
+          "note": "Colloquial 挑这挑那 critiques fussy fault-finding across everything in sight.",
+          "secondary": [
+            "imperative-bie-buyao",
+            "pivotal-sentences"
+          ]
+        },
+        {
+          "text": "他对着那份外地高薪聘书左思右想了整整一周，最终还是决定留下来照顾父母。",
+          "pinyin": "tā duì zhe nà fèn wài dì gāo xīn pìn shū zuǒ sī yòu xiǎng le zhěng zhěng yī zhōu, zuì zhōng hái shì jué dìng liú xià lái zhào gù fù mǔ",
+          "en": "He agonized back and forth over that lucrative out-of-town job offer for a whole week before finally deciding to stay and care for his parents.",
+          "highlight": "左思右想",
+          "note": "左思右想 functions as a full verb phrase (taking 了 + duration) to depict weighing options back and forth.",
+          "secondary": [
+            "complement-duration",
+            "complement-dir-xiaqu-xialai"
+          ]
+        }
+      ]
+    },
+    "colloquial-frames-stage6": {
+      "explanation_md": "These purely **spoken native templates** pack strong emotion—exasperation, terrible timing, resignation, and empathy—into everyday conversation:\n\n- **`放着 (好好的) X 不 Y`** (*'ignoring perfectly good X and not using it'*): Calls out baffling, self-sabotaging choices (`放着电梯不坐，非要爬十楼`).\n- **`早不 X 晚不 X（偏偏……）`**: Complains about the **worst possible timing** (`早不坏晚不坏，偏偏今天坏`).\n- **`X 来 X 去（都是 / 还是……）`**: Captures **going in circles** only to end up back at the same result (`挑来挑去，还是这件好`).\n- **`X 了就 X 了`** (*'what's done is done'*): Shrugs off sunk costs (`丢了就丢了`). (Compare `说什么就是什么` = *'whatever someone says goes'*.)\n- **`看把 + Person + Adj/V + 得`**: Warm or teasing sympathy (*'look how exhausted/happy it made you!'*: `看把你累得`).",
+      "pitfalls": [
+        "These frames are strictly conversational—keep them out of formal essays, reports, or business correspondence.",
+        "In 早不X晚不X, repeat the exact same verb or phrase in both slots (早不出事晚不出事, never *早不出事晚不坏).",
+        "In 看把你累得, keep both 把 and 得—saying *看你累得 misses the empathetic 'look what it did to you' structure."
+      ],
+      "sentences": [
+        {
+          "text": "放着好好的现成地铁不坐，非要在早高峰开车去市中心，这不是自找堵车嘛！",
+          "pinyin": "fàng zhe hǎo hǎo de xiàn chéng dì tiě bù zuò, fēi yào zài zǎo gāo fēng kāi chē qù shì zhōng xīn, zhè bú shì zì zhǎo dǔ chē ma",
+          "en": "Leaving a perfectly convenient subway unused and insisting on driving downtown during morning rush hour—isn't that just asking to get stuck in traffic!",
+          "highlight": "放着好好的|不",
+          "note": "放着好好的……不…… highlights sheer disbelief at passing up an obvious good option.",
+          "secondary": [
+            "rhetorical-questions",
+            "particle-a-la-ma"
+          ]
+        },
+        {
+          "text": "这台老电脑早不出毛病晚不出毛病，偏偏赶在交方案前十分钟蓝屏了！",
+          "pinyin": "zhè tái lǎo diàn nǎo zǎo bù chū máo bìng wǎn bù chū máo bìng, piān piān gǎn zài jiāo fāng àn qián shí fēn zhōng lán píng le",
+          "en": "Of all times for this old computer to act up—never earlier, never later, it just had to blue-screen ten minutes before the proposal was due!",
+          "highlight": "早不|晚不|偏偏",
+          "note": "早不X晚不X pairs naturally with 偏偏 to vent frustration at awful timing.",
+          "secondary": [
+            "adverbs-pianpian-haoburongyi",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "我们几个朋友在菜单上挑来挑去，最后点的还是那几道最经典的招牌菜。",
+          "pinyin": "wǒ men jǐ gè péng you zài cài dān shàng tiāo lái tiāo qù, zuì hòu diǎn de hái shì nà jǐ dào zuì jīng diǎn de zhāo pái cài",
+          "en": "Our group of friends hemmed and hawed over the menu back and forth, and in the end we still ordered the same classic signature dishes.",
+          "highlight": "挑来挑去|还是",
+          "note": "挑来挑去……还是…… conveys spending lots of effort debating only to return to the predictable choice.",
+          "secondary": [
+            "four-char-frames-stage5",
+            "de-nominalization"
+          ]
+        },
+        {
+          "text": "那趟打折机票退了就退了吧，安全第一，等下个月天气好转咱们再重新订。",
+          "pinyin": "nà tàng dǎ zhé jī piào tuì le jiù tuì le ba, ān quán dì yī, děng xià gè yuè tiān qì hǎo zhuǎn zán men zài chóng xīn dìng",
+          "en": "If that discounted ticket had to be refunded, so be it—safety first; we'll rebook next month once the weather clears up.",
+          "highlight": "退了就退了",
+          "note": "Repeating 退了 with 就 accepts a lost bargain calmly and moves forward.",
+          "secondary": [
+            "particle-ba",
+            "zai-vs-you-again"
+          ]
+        },
+        {
+          "text": "你一回家就忙着擦地做饭，看把你累得，赶紧坐到沙发上喝口热茶歇会儿吧！",
+          "pinyin": "nǐ yī huí jiā jiù máng zhe cā dì zuò fàn, kàn bǎ nǐ lèi de, gǎn jǐn zuò dào shā fā shàng hē kǒu rè chá xiē huìr ba",
+          "en": "The moment you got home you got busy mopping and cooking—look how worn out you are! Hurry and sit on the sofa, have a sip of hot tea, and rest a bit.",
+          "highlight": "看把你累得",
+          "note": "看把你累得 packs warm concern into a compact spoken exclamation with 把 and clausal 得.",
+          "secondary": [
+            "yi-jiu-as-soon-as",
+            "complement-state-clause"
+          ]
+        }
+      ]
+    }
+  }
+}

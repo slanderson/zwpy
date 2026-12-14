@@ -109,9 +109,9 @@ function HighlightedChineseSentence({ text, highlight = "", className = "" }) {
 /** Render inline **bold**, `code` (clickable Chinese), and *italic* safely. */
 function renderInlineMd(text) {
   if (!text) return null;
-  // Require non-whitespace inside *italic* so linguistic counterexamples like
-  // "not *不必须 or *不得" aren't swallowed as italics.
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/g);
+  // Require non-whitespace / non-opening-paren before closing * so linguistic
+  // counterexamples like "not *不必须 or *不得" or "(*X ... *Y)" aren't eaten as italics.
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s(])?\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       const inner = part.slice(2, -2);

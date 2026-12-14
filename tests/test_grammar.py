@@ -34,12 +34,12 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_grammar_loader_ontology_integrity():
     concepts, sentences = load_grammar_bundle()
     assert len(concepts) == 202
-    assert len(sentences) == 385
+    assert len(sentences) == 1010
     stages = {c["stage"] for c in concepts}
     assert stages == {1, 2, 3, 4, 5, 6, 7}
     ready = [c for c in concepts if c["has_full_lesson"]]
-    assert len(ready) == 77
-    assert {c["stage"] for c in ready} == {1, 2}
+    assert len(ready) == 202
+    assert {c["stage"] for c in ready} == {1, 2, 3, 4, 5, 6, 7}
     assert make_grammar_key("bi-comparison-basic") == "gram:bi-comparison-basic"
 
 
@@ -55,7 +55,7 @@ def test_grammar_browse_search_and_facets(client):
 
     ready_res = tc.get("/api/v1/grammar", params={"ready_only": "true"})
     assert ready_res.status_code == 200
-    assert ready_res.json()["total"] == 77
+    assert ready_res.json()["total"] == 202
 
     q_res = tc.get("/api/v1/grammar", params={"q": "比"})
     assert q_res.status_code == 200
@@ -156,24 +156,21 @@ def test_grammar_session_sentence_rotation_and_i_plus_1(client):
     assert first["button_previews"]["easy"]["label"] == "3d"
     assert first["button_previews"]["familiar"]["label"] == "6d"
 
-    # Stage 2 lessons are authored and ready for sentence drills
-    s2 = tc.get("/api/v1/session", params={"skill": "grammar", "stage": "2"})
-    assert s2.status_code == 200
-    assert len(s2.json()["cards"]) == 1
-    assert s2.json()["cards"][0]["stage"] == 2
+    # Stages 2 through 7 are all authored and ready for sentence drills
+    for st in ("2", "3", "4", "5", "6", "7"):
+        st_res = tc.get("/api/v1/session", params={"skill": "grammar", "stage": st})
+        assert st_res.status_code == 200
+        assert len(st_res.json()["cards"]) == 1
+        assert st_res.json()["cards"][0]["stage"] == int(st)
 
-    # Stage 3 outline concepts (no authored lessons yet) must NOT produce empty drill cards
-    s3 = tc.get("/api/v1/session", params={"skill": "grammar", "stage": "3"})
-    assert s3.status_code == 200
-    assert s3.json()["cards"] == []
-
-    # Verify Stage 2 multi-span '|' highlight entry loads cleanly via concepts API
-    s2_det = tc.get("/api/v1/concepts/gram:suiran-danshi")
-    assert s2_det.status_code == 200
-    assert s2_det.json()["grammar"]["has_full_lesson"] is True
-    s2_primary = [ex for ex in s2_det.json()["examples"] if ex["role"] == "primary"]
-    assert len(s2_primary) == 5
-    assert any("|" in ex["highlight"] for ex in s2_primary)
+    # Verify Stage 2 & Stage 7 multi-span '|' highlight entries load cleanly via concepts API
+    for gkey in ("gram:suiran-danshi", "gram:written-zhi-classical-glues"):
+        det = tc.get(f"/api/v1/concepts/{gkey}")
+        assert det.status_code == 200
+        assert det.json()["grammar"]["has_full_lesson"] is True
+        primary = [ex for ex in det.json()["examples"] if ex["role"] == "primary"]
+        assert len(primary) == 5
+        assert any("|" in ex["highlight"] for ex in primary)
 
     # Submit a review with source_text_id and verify rotation picks a DIFFERENT sentence next time
     first_ck = first["concept_key"]

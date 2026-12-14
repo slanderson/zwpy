@@ -77,7 +77,7 @@ function CharMiniTile({ item, onSelectChar }) {
  *   - component: Component Profile (variants, shape hook, sound family, characters grouped by role)
  *   - char:      Full Character Anatomy (interactive multi-color SVG, recursive tree, families, confusables)
  */
-export function CharactersView({ headerToggle = null } = {}) {
+export function CharactersView() {
   const target = charExplorerTarget.value;
   const [mode, setMode] = useState(target.mode || "atlas");
   const [selectedChar, setSelectedChar] = useState(target.char || "");
@@ -262,26 +262,24 @@ export function CharactersView({ headerToggle = null } = {}) {
   return html`
     <div class="chars-layout">
       <div class="study-toolbar" style="margin-bottom:0;">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          ${headerToggle || html`<strong style="font-size:15px;">Character Guide</strong>`}
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           ${mode !== "atlas" &&
           html`
-            <button class="btn btn-sm" onClick=${openAtlas}>
+            <button class="btn btn-sm toolbar-compact-btn" onClick=${openAtlas}>
               ← Component Atlas
             </button>
           `}
         </div>
 
-        <form onSubmit=${onJumpSubmit} style="display:flex; gap:6px;">
+        <form onSubmit=${onJumpSubmit} class="toolbar-inline-form toolbar-inspect-form">
           <input
             type="search"
-            class="quick-search-input"
-            style="width:170px; padding:5px 10px; font-size:13px;"
+            class="quick-search-input toolbar-inspect-input"
             placeholder="Inspect char or keyword..."
             value=${jumpInput}
             onInput=${(e) => setJumpInput(e.currentTarget.value)}
           />
-          <button class="btn btn-sm" type="submit">Inspect</button>
+          <button class="btn btn-sm toolbar-compact-btn" type="submit">Inspect</button>
         </form>
       </div>
 

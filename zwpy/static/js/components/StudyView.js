@@ -115,9 +115,20 @@ export function StudyView() {
 
   return html`
     <div>
-      <div class="study-toolbar">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <strong style="font-size:15px;">Vocabulary Study</strong>
+      ${(!loading || trackId) &&
+      html`
+        <div class="study-toolbar exercise-toolbar">
+          ${!loading &&
+          html`
+            <div class="stat-pills">
+              <span class="pill">Due: ${dueRemaining}</span>
+              ${learningRemaining > 0 &&
+              html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
+              <span class="pill queued">New: ${newRemaining}</span>
+              <span class="pill">Today: ${completedToday}</span>
+            </div>
+          `}
+
           ${trackId &&
           html`
             <span class="pill queued">
@@ -136,18 +147,7 @@ export function StudyView() {
             </span>
           `}
         </div>
-
-        ${!loading &&
-        html`
-          <div class="stat-pills">
-            <span class="pill">Due: ${dueRemaining}</span>
-            ${learningRemaining > 0 &&
-            html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
-            <span class="pill queued">New: ${newRemaining}</span>
-            <span class="pill">Today: ${completedToday}</span>
-          </div>
-        `}
-      </div>
+      `}
 
       ${loading &&
       html`<div class="panel flashcard" style="align-items:center; justify-content:center;">Loading today's cards...</div>`}

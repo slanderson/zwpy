@@ -433,36 +433,25 @@ export function StrokeView() {
     completed && !isAnimating && currentChar && (highlightColors || hoveredCompIdx !== null)
   );
 
-  const modeToggle = html`
-    <div class="seg-toggle">
-      <button
-        class=${`seg-btn ${viewMode === "practice" ? "active" : ""}`}
-        onClick=${() => {
-          strokeViewMode.value = "practice";
-        }}
-      >
-        Stroke Practice
-      </button>
-      <button
-        class=${`seg-btn ${viewMode === "guide" ? "active" : ""}`}
-        onClick=${() => {
-          strokeViewMode.value = "guide";
-        }}
-      >
-        Character Guide
-      </button>
-    </div>
-  `;
-
   if (viewMode === "guide") {
-    return html`<${CharactersView} headerToggle=${modeToggle} />`;
+    return html`<${CharactersView} />`;
   }
 
   return html`
     <div class="stroke-layout">
       <div class="study-toolbar" style="margin-bottom:0;">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          ${modeToggle}
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          ${!isFreePractice &&
+          !loading &&
+          html`
+            <div class="stat-pills">
+              <span class="pill">Due: ${dueRemaining}</span>
+              ${learningRemaining > 0 &&
+              html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
+              <span class="pill queued">New: ${newRemaining}</span>
+              <span class="pill">Today: ${completedToday}</span>
+            </div>
+          `}
           ${stage &&
           !isFreePractice &&
           html`
@@ -484,36 +473,23 @@ export function StrokeView() {
           ${isFreePractice &&
           html`
             <span class="pill refresh">Free Practice</span>
-            <button class="btn btn-sm" onClick=${exitFreePractice}>
-              ← Back to Session
+            <button class="btn btn-sm toolbar-compact-btn" onClick=${exitFreePractice}>
+              ← Back
             </button>
           `}
         </div>
 
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          ${!isFreePractice &&
-          !loading &&
-          html`
-            <div class="stat-pills">
-              <span class="pill">Due: ${dueRemaining}</span>
-              ${learningRemaining > 0 &&
-              html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
-              <span class="pill queued">New: ${newRemaining}</span>
-              <span class="pill">Today: ${completedToday}</span>
-            </div>
-          `}
-          <form onSubmit=${onTryCustom} style="display:flex; gap:6px;">
-            <input
-              type="text"
-              class="quick-search-input"
-              style="width:108px; padding:5px 9px; font-size:13px;"
-              placeholder="Any char..."
-              value=${customInput}
-              onInput=${(e) => setCustomInput(e.currentTarget.value)}
-            />
-            <button class="btn btn-sm" type="submit">Practice</button>
-          </form>
-        </div>
+        <form onSubmit=${onTryCustom} class="toolbar-inline-form">
+          <input
+            type="text"
+            class="quick-search-input toolbar-char-input"
+            placeholder="Char"
+            aria-label="Practice any character"
+            value=${customInput}
+            onInput=${(e) => setCustomInput(e.currentTarget.value)}
+          />
+          <button class="btn btn-sm toolbar-compact-btn" type="submit">Practice</button>
+        </form>
       </div>
 
       ${!isFreePractice &&

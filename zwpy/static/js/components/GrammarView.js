@@ -673,64 +673,53 @@ export function GrammarView() {
 
   return html`
     <div>
-      <div class="study-toolbar">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div class="seg-toggle">
-            <button
-              class=${`seg-btn ${mode === "practice" ? "active" : ""}`}
-              onClick=${() => {
-                grammarViewMode.value = "practice";
-              }}
-            >
-              Sentence Drill
-            </button>
-            <button
-              class=${`seg-btn ${mode === "reference" ? "active" : ""}`}
-              onClick=${() => {
-                grammarViewMode.value = "reference";
-              }}
-            >
-              Reference Guide
-            </button>
+      ${mode === "practice" &&
+      (!loading || stageFilter) &&
+      html`
+        <div class="study-toolbar exercise-toolbar">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${!loading &&
+            html`
+              <div class="stat-pills">
+                <span class="pill">Due: ${dueRemaining}</span>
+                ${learningRemaining > 0 &&
+                html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
+                <span class="pill queued">New: ${newRemaining}</span>
+                <span class="pill">Today: ${completedToday}</span>
+              </div>
+            `}
+
+            ${stageFilter &&
+            html`
+              <span class="pill queued">
+                Stage ${stageFilter}
+                <button
+                  style="border:none; background:none; cursor:pointer; color:inherit; font-weight:700; padding:0 0 0 4px;"
+                  onClick=${() => {
+                    setStageFilter("");
+                    setTrackId("");
+                    grammarFilter.value = { trackId: "", stage: "" };
+                  }}
+                  title="Clear stage filter"
+                >
+                  ×
+                </button>
+              </span>
+            `}
           </div>
 
-          ${mode === "practice" && stageFilter &&
+          ${!loading &&
           html`
-            <span class="pill queued">
-              Stage ${stageFilter}
-              <button
-                style="border:none; background:none; cursor:pointer; color:inherit; font-weight:700; padding:0 0 0 4px;"
-                onClick=${() => {
-                  setStageFilter("");
-                  setTrackId("");
-                  grammarFilter.value = { trackId: "", stage: "" };
-                }}
-                title="Clear stage filter"
-              >
-                ×
-              </button>
-            </span>
-          `}
-        </div>
-
-        ${mode === "practice" && !loading &&
-        html`
-          <div class="stat-pills">
             <button
-              class=${`btn btn-sm ${audioFirst ? "btn-primary" : ""}`}
+              class=${`btn btn-sm toolbar-compact-btn ${audioFirst ? "btn-primary" : ""}`}
               onClick=${() => setAudioFirst((v) => !v)}
               title="Hide Hanzi until tapped for listening-first sentence comprehension"
             >
               ${audioFirst ? "🎧 Audio First" : "🔊 Audio + Text"}
             </button>
-            <span class="pill">Due: ${dueRemaining}</span>
-            ${learningRemaining > 0 &&
-            html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
-            <span class="pill queued">New: ${newRemaining}</span>
-            <span class="pill">Today: ${completedToday}</span>
-          </div>
-        `}
-      </div>
+          `}
+        </div>
+      `}
 
       ${mode === "practice" &&
       (loading

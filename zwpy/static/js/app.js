@@ -6,11 +6,13 @@ import {
   activeTab,
   authState,
   checkAuth,
+  grammarViewMode,
   inspectorOpen,
   pendingQueueCount,
   runDictionarySearch,
   searchQuery,
   signOut,
+  strokeViewMode,
   toastMessage,
 } from "./state.js";
 import { LoginView } from "./components/LoginView.js";
@@ -69,9 +71,10 @@ function App() {
   }
 
   const tab = activeTab.value;
+  const hasSubtabs = tab === "stroke" || tab === "grammar";
 
   return html`
-    <header class="topbar">
+    <header class=${`topbar ${hasSubtabs ? "has-subtabs" : ""}`}>
       <${DevBackendSwitcher} />
 
       <nav class="nav-tabs" aria-label="Primary">
@@ -79,7 +82,7 @@ function App() {
           class=${`nav-btn ${tab === "study" ? "active" : ""}`}
           onClick=${() => (activeTab.value = "study")}
         >
-          Study
+          Vocab
         </button>
         <button
           class=${`nav-btn ${tab === "stroke" ? "active" : ""}`}
@@ -119,9 +122,25 @@ function App() {
 
         <button
           class="btn btn-sm mobile-dict-toggle"
+          aria-label="Dictionary"
+          title="Dictionary"
           onClick=${() => (inspectorOpen.value = !inspectorOpen.value)}
         >
-          Dictionary
+          <svg
+            viewBox="0 0 20 20"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 3.75A1.75 1.75 0 0 1 5.75 2H16v15.5H5.75A1.75 1.75 0 0 1 4 15.75V3.75Z" />
+            <path d="M4 15.5A1.75 1.75 0 0 1 5.75 13.75H16" />
+            <path d="M7.5 6.5h5M7.5 9.5h3.5" />
+          </svg>
         </button>
 
         ${auth.authEnabled &&
@@ -134,7 +153,17 @@ function App() {
               title="More"
               onClick=${() => setMenuOpen((v) => !v)}
             >
-              ⋯
+              <svg
+                viewBox="0 0 20 20"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="4.5" r="1.5" />
+                <circle cx="10" cy="10" r="1.5" />
+                <circle cx="10" cy="15.5" r="1.5" />
+              </svg>
             </button>
             ${menuOpen &&
             html`
@@ -155,6 +184,54 @@ function App() {
         `}
       </div>
     </header>
+
+    ${tab === "stroke" &&
+    html`
+      <nav class="subtab-bar" aria-label="Strokes view">
+        <div class="subtab-bar-inner">
+          <button
+            class=${`subtab-btn ${strokeViewMode.value === "practice" ? "active" : ""}`}
+            onClick=${() => {
+              strokeViewMode.value = "practice";
+            }}
+          >
+            Stroke Practice
+          </button>
+          <button
+            class=${`subtab-btn ${strokeViewMode.value === "guide" ? "active" : ""}`}
+            onClick=${() => {
+              strokeViewMode.value = "guide";
+            }}
+          >
+            Character Guide
+          </button>
+        </div>
+      </nav>
+    `}
+
+    ${tab === "grammar" &&
+    html`
+      <nav class="subtab-bar" aria-label="Grammar view">
+        <div class="subtab-bar-inner">
+          <button
+            class=${`subtab-btn ${grammarViewMode.value === "practice" ? "active" : ""}`}
+            onClick=${() => {
+              grammarViewMode.value = "practice";
+            }}
+          >
+            Sentence Drill
+          </button>
+          <button
+            class=${`subtab-btn ${grammarViewMode.value === "reference" ? "active" : ""}`}
+            onClick=${() => {
+              grammarViewMode.value = "reference";
+            }}
+          >
+            Reference Guide
+          </button>
+        </div>
+      </nav>
+    `}
 
     <div class="workspace">
       <main class="main-pane">

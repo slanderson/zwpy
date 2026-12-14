@@ -445,12 +445,13 @@ def build_study_session(
     settings = get_settings(conn)
     now = now_utc or datetime.now(timezone.utc)
     now_iso = _format_utc(now)
-    day_start, _day_end = compute_study_day_window(
+    day_start, day_end = compute_study_day_window(
         tz_name=settings.get("timezone", "America/Los_Angeles"),
         rollover_hour=int(settings.get("day_rollover_hour", 4)),
         now_utc=now,
     )
     day_start_iso = _format_utc(day_start)
+    day_end_iso = _format_utc(day_end)
 
     if skill == "writing":
         daily_new_limit = int(settings.get("writing_daily_new_limit", 5))
@@ -540,21 +541,36 @@ def build_study_session(
     effective_limit = min(limit, 500) if limit is not None else min(remaining_reviews + remaining_new, 500)
 
     # 1. Due active SRS cards (prioritize normal learning/reviews, then prior-familiarity refresh cards).
+    #    Graduated Review cards scheduled anytime before the end of the current study day appear as soon
+    #    as the study day starts (Anki-style rollover), while intraday Learning/Relearning steps stay on
+    #    their exact timers. Requiring last_review_at < day_start prevents a 1-day card graduated in the
+    #    first hour of a 25-hour DST fall-back day from re-surfacing on the same study day.
     #    Manually queued (+ SRS) cards (status='queued', prior_familiarity=0) belong at the front of the
     #    New block rather than mixed into Due reviews.
+    due_clause = """(
+        sc.effective_due_at IS NULL
+        OR sc.effective_due_at <= ?
+        OR (
+            sc.fsrs_state = 'review'
+            AND sc.effective_due_at < ?
+            AND (sc.last_review_at IS NULL OR sc.last_review_at < ?)
+        )
+    )"""
+    due_params = (now_iso, day_end_iso, day_start_iso)
+
     due_rows = conn.execute(
-        """
+        f"""
         SELECT css.*, sc.fsrs_state, sc.step, sc.stability, sc.difficulty,
                sc.fsrs_due_at, sc.effective_due_at, sc.last_review_at, sc.reps, sc.lapses
         FROM concept_skill_state css
         JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
         WHERE css.skill = ? AND css.srs_active = 1
           AND NOT (css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0)
-          AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
+          AND {due_clause}
         ORDER BY css.prior_familiarity ASC, COALESCE(sc.effective_due_at, '') ASC
         LIMIT ?
         """,
-        (skill, now_iso, min(effective_limit, remaining_reviews)),
+        (skill, *due_params, min(effective_limit, remaining_reviews)),
     ).fetchall()
 
     cards: list[dict[str, Any]] = []
@@ -690,24 +706,24 @@ def build_study_session(
 
     # Summary stats for UI header
     total_due = conn.execute(
-        """
+        f"""
         SELECT COUNT(*) FROM concept_skill_state css
         JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
         WHERE css.skill = ? AND css.srs_active = 1
           AND NOT (css.status = 'queued' AND COALESCE(css.prior_familiarity, 0) = 0)
-          AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
+          AND {due_clause}
         """,
-        (skill, now_iso),
+        (skill, *due_params),
     ).fetchone()[0]
 
     total_refresh = conn.execute(
-        """
+        f"""
         SELECT COUNT(*) FROM concept_skill_state css
         JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
         WHERE css.skill = ? AND css.srs_active = 1 AND css.prior_familiarity = 1
-          AND (sc.effective_due_at IS NULL OR sc.effective_due_at <= ?)
+          AND {due_clause}
         """,
-        (skill, now_iso),
+        (skill, *due_params),
     ).fetchone()[0]
 
     return {

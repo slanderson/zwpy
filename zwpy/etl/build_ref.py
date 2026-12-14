@@ -1798,11 +1798,43 @@ def build_ref_db(
                 ref_texts_batch = []
                 ref_tokens_batch = []
                 ref_text_concepts_batch = []
+                def _fallback_sentence_pinyin(raw_text: str, toks: list[dict[str, Any]]) -> str:
+                    parts: list[str] = []
+                    for idx_t, tok in enumerate(toks):
+                        py = tok["pinyin"]
+                        if not py:
+                            continue
+                        surf = tok["surface"]
+                        # Collapse standalone erhua 儿 onto preceding syllable (e.g. zhè ér -> zhèr)
+                        if (
+                            surf == "儿"
+                            and parts
+                            and not (
+                                idx_t + 1 < len(toks)
+                                and toks[idx_t + 1]["surface"].startswith(("子", "童", "歌", "科"))
+                            )
+                            and not (idx_t > 0 and toks[idx_t - 1]["surface"].endswith(("女", "幼", "孤", "胎")))
+                        ):
+                            parts[-1] = parts[-1] + "r"
+                            continue
+                        # Collapse trailing erhua inside multi-char token (e.g. diǎn ér / huì er)
+                        if (
+                            len(surf) >= 2
+                            and surf.endswith("儿")
+                            and not surf.endswith(("女儿", "孤儿", "幼儿", "胎儿"))
+                            and (py.endswith(" ér") or py.endswith(" er"))
+                        ):
+                            py = py.rsplit(" ", 1)[0] + "r"
+                        parts.append(py)
+                    return " ".join(parts).strip()
+
                 for s in grammar_sentences:
                     toks = segment_text(s["raw_text"], tokenizer=ref_tokenizer)
-                    sent_pinyin = " ".join(
-                        t["pinyin"] for t in toks if t["pinyin"]
-                    ).strip()
+                    sent_pinyin = (
+                        s["pinyin"]
+                        if s.get("pinyin")
+                        else _fallback_sentence_pinyin(s["raw_text"], toks)
+                    )
                     ref_texts_batch.append(
                         (
                             s["text_id"],

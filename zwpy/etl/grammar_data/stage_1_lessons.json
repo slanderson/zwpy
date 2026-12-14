@@ -235,7 +235,7 @@
       "explanation_md": "`在` has two foundational location uses:\n\n1. **Main verb ('to be at')**: `Subj + 在 + Place` (`他在家`, `书在桌子上`).\n2. **Pre-verbal coverb ('at/in [Place] do [Verb]')**: `Subj + 在 + Place + Verb` (`我在家工作`).\n\nNotice that `Place` must be a **place expression** — ordinary objects need a position word (`在桌子上`, not `*在桌子`).",
       "pitfalls": [
         "Don't add 是 before 在: say 我在上海, not *我是在上海 (unless emphasizing with 是……的).",
-        "Ordinary nouns need a localizer after them: say 在椅子上坐, not *在椅子坐."
+        "Ordinary nouns need a localizer after them: say 在沙发上看书 or 坐在椅子上, not *在沙发看书 or *在椅子坐."
       ],
       "sentences": [
         {
@@ -727,7 +727,8 @@
           "note": "Works smoothly on state-complement sentences too.",
           "secondary": [
             "complement-state-de"
-          ]
+          ],
+          "pinyin": "nǐ zuì jìn shuì de hǎo ma"
         },
         {
           "text": "这家餐厅需要提前订位吗？",
@@ -784,7 +785,8 @@
           "secondary": [
             "le-change-of-state",
             "complement-duration"
-          ]
+          ],
+          "pinyin": "nǐ xué zhōng wén xué le duō cháng shí jiān le"
         },
         {
           "text": "这件毛衣多少钱？可以试一下吗？",
@@ -1497,7 +1499,8 @@
           "secondary": [
             "adverbs-yijing-yizhi-conglai",
             "complement-state-de"
-          ]
+          ],
+          "pinyin": "ér zi yǐ jīng shàng dà xué le, shí jiān guò de zhēn kuài"
         }
       ]
     },
@@ -1658,7 +1661,8 @@
           "note": "不如 works smoothly with adverbs like 还 ('still not as...').",
           "secondary": [
             "modals-yinggai-bixu-dei"
-          ]
+          ],
+          "pinyin": "wǒ de fā yīn hái bù rú tā biāo zhǔn, děi duō liàn xí"
         },
         {
           "text": "弟弟现在已经和我一样高了，快有爸爸那么高了。",
@@ -1861,7 +1865,8 @@
           "secondary": [
             "le-completed-action",
             "mei-ge-renhe-dou"
-          ]
+          ],
+          "pinyin": "lǎo shī nài xīn de huí dá le měi yí gè wèn tí"
         },
         {
           "text": "别急，你慢慢地说，我听得懂。",
@@ -1872,7 +1877,8 @@
             "imperative-bie-buyao",
             "adj-reduplication",
             "complement-potential"
-          ]
+          ],
+          "pinyin": "bié jí, nǐ màn màn de shuō, wǒ tīng de dǒng"
         },
         {
           "text": "孩子高高兴兴地跑进了公园。",
@@ -1882,7 +1888,8 @@
           "secondary": [
             "adj-reduplication",
             "complement-directional-simple"
-          ]
+          ],
+          "pinyin": "hái zi gāo gāo xìng xìng de pǎo jìn le gōng yuán"
         },
         {
           "text": "请仔细地检查一下你的名字有没有写错。",
@@ -1893,7 +1900,8 @@
             "imperative-bie-buyao",
             "yixia-brief-action",
             "complement-resultative"
-          ]
+          ],
+          "pinyin": "qǐng zǐ xì de jiǎn chá yī xià nǐ de míng zì yǒu méi yǒu xiě cuò"
         },
         {
           "text": "他轻轻地关上门，怕吵醒宝宝。",
@@ -1902,7 +1910,8 @@
           "note": "AA reduplication + 地 gives a vivid, soft adverbial modifier.",
           "secondary": [
             "complement-resultative"
-          ]
+          ],
+          "pinyin": "tā qīng qīng de guān shàng mén, pà chǎo xǐng bǎo bǎo"
         }
       ]
     },

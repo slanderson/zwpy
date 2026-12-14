@@ -1082,7 +1082,6 @@
       "pattern": "(当) + Clause + 的时候 ; Event + 以前 / 以后 / 前 / 后",
       "summary": "Framing 'when...', 'before...', and 'after...' — time clauses ALWAYS precede the main predicate.",
       "key_lexemes": [
-        "的时候",
         "时候",
         "以前",
         "以后",
@@ -1190,9 +1189,10 @@
       "pattern": "Proposal + 好吗 / 行吗 / 可以吗 / 怎么样？",
       "summary": "Seeking agreement, feedback, or permission with clause-final tags and rising-intonation echo questions.",
       "key_lexemes": [
-        "好吗",
-        "可以吗",
-        "行吗",
+        "好",
+        "可以",
+        "行",
+        "吗",
         "怎么样"
       ],
       "contrasts": [],
@@ -1981,7 +1981,8 @@
       "pattern": "还 + 没(有) + V (+ 呢) ; 还没 + V1，就 + V2 ('before even V1, already V2')",
       "summary": "Natural Mandarin for 'haven't yet' and interrupting/early events (我还没说完，他就走了).",
       "key_lexemes": [
-        "还没",
+        "还",
+        "没",
         "就"
       ],
       "contrasts": [
@@ -2913,7 +2914,7 @@
       "key_lexemes": [
         "得很",
         "极了",
-        "死了"
+        "死"
       ],
       "contrasts": [
         "complement-degree-advanced"
@@ -3356,7 +3357,8 @@
       "summary": "'As for / from the perspective of...' (对我来说，汉字很有意思).",
       "key_lexemes": [
         "对",
-        "来说"
+        "来",
+        "说"
       ],
       "contrasts": [
         "zai-kanlai-laikan"
@@ -5128,7 +5130,7 @@
       "pattern": "X就是了 ('just X and that's all') ; 没什么好X的 ; 还X呢 (ironic) ; 不X白不X ('might as well')",
       "summary": "Everyday native spoken templates for reassuring, brushing off worry, ironic contradiction, and seizing a free opportunity.",
       "key_lexemes": [
-        "就是了"
+        "就是"
       ],
       "contrasts": [],
       "references": [
@@ -5288,10 +5290,10 @@
       "summary": "Rich colloquial intensifiers expressing extreme physical, emotional, or evaluative degree (累坏了, 闷得慌, 糟透了, 开心得不得了).",
       "key_lexemes": [
         "不得了",
-        "得慌",
+        "慌",
         "厉害",
         "坏了",
-        "透了",
+        "透",
         "要命"
       ],
       "contrasts": [
@@ -5636,8 +5638,7 @@
       "summary": "Essential essay, news, and discussion framing structures for viewpoint, analytical lens, exemplification, and cutoffs.",
       "key_lexemes": [
         "看来",
-        "来看",
-        "来说",
+        "在",
         "为止"
       ],
       "contrasts": [
@@ -6431,7 +6432,7 @@
       "summary": "Inverting normal Chinese cause→effect order to foreground a known result and spotlight its reason ('the reason why X is because Y').",
       "key_lexemes": [
         "之所以",
-        "是因为"
+        "因为"
       ],
       "contrasts": [
         "yinwei-suoyi",
@@ -6498,7 +6499,7 @@
       "summary": "A fortiori reasoning ('let alone / besides / all the more so') across spoken and formal registers.",
       "key_lexemes": [
         "别说",
-        "更不用说",
+        "不用说",
         "况且",
         "何况"
       ],

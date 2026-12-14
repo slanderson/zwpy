@@ -40,13 +40,17 @@ const LEADING_PUNCT_RE = /^[（《“‘(\[]$/;
 function HighlightedChineseSentence({ text, highlight = "", className = "" }) {
   if (!text) return null;
   const chars = Array.from(text);
-  let hlStart = -1;
-  let hlEnd = -1;
+  const hlRanges = [];
   if (highlight) {
-    const idx = text.indexOf(highlight);
-    if (idx >= 0) {
-      hlStart = idx;
-      hlEnd = idx + highlight.length;
+    let cursor = 0;
+    for (const rawPiece of highlight.split("|")) {
+      const piece = rawPiece.trim();
+      if (!piece) continue;
+      const idx = text.indexOf(piece, cursor);
+      if (idx >= 0) {
+        hlRanges.push([idx, idx + piece.length]);
+        cursor = idx + piece.length;
+      }
     }
   }
 
@@ -59,7 +63,7 @@ function HighlightedChineseSentence({ text, highlight = "", className = "" }) {
       ch,
       offset: chOffset,
       isHan: /[\u4e00-\u9fff\u3400-\u4dbf]/.test(ch),
-      inHl: hlStart >= 0 && chOffset >= hlStart && chOffset < hlEnd,
+      inHl: hlRanges.some(([s, e]) => chOffset >= s && chOffset < e),
     });
   }
 
@@ -105,7 +109,9 @@ function HighlightedChineseSentence({ text, highlight = "", className = "" }) {
 /** Render inline **bold**, `code` (clickable Chinese), and *italic* safely. */
 function renderInlineMd(text) {
   if (!text) return null;
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+  // Require non-whitespace inside *italic* so linguistic counterexamples like
+  // "not *不必须 or *不得" aren't swallowed as italics.
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       const inner = part.slice(2, -2);

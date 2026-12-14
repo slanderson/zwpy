@@ -3,12 +3,73 @@
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
-from zwpy.canon import make_grammar_key
+from pypinyin import Style, pinyin as pypinyin_fn
+
+from zwpy.canon import is_hanzi, make_grammar_key
 
 GRAMMAR_DATA_DIR = Path(__file__).resolve().parent / "grammar_data"
+
+
+def _strip_tone_marks(s: str) -> str:
+    """Convert tone-marked pinyin to lowercase plain ASCII ('ü' -> 'v')."""
+    out: list[str] = []
+    for ch in s.lower():
+        if ch in ("ü", "ǖ", "ǘ", "ǚ", "ǜ"):
+            out.append("v")
+            continue
+        decomposed = unicodedata.normalize("NFD", ch)
+        for c in decomposed:
+            if not unicodedata.combining(c) and c.isalpha():
+                out.append(c)
+    return "".join(out)
+
+
+def _validate_authored_pinyin(raw_text: str, pinyin_str: str, ctx: str) -> None:
+    """Verify authored sentence pinyin aligns cleanly with the sentence's Hanzi."""
+    hanzi = [ch for ch in raw_text if is_hanzi(ch)]
+    if not hanzi:
+        return
+    # Flatten authored pinyin into letters only (handles both syllable-spaced and word-grouped pinyin)
+    got_plain = _strip_tone_marks(pinyin_str)
+    if not got_plain:
+        raise ValueError(f"Empty authored pinyin for {ctx}")
+
+    # Build valid plain-ASCII alternatives per Hanzi via character-level pypinyin heteronyms
+    # (Calling pypinyin per-char avoids phrase-dict overrides like 心地 -> ['di'] only.)
+    choices: list[set[str]] = []
+    for idx, ch in enumerate(hanzi):
+        opts = pypinyin_fn(ch, style=Style.NORMAL, heteronym=True)[0]
+        cset = {_strip_tone_marks(o) for o in opts if o}
+        if ch == "儿" and idx > 0:
+            cset.update({"r", "er"})
+        if ch == "嗯":
+            cset.update({"ng", "n", "en"})
+        choices.append(cset)
+
+    # DP match: can got_plain be formed by concatenating one valid reading per Hanzi?
+    reachable = {0}
+    n = len(got_plain)
+    for cset in choices:
+        nxt: set[int] = set()
+        for pos in reachable:
+            for opt in cset:
+                end = pos + len(opt)
+                if end <= n and got_plain[pos:end] == opt:
+                    nxt.add(end)
+        if not nxt:
+            raise ValueError(
+                f"Authored pinyin {pinyin_str!r} does not align with Hanzi {raw_text!r} ({ctx})"
+            )
+        reachable = nxt
+    if n not in reachable:
+        raise ValueError(
+            f"Authored pinyin {pinyin_str!r} has extra trailing letters for {raw_text!r} ({ctx})"
+        )
 
 
 def load_grammar_bundle(
@@ -96,10 +157,15 @@ def load_grammar_bundle(
             seen_texts.add(raw_text)
 
             highlight = s.get("highlight", "").strip()
-            if highlight and highlight not in raw_text:
-                raise ValueError(
-                    f"Highlight {highlight!r} not found in sentence {raw_text!r} ({slug} #{s_idx})"
-                )
+            if highlight:
+                cursor = 0
+                for piece in (p.strip() for p in highlight.split("|") if p.strip()):
+                    pos = raw_text.find(piece, cursor)
+                    if pos < 0:
+                        raise ValueError(
+                            f"Highlight piece {piece!r} (from {highlight!r}) not found in order in sentence {raw_text!r} ({slug} #{s_idx})"
+                        )
+                    cursor = pos + len(piece)
 
             sec_keys: list[str] = []
             for sec_slug in s.get("secondary", []):
@@ -107,6 +173,10 @@ def load_grammar_bundle(
                     raise ValueError(f"Unknown secondary grammar slug {sec_slug!r} in {slug} #{s_idx}")
                 if sec_slug != slug:
                     sec_keys.append(slug_to_key[sec_slug])
+
+            authored_pinyin = s.get("pinyin", "").strip()
+            if authored_pinyin:
+                _validate_authored_pinyin(raw_text, authored_pinyin, f"{slug} #{s_idx}")
 
             sentences_out.append(
                 {
@@ -116,6 +186,7 @@ def load_grammar_bundle(
                     "primary_concept_key": gkey,
                     "secondary_concept_keys": sec_keys,
                     "raw_text": raw_text,
+                    "pinyin": authored_pinyin,
                     "en_translation": s["en"].strip(),
                     "highlight": highlight,
                     "note": s.get("note", "").strip(),

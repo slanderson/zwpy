@@ -34,12 +34,12 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_grammar_loader_ontology_integrity():
     concepts, sentences = load_grammar_bundle()
     assert len(concepts) == 202
-    assert len(sentences) == 175
+    assert len(sentences) == 385
     stages = {c["stage"] for c in concepts}
     assert stages == {1, 2, 3, 4, 5, 6, 7}
     ready = [c for c in concepts if c["has_full_lesson"]]
-    assert len(ready) == 35
-    assert all(c["stage"] == 1 for c in ready)
+    assert len(ready) == 77
+    assert {c["stage"] for c in ready} == {1, 2}
     assert make_grammar_key("bi-comparison-basic") == "gram:bi-comparison-basic"
 
 
@@ -55,7 +55,7 @@ def test_grammar_browse_search_and_facets(client):
 
     ready_res = tc.get("/api/v1/grammar", params={"ready_only": "true"})
     assert ready_res.status_code == 200
-    assert ready_res.json()["total"] == 35
+    assert ready_res.json()["total"] == 77
 
     q_res = tc.get("/api/v1/grammar", params={"q": "比"})
     assert q_res.status_code == 200
@@ -83,13 +83,15 @@ def test_grammar_detail_and_bidirectional_dictionary_links(client):
     assert g["grammar"]["stage"] == 1
     assert g["grammar"]["has_full_lesson"] is True
     assert len(g["grammar"]["pitfalls"]) >= 2
-    assert len(g["examples"]) == 5
-    for ex in g["examples"]:
+    primary_examples = [ex for ex in g["examples"] if ex["role"] == "primary"]
+    assert len(primary_examples) == 5
+    for ex in primary_examples:
         assert ex["raw_text"]
         assert ex["pinyin"]
         assert ex["en_translation"]
         assert ex["audio_url"].startswith("/api/v1/audio/")
-        assert ex["highlight"] in ex["raw_text"]
+        for piece in ex["highlight"].split("|"):
+            assert piece in ex["raw_text"]
 
     lex_surfaces = {lx["simplified"]: lx["concept_key"] for lx in g["linked_lexemes"]}
     assert "比" in lex_surfaces
@@ -154,10 +156,24 @@ def test_grammar_session_sentence_rotation_and_i_plus_1(client):
     assert first["button_previews"]["easy"]["label"] == "3d"
     assert first["button_previews"]["familiar"]["label"] == "6d"
 
-    # Stage 2 outline concepts (no authored lessons yet) must NOT produce empty drill cards
+    # Stage 2 lessons are authored and ready for sentence drills
     s2 = tc.get("/api/v1/session", params={"skill": "grammar", "stage": "2"})
     assert s2.status_code == 200
-    assert s2.json()["cards"] == []
+    assert len(s2.json()["cards"]) == 1
+    assert s2.json()["cards"][0]["stage"] == 2
+
+    # Stage 3 outline concepts (no authored lessons yet) must NOT produce empty drill cards
+    s3 = tc.get("/api/v1/session", params={"skill": "grammar", "stage": "3"})
+    assert s3.status_code == 200
+    assert s3.json()["cards"] == []
+
+    # Verify Stage 2 multi-span '|' highlight entry loads cleanly via concepts API
+    s2_det = tc.get("/api/v1/concepts/gram:suiran-danshi")
+    assert s2_det.status_code == 200
+    assert s2_det.json()["grammar"]["has_full_lesson"] is True
+    s2_primary = [ex for ex in s2_det.json()["examples"] if ex["role"] == "primary"]
+    assert len(s2_primary) == 5
+    assert any("|" in ex["highlight"] for ex in s2_primary)
 
     # Submit a review with source_text_id and verify rotation picks a DIFFERENT sentence next time
     first_ck = first["concept_key"]
@@ -282,5 +298,33 @@ def test_ref_lexicon_segmentation(client):
         ]
         assert [s for s, _ in svo_toks] == ["我", "明天", "在", "家", "做饭"]
         assert all(ck is not None for _, ck in svo_toks)
+
+        # Verify authored contextual pinyin overrides & erhua normalization in ref.db
+        py_checks = {
+            "ref:gram:de-adverbial-manner:01": "nài xīn de huí dá",
+            "ref:gram:complement-state-de:01": "qǐ de hěn zǎo",
+            "ref:gram:modals-yinggai-bixu-dei:03": "wǒ děi xiān zǒu le",
+            "ref:gram:budan-erqie:01": "tán de hǎo",
+            "ref:gram:adj-reduplication:05": "liǎng zhī dà dà de",
+            "ref:gram:particle-ne:02": "zhèr",
+        }
+        for tid, expected_sub in py_checks.items():
+            py_row = conn.execute(
+                "SELECT pinyin FROM ref.ref_texts WHERE id = ?", (tid,)
+            ).fetchone()
+            assert py_row is not None
+            assert expected_sub in py_row["pinyin"], (tid, py_row["pinyin"])
+
+        # Verify zero unresolved key_lexemes across all 202 grammar concepts
+        unresolved = conn.execute(
+            """
+            SELECT gp.slug, je.value
+            FROM ref.grammar_points gp, json_each(gp.key_lexemes_json) je
+            WHERE NOT EXISTS (
+                SELECT 1 FROM ref.lexemes l WHERE l.simplified = je.value
+            )
+            """
+        ).fetchall()
+        assert unresolved == []
     finally:
         conn.close()

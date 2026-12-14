@@ -1,0 +1,2562 @@
+{
+  "stage": 2,
+  "lessons": {
+    "modals-yinggai-bixu-dei": {
+      "explanation_md": "`应该` / `该`, `必须`, `得` (děi), and `愿意` express advice, necessity, and willingness — all placed **directly before the verb**.\n\n- **`应该` / `该`** ('should / ought to'): advice, expectation, or duty (`你应该多休息`). `该` is shorter and more conversational (`我该走了`). Negate with `不应该`.\n- **`必须` / `得` (děi)** ('must / have to'): strong obligation. `必须` sounds firmer or rule-like; `得` (děi) is the everyday spoken choice (`我得回家了`).\n- **Crucial negation rule**: to say **'don't have to / needn't'**, NEVER put `不` before `必须` or `得`! Always use **`不用`** or **`不必`** (`明天不用上班`).\n- **`愿意`** ('be willing to / happy to'): expresses consent or personal willingness (`我愿意帮你`), negated with `不愿意`.",
+      "pitfalls": [
+        "Never say *不必须 or *不得 to mean 'don't have to' — negate 必须 and 得(děi) with 不用 or 不必 (e.g. 你不用去, not *你不必须去).",
+        "Don't confuse 得 (děi, 'have to' before a verb) with structural particle 得 (de, after a verb) or 得到 (dé, 'obtain').",
+        "应该 is for advice or what ought to happen, not willingness — use 愿意 when asking if someone is willing (你愿意留下来吗？)."
+      ],
+      "sentences": [
+        {
+          "text": "外面风很大，你出门应该多穿一件毛衣。",
+          "en": "It's very windy outside; you should put on an extra sweater when you go out.",
+          "highlight": "应该",
+          "note": "应该 sits before the verb phrase 多穿一件毛衣 to give friendly advice.",
+          "secondary": [
+            "adj-predicate-hen",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "去国外旅游以前，你必须先办好护照。",
+          "en": "Before traveling abroad, you must get your passport sorted out first.",
+          "highlight": "必须",
+          "note": "必须 expresses a strict, non-negotiable requirement before the verb 办好.",
+          "secondary": [
+            "de-shihou-when",
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "不好意思，我得先走了，家里还有事。",
+          "en": "Sorry, I have to head out first—I've got things to take care of at home.",
+          "highlight": "得",
+          "note": "Spoken 得 (děi) expresses personal necessity ('have to') right before the verb.",
+          "secondary": [
+            "le-change-of-state",
+            "you-possession-existence"
+          ],
+          "pinyin": "bù hǎo yì si, wǒ děi xiān zǒu le, jiā lǐ hái yǒu shì"
+        },
+        {
+          "text": "这些菜已经洗干净了，你不用再洗了。",
+          "en": "These vegetables are already washed clean; you don't need to wash them again.",
+          "highlight": "不用",
+          "note": "Use 不用 (or 不必) to negate obligation ('don't have to'), never *不必须.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "周末去爬山，你愿意跟我们一起去吗？",
+          "en": "We're going hiking this weekend—would you like to come with us?",
+          "highlight": "愿意",
+          "note": "愿意 asks about the listener's willingness before the verb phrase 跟我们一起去.",
+          "secondary": [
+            "he-gen-and-with",
+            "yes-no-ma"
+          ]
+        }
+      ]
+    },
+    "noun-predicates": {
+      "explanation_md": "In Mandarin, nouns and noun phrases for **dates, days of the week, ages, prices, and origins** can serve directly as predicates **without `是`**.\n\n- **Days & dates**: `今天星期三`, `明天五月一号`.\n- **Ages**: `我妹妹十岁`, `他今年二十五岁`.\n- **Prices & amounts**: `这杯茶十五块`, `一共八十块钱`.\n- **Origin / hometown**: `我室友上海人` (casual spoken style).\n- **Negation restores `不是`**: you can never put `不` directly before a noun, so always put `不是` back when negating (`今天不是星期三`, `这件衣服不是两百块`).",
+      "pitfalls": [
+        "Don't drop 不是 in negative sentences: say 今天不是星期五, never *今天不星期五.",
+        "Avoid forcing 是 into casual age or price statements: 他二十岁 and 这本书三十块 sound far more natural than adding 是.",
+        "This omission only works for specific categories (time, age, price, origin) — for professions or general classification, keep 是 (我是老师)."
+      ],
+      "sentences": [
+        {
+          "text": "明天星期六，咱们不用早起去上课了。",
+          "en": "Tomorrow is Saturday—we don't have to get up early for class.",
+          "highlight": "明天星期六",
+          "note": "The day of the week 星期六 acts directly as the predicate after 明天 with no 是.",
+          "secondary": [
+            "modals-yinggai-bixu-dei",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "我爷爷今年七十八岁，身体还很健康。",
+          "en": "My grandpa is seventy-eight this year and still very healthy.",
+          "highlight": "七十八岁",
+          "note": "Age phrases (七十八岁) link directly to the subject without 是.",
+          "secondary": [
+            "dates-time-money",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "这种苹果一斤八块钱，特别甜。",
+          "en": "This kind of apple is eight yuan a jin—super sweet.",
+          "highlight": "一斤八块钱",
+          "note": "Unit-price expressions (一斤八块钱) work directly as predicates without 是.",
+          "secondary": [
+            "measure-word-phrases",
+            "dates-time-money"
+          ]
+        },
+        {
+          "text": "我的新室友北京人，说话特别客气。",
+          "en": "My new roommate is from Beijing and speaks very politely.",
+          "highlight": "新室友北京人",
+          "note": "In casual speech, hometown/origin nouns like 北京人 can directly follow the subject without 是.",
+          "secondary": [
+            "de-possession-modifier",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "今天不是八号，今天九号，你记错了。",
+          "en": "Today isn't the 8th, it's the 9th—you remembered wrong.",
+          "highlight": "不是八号|今天九号",
+          "note": "Negating a noun predicate requires restoring 不是, while the positive correction drops 是 again.",
+          "secondary": [
+            "shi-copula",
+            "complement-resultative"
+          ]
+        }
+      ]
+    },
+    "relative-clauses-de": {
+      "explanation_md": "English puts relative clauses *after* the noun ('the coffee **that I bought**'). Mandarin puts the **entire modifying clause *before* `的 + Head Noun`**: **`[Clause] + 的 + Noun`**.\n\n- **No 'who / which / that' word**: `的` alone connects the clause to the noun (`[我昨天买] 的 书` = 'the book I bought yesterday').\n- **Works for both object and subject gaps**:\n  - Object of clause: `妈妈做的菜` ('the food Mom cooks').\n  - Subject of clause: `喜欢喝茶的人` ('people who like drinking tea').\n- **Demonstratives & quantities**: `这 / 那 / Num + MW` can go either before the whole clause (`我昨天买的那本书`) or right before the noun (`昨天买的两本书`).",
+      "pitfalls": [
+        "Never copy English word order by putting the clause after the noun: say 我认识的人, never *人我认识.",
+        "Never omit 的 in a relative clause: 我昨天买书 means 'I bought books yesterday' (a full sentence), whereas 我昨天买的书 means 'the book I bought yesterday'.",
+        "Don't leave a stray pronoun inside the clause: say 我借给他的书, not *我借给他它的书."
+      ],
+      "sentences": [
+        {
+          "text": "我昨天在书店买的那本小说非常有意思。",
+          "en": "That novel I bought at the bookstore yesterday is really interesting.",
+          "highlight": "我昨天在书店买的|小说",
+          "note": "The entire clause 我昨天在书店买 sits before 的 to modify 小说, with 那本 right before the noun.",
+          "secondary": [
+            "zai-location",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "妈妈做的菜比饭馆里的还好吃。",
+          "en": "The food Mom cooks is even tastier than restaurant food.",
+          "highlight": "妈妈做的|菜",
+          "note": "Subject + Verb + 的 (妈妈做的) modifies the head noun 菜 as 'the dishes that Mom makes'.",
+          "secondary": [
+            "bi-comparison-basic",
+            "de-nominalization"
+          ]
+        },
+        {
+          "text": "刚才进来的那位老师教我们口语。",
+          "en": "The teacher who just walked in teaches us speaking.",
+          "highlight": "刚才进来的|老师",
+          "note": "Here the head noun 老师 is the subject of the modifying clause 刚才进来.",
+          "secondary": [
+            "gang-vs-gangcai",
+            "complement-directional-simple"
+          ],
+          "pinyin": "gāng cái jìn lái de nà wèi lǎo shī jiāo wǒ men kǒu yǔ"
+        },
+        {
+          "text": "你认识会修电脑的朋友吗？",
+          "en": "Do you know any friends who know how to fix computers?",
+          "highlight": "会修电脑的|朋友",
+          "note": "The verb phrase 会修电脑 precedes 的 to describe what kind of 朋友.",
+          "secondary": [
+            "modals-hui-neng-keyi",
+            "yes-no-ma"
+          ]
+        },
+        {
+          "text": "他正在听一首我从来没听过的老歌。",
+          "en": "He's listening to an old song I've never heard before.",
+          "highlight": "我从来没听过的|老歌",
+          "note": "Even a negative experiential clause (我从来没听过) goes before 的 + noun.",
+          "secondary": [
+            "zai-progressive",
+            "guo-experiential",
+            "adverbs-yijing-yizhi-conglai"
+          ]
+        }
+      ]
+    },
+    "de-nominalization": {
+      "explanation_md": "When the noun being described is clear from context — or simply means 'stuff / one(s) / people' — you can drop the head noun after `的`: **`Adj / Verb / Clause + 的`**.\n\n- **Adjective + `的`** ('the [adj] one'): `红色的` ('the red one'), `便宜一点儿的` ('a cheaper one').\n- **Verb + `的`** ('something to [verb]' or 'one who [verbs]'): `吃的` ('food / things to eat'), `喝的` ('drinks'), `开车的` ('the driver').\n- **Clause + `的`** ('what [someone] did'): `我买的` ('the one I bought'), `他写的` ('what he wrote').\n- **Possession**: `这是我的` ('this is mine').",
+      "pitfalls": [
+        "Never translate English 'one' as 一个 after 的: say 我要那个大一点儿的, NOT *我要那个大的一.",
+        "Be careful with adjective/verb + 的 after 是: 他很高 describes him normally, while 他是新来的 classifies him as 'a newcomer'."
+      ],
+      "sentences": [
+        {
+          "text": "超市里有很多水果，我们买点儿甜的吧。",
+          "en": "There's lots of fruit in the supermarket—let's buy some sweet ones.",
+          "highlight": "甜的",
+          "note": "甜的 drops the understood noun 水果 to mean 'sweet ones'.",
+          "secondary": [
+            "you-possession-existence",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "冰箱里有吃的和喝的，你自己拿吧。",
+          "en": "There's food and drinks in the fridge—help yourself.",
+          "highlight": "吃的|喝的",
+          "note": "Verb + 的 turns 吃 and 喝 into everyday nouns meaning 'things to eat' and 'things to drink'.",
+          "secondary": [
+            "locative-position-words",
+            "you-possession-existence"
+          ]
+        },
+        {
+          "text": "这件黑毛衣是我的，那件蓝的是我姐姐的。",
+          "en": "This black sweater is mine; that blue one is my older sister's.",
+          "highlight": "我的|蓝的|我姐姐的",
+          "note": "的 nominalizes both possessors (我的, 我姐姐的) and the adjective phrase (那件蓝的) with the noun 毛衣 omitted.",
+          "secondary": [
+            "shi-copula",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "桌子上的点心都是同事从上海带回来的。",
+          "en": "The pastries on the table were all brought back from Shanghai by a colleague.",
+          "highlight": "同事从上海带回来的",
+          "note": "The whole clause + 的 stands as a noun phrase ('things brought back by a colleague') after 是.",
+          "secondary": [
+            "cong-dao-from-to",
+            "shi-de-focus"
+          ]
+        },
+        {
+          "text": "我不喜欢太贵的衣服，我想看看便宜一点儿的。",
+          "en": "I don't like clothes that are too expensive; I want to look at cheaper ones.",
+          "highlight": "便宜一点儿的",
+          "note": "便宜一点儿的 omits 衣服 after 的 to mean 'a cheaper one / cheaper ones'.",
+          "secondary": [
+            "modals-xiang-yao",
+            "yidianr-vs-youyidianr"
+          ]
+        }
+      ]
+    },
+    "guo-experiential": {
+      "explanation_md": "`Verb + 过` expresses **past life experience** ('have ever done X before'), rather than a single completed event on your timeline.\n\n- **Discontinuity from the present**: `他去过成都` means he has been to Chengdu *and returned* (unlike `他去成都了`, meaning he went/is there).\n- **Negation (`没 + Verb + 过`)**: put `没(有)` before the verb and **KEEP `过`** (`我没去过`).\n- **Questions**: add `吗` (`你吃过火锅吗？`) or use `Verb + 过 + (Obj) + 没有？` (`你去过没有？`).\n- **Frequency**: add a count after `过` (`我看过三次`).",
+      "pitfalls": [
+        "NEVER drop 过 under 没: 我没看过这部电影 means 'I have never seen this movie', whereas 我没看这部电影 means 'I didn't watch it (on that specific occasion)'.",
+        "NEVER negate past experience with 不: say 我没学过法语, not *我不学过法语.",
+        "Don't use 过 for things that only happen once or are still true now — e.g., don't say *他出生过在北京."
+      ],
+      "sentences": [
+        {
+          "text": "我去过两次西安，很喜欢那儿的美食。",
+          "en": "I've been to Xi'an twice and really love the food there.",
+          "highlight": "去过",
+          "note": "Verb + 过 + frequency (两次) expresses a repeatable past life experience.",
+          "secondary": [
+            "complement-frequency-quantity",
+            "er-vs-liang"
+          ]
+        },
+        {
+          "text": "我以前从来没吃过这么正宗的川菜。",
+          "en": "I've never eaten Sichuan food this authentic before.",
+          "highlight": "没吃过",
+          "note": "Negating past experience uses 没 before the verb while keeping 过 attached.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "zheme-name-demonstrative"
+          ]
+        },
+        {
+          "text": "你听过那位年轻歌手的新歌吗？",
+          "en": "Have you ever heard that young singer's new song?",
+          "highlight": "听过",
+          "note": "Verb + 过 + Obj + 吗 asks whether the listener has ever had that experience.",
+          "secondary": [
+            "yes-no-ma",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "你去过云南没有？听说那里风景特别美。",
+          "en": "Have you ever been to Yunnan? I hear the scenery there is gorgeous.",
+          "highlight": "去过云南没有",
+          "note": "Verb + 过 + (Obj) + 没有？ is the standard affirmative-negative question for experience.",
+          "secondary": [
+            "a-not-a-questions",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "他大学的时候在一家餐厅打过工。",
+          "en": "He worked part-time at a restaurant during college.",
+          "highlight": "打过工",
+          "note": "For separable verbs like 打工, 过 inserts right between the verb 打 and the object 工.",
+          "secondary": [
+            "de-shihou-when",
+            "zai-location"
+          ]
+        }
+      ]
+    },
+    "zhe-continuous": {
+      "explanation_md": "`Verb + 着` marks an **ongoing static state** (not an active, changing process) or an **accompanying manner**.\n\n- **Static states**: postures (`坐着`, `站着`, `躺着`), wearing/carrying (`穿着`, `戴着`, `拿着`), and states of things (`门开着`, `灯亮着`, `墙上挂着一幅画`).\n- **`着` vs `正在`**: `他正在穿外套` = he is *putting on* his coat right now (action in progress); `他穿着外套` = he is *wearing* his coat (resulting state).\n- **Manner (`V1 + 着 + V2`)**: V1 describes how V2 is done (`她笑着说`, `站着吃饭`).\n- **Negation**: `没(有) + V + 着` (`窗户没开着`).",
+      "pitfalls": [
+        "Don't confuse 正在 (active process) with 着 (static result): 他在穿鞋 ('putting shoes on') vs 他穿着红鞋 ('wearing red shoes').",
+        "Don't attach 着 to momentary or mental verbs like 知道, 认识, 买, or 去 — you can't say *我知道着.",
+        "When one action is the posture or manner of another, keep 着 on V1: 躺着看书, not *躺看书."
+      ],
+      "sentences": [
+        {
+          "text": "她今天穿着一件白色大衣，看起来很精神。",
+          "en": "She's wearing a white coat today and looks very sharp.",
+          "highlight": "穿着",
+          "note": "穿着 describes the ongoing state of wearing clothes (not the act of putting them on).",
+          "secondary": [
+            "measure-word-phrases",
+            "kanqilai-kanshangqu"
+          ]
+        },
+        {
+          "text": "教室的门开着，可是里面一个人也没有。",
+          "en": "The classroom door is open, but there's nobody inside.",
+          "highlight": "开着",
+          "note": "开着 shows that the door remains in an open state.",
+          "secondary": [
+            "suiran-danshi",
+            "yi-ye-bu-emphasis"
+          ]
+        },
+        {
+          "text": "别站在门口了，快进来坐着喝杯热茶吧。",
+          "en": "Stop standing at the doorway—come on in, sit down, and have a cup of hot tea.",
+          "highlight": "坐着",
+          "note": "坐着 indicates maintaining a seated posture while drinking tea.",
+          "secondary": [
+            "imperative-bie-buyao",
+            "complement-directional-simple",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "老师总是笑着回答学生们的问题。",
+          "en": "The teacher always answers the students' questions with a smile.",
+          "highlight": "笑着回答",
+          "note": "In V1 + 着 + V2, 笑着 describes the accompanying manner while answering.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "我出门的时候空调没开着，你别担心。",
+          "en": "The AC wasn't on when I left, so don't worry.",
+          "highlight": "没开着",
+          "note": "Negate a continuous state with 没 before V + 着.",
+          "secondary": [
+            "de-shihou-when",
+            "imperative-bie-buyao"
+          ]
+        }
+      ]
+    },
+    "kuaiyao-le": {
+      "explanation_md": "To say something is **about to happen soon**, wrap the verb or adjective in **`(快/就)要……了`**.\n\n- **General near future**: `快要……了`, `快……了`, `就要……了`, and `要……了` are all used (`快下雨了`, `菜快凉了`, `火车快要开了`).\n- **Specific time rule**: whenever you include an **exact upcoming time word** (`下个月`, `明天`, `八点`), you MUST use **`就要……了`** (or `要……了`), **NOT `快要……了`** (`下周就要放假了`).\n- Always keep **`了`** at the end to signal the imminent change.",
+      "pitfalls": [
+        "NEVER combine a specific time phrase with 快要……了: say 明天就要开学了, NOT *明天快要开学了.",
+        "Don't drop the final 了: 要下雨了 means 'it's about to rain', whereas *要下雨 lacks the imminent signal.",
+        "Use 快……了 directly with adjectives for gradual arrival (天快黑了, 饭快凉了), without adding 很."
+      ],
+      "sentences": [
+        {
+          "text": "火车快要进站了，大家把行李拿好吧。",
+          "en": "The train is about to pull into the station—everyone get your luggage ready.",
+          "highlight": "快要|了",
+          "note": "快要……了 signals an event happening within moments when no specific clock time is stated.",
+          "secondary": [
+            "ba-construction-core",
+            "complement-resultative",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "天快黑了，我们早点儿回家吧。",
+          "en": "It's getting dark soon—let's head home a bit earlier.",
+          "highlight": "快|了",
+          "note": "快 + Adj + 了 is a natural, concise way to express an imminent change of state.",
+          "secondary": [
+            "yidianr-vs-youyidianr",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "下个月姐姐就要结婚了，全家人都特别高兴。",
+          "en": "My older sister is getting married next month; the whole family is thrilled.",
+          "highlight": "就要|了",
+          "note": "With a specific time phrase like 下个月, use 就要……了 instead of 快要……了.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "电影八点就要开始了，你到电影院门口了吗？",
+          "en": "The movie is about to start at 8:00—have you made it to the cinema entrance yet?",
+          "highlight": "就要|了",
+          "note": "Specific clock time 八点 pairs with 就要……了 to highlight how soon it starts.",
+          "secondary": [
+            "dates-time-money",
+            "yes-no-ma"
+          ]
+        },
+        {
+          "text": "别再玩手机了，菜都要凉了！",
+          "en": "Stop playing on your phone—the food's about to get cold!",
+          "highlight": "要|了",
+          "note": "要 + Adj + 了 (with 都 for emphasis) urges action before an imminent change.",
+          "secondary": [
+            "imperative-bie-buyao",
+            "zai-vs-you-again"
+          ]
+        }
+      ]
+    },
+    "gai-le-time-to": {
+      "explanation_md": "`(Subj +) 该 + Verb + 了` means **'it's time to...'** or **'it should have happened by now'** — signaling that the right moment for an action has arrived.\n\n- **Time to act**: `十点了，我该睡觉了` ('It's 10 o'clock, time for me to sleep').\n- **Taking turns**: **`该 + Person (+ Verb) + 了`** means 'it's [person]'s turn' (`该你了！`).\n- **Expected by now**: `走了这么久，他们该到了` ('They've been walking so long, they should be here by now').",
+      "pitfalls": [
+        "Don't confuse 该……了 ('it's time to now') with general advice 应该: 你应该多喝水 is general advice, while 下午了，该喝水了 means 'it's time for water now'.",
+        "Keep the final 了 in 该……了 — dropping 了 makes 该 sound like bare 'ought to' without the 'time has come' feeling."
+      ],
+      "sentences": [
+        {
+          "text": "已经十一点半了，我们该睡觉了。",
+          "en": "It's already 11:30—time for us to go to bed.",
+          "highlight": "该|了",
+          "note": "该 + Verb + 了 indicates that the appropriate time to sleep has arrived.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "dates-time-money"
+          ]
+        },
+        {
+          "text": "昨天是我洗碗，今天该你洗了！",
+          "en": "Yesterday I washed the dishes; today it's your turn!",
+          "highlight": "该你洗了",
+          "note": "该 + Person + Verb + 了 expresses whose turn it is.",
+          "secondary": [
+            "shi-de-focus",
+            "separable-verbs"
+          ]
+        },
+        {
+          "text": "雨停了，太阳也出来了，我们该出发了。",
+          "en": "The rain stopped and the sun came out—it's time for us to set off.",
+          "highlight": "该|了",
+          "note": "该出发了 signals that conditions are now right to leave.",
+          "secondary": [
+            "le-change-of-state",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "他半小时前就出门了，现在差不多该到了。",
+          "en": "He left half an hour ago; he should be arriving right about now.",
+          "highlight": "该|了",
+          "note": "该……了 can also express that something ought to have happened by the current moment.",
+          "secondary": [
+            "de-shihou-when",
+            "jiu-vs-cai"
+          ]
+        },
+        {
+          "text": "大家休息够了吧？是不是该继续开会了？",
+          "en": "Has everyone rested enough? Isn't it time to resume the meeting?",
+          "highlight": "该|了",
+          "note": "是不是该……了 politely checks whether it's time to move on to the next step.",
+          "secondary": [
+            "a-not-a-questions",
+            "particle-ba"
+          ]
+        }
+      ]
+    },
+    "shi-de-focus": {
+      "explanation_md": "Use **`Subj + (是) + [Detail] + Verb + 的`** when **everyone already knows the past event happened**, and you want to spotlight **when, where, how, with whom, or who** did it.\n\n- **Optional `是` in positives, required `不是` in negatives**: `我是昨天到的` or `我昨天到的`, but NEVER drop `不是` in negatives (`我不是昨天到的`).\n- **Where does `的` go with an object?**\n  - With a **noun object**: `的` can go at the end (`我在网上买这本书的`) OR **right before the object** (`我在网上买的这本书` — super common in speech!).\n  - With a **pronoun object** (`我`, `他`): `的` MUST go at the end (`我是去年认识他的`).",
+      "pitfalls": [
+        "NEVER mix Verb + 了 with 是……的: say 我是昨天来的, NEVER *我是昨天来了的.",
+        "In negatives, keep 不是 (don't use 没): say 这道菜不是我做的, not *这道菜我没做的.",
+        "Put 的 AFTER a pronoun object (我是大学时认识他的), never before it (*我是大学时认识的他)."
+      ],
+      "sentences": [
+        {
+          "text": "我是去年九月坐飞机来中国的。",
+          "en": "I came to China by plane last September.",
+          "highlight": "是|的",
+          "note": "是……的 presupposes you're in China now and spotlights when (去年九月) and how (坐飞机) you arrived, with 的 after the noun object 中国.",
+          "secondary": [
+            "dates-time-money",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "你是在哪家店买的这件毛衣？",
+          "en": "Which shop did you buy this sweater at?",
+          "highlight": "是|的",
+          "note": "Spotlighting the location (哪家店); with a noun object (这件毛衣), 的 commonly sits right before the object.",
+          "secondary": [
+            "question-words-in-situ",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "今天的晚饭不是妈妈做的，是爸爸做的。",
+          "en": "Tonight's dinner wasn't made by Mom—it was made by Dad.",
+          "highlight": "不是|做的|是|做的",
+          "note": "Negating 是……的 uses 不是 to reject the wrong agent and 是……的 to spotlight the true agent.",
+          "secondary": [
+            "negation-bu-vs-mei",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "他们俩是在图书馆里认识的。",
+          "en": "The two of them met inside the library.",
+          "highlight": "是|的",
+          "note": "The past event (meeting) is already known, so 是……的 highlights where it happened.",
+          "secondary": [
+            "locative-position-words",
+            "er-vs-liang"
+          ]
+        },
+        {
+          "text": "我不是自己来的，是朋友开车送我来的。",
+          "en": "I didn't come on my own—my friend drove me here.",
+          "highlight": "不是|来的|是|来的",
+          "note": "Contrasts the manner/companion using 不是……的 followed by 是……的.",
+          "secondary": [
+            "serial-verbs",
+            "pivotal-sentences"
+          ]
+        }
+      ]
+    },
+    "jiu-vs-cai": {
+      "explanation_md": "`就` and `才` both sit **after the subject and time/quantity phrase, directly before the verb**, and show how the speaker *feels* about timing or effort:\n\n- **`就`** = **earlier, faster, or less than expected** (`她六点就起床了`, `学了两个月就会了`). Often takes sentence-final **`了`**.\n- **`才`** = **later, slower, or more than expected** (`他十点才起床`, `等了半小时才来`).\n- **Golden rule**: **`才` (late / only then) NEVER takes sentence-final `了`!**",
+      "pitfalls": [
+        "NEVER put 了 at the end of a 才 ('late / only then') sentence: say 他昨天半夜才回家, NEVER *他昨天半夜才回家了.",
+        "Place 就 and 才 right before the verb, NEVER before the subject or time phrase: say 我八点就到了, not *就我八点到了.",
+        "The same clock time can take 就 or 才 depending on expectation: 七点就来了 (early!) vs 七点才来 (late!)."
+      ],
+      "sentences": [
+        {
+          "text": "今天早上妈妈五点半就起床做早饭了。",
+          "en": "This morning Mom got up as early as 5:30 to make breakfast.",
+          "highlight": "就|了",
+          "note": "就 before the verb highlights that 5:30 felt remarkably early, paired with sentence-final 了.",
+          "secondary": [
+            "dates-time-money",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "他昨晚加班到十一点才下班回家。",
+          "en": "He worked overtime until 11 p.m. last night before finally getting off work to go home.",
+          "highlight": "才",
+          "note": "才 emphasizes lateness ('not until 11 p.m.'), and strictly blocks sentence-final 了.",
+          "secondary": [
+            "cong-dao-from-to",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "从我家到地铁站走路五分钟就到了。",
+          "en": "Walking from my place to the subway station only takes five minutes.",
+          "highlight": "就|了",
+          "note": "With duration/quantity (五分钟), 就 shows the trip feels quick and easy.",
+          "secondary": [
+            "cong-dao-from-to",
+            "complement-duration"
+          ]
+        },
+        {
+          "text": "我找了二十分钟才在沙发底下找到钥匙。",
+          "en": "It took me twenty minutes of searching before I finally found the keys under the sofa.",
+          "highlight": "才",
+          "note": "才 marks that twenty minutes felt like a long time/effort, with no 了 at the end.",
+          "secondary": [
+            "complement-duration",
+            "locative-position-words",
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "平时半个小时就到了，今天下大雨，开了一个多小时才到。",
+          "en": "Normally it only takes half an hour, but with the heavy rain today it took over an hour to get there.",
+          "highlight": "就|了|才",
+          "note": "Contrasts fast/easy 就……了 against slow/delayed 才 (without final 了) side by side.",
+          "secondary": [
+            "le-change-of-state",
+            "ordinals-approx-numbers"
+          ]
+        }
+      ]
+    },
+    "zai-vs-you-again": {
+      "explanation_md": "Both `再` and `又` translate as **'again'**, but Mandarin divides them cleanly by **whether it has happened yet**:\n\n- **`再` = future, planned, or unrealized repetition** ('again later / one more time'): `明天再来`, `请再说一遍`. It also means **'and then'** in sequences (`先吃饭，再喝茶`).\n- **`又` = past or already-happened repetition** (`昨天又下雨了`), often with a hint of surprise or annoyance (`你怎么又迟到了？`).\n- **Negation**: `不再` / `别再` means 'won't again / don't again' (`下次别再忘了`), while `又没……` means 'didn't ... again'.",
+      "pitfalls": [
+        "Don't use 再 for something that already happened: say 今天早上他又忘了带伞, NOT *今天早上他再忘了带伞.",
+        "Don't use 又 for future plans or polite requests: say 请再说一遍, NOT *请又说一遍.",
+        "Remember 再 and 又 always go directly before the verb (or modal), never at the end of the sentence."
+      ],
+      "sentences": [
+        {
+          "text": "刚才信号不好，麻烦你再说一遍好吗？",
+          "en": "The signal wasn't good just now—could you please say that one more time?",
+          "highlight": "再",
+          "note": "Use 再 for unrealized/requested repetition ('say it again now/next').",
+          "secondary": [
+            "gang-vs-gangcai",
+            "complement-frequency-quantity",
+            "polite-tag-questions"
+          ]
+        },
+        {
+          "text": "我刚把窗户擦干净，外面就又下雨了。",
+          "en": "I had just wiped the windows clean when it started raining again outside.",
+          "highlight": "又|了",
+          "note": "又 expresses repetition that has already happened (and feels mildly annoying here).",
+          "secondary": [
+            "gang-vs-gangcai",
+            "ba-construction-core",
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "今天时间不够了，我们下周再找时间聊吧。",
+          "en": "We're out of time today—let's find time to chat again next week.",
+          "highlight": "再",
+          "note": "再 pairs with future time 下周 for a planned repetition later.",
+          "secondary": [
+            "le-change-of-state",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "真奇怪，他今天怎么又没来上课？",
+          "en": "How strange—how come he missed class again today?",
+          "highlight": "又",
+          "note": "又 can precede 没 + Verb to express that a negative event happened again.",
+          "secondary": [
+            "question-words-in-situ",
+            "negation-bu-vs-mei"
+          ]
+        },
+        {
+          "text": "这次没关系，下次记得别再忘带钥匙了！",
+          "en": "It's okay this time—next time remember not to forget your keys again!",
+          "highlight": "再",
+          "note": "别再 + Verb + 了 tells someone not to repeat a mistake in the future.",
+          "secondary": [
+            "imperative-bie-buyao",
+            "le-change-of-state"
+          ]
+        }
+      ]
+    },
+    "gang-vs-gangcai": {
+      "explanation_md": "`刚` / `刚刚` and `刚才` both mean **'just now'**, but they differ in **word order, time scale, and negation**:\n\n- **`刚` / `刚刚` (adverb)**: MUST go **after the subject and before the verb** (`他刚走`). Time is **subjective** — it can mean seconds ago OR months ago (`他去年刚毕业`).\n- **`刚才` (time noun)**: can go **before OR after the subject** (`刚才他来了` / `他刚才来了`), and strictly means **a few moments ago**.\n- **Negation & `的`**: you can negate after `刚才` (`我刚才没看见他`) and say `刚才的事`, whereas **`刚` CANNOT take `没` or `不`** (`*我刚没看见` is wrong).",
+      "pitfalls": [
+        "NEVER put 刚 before the subject: say 我刚吃过饭, NOT *刚我吃过饭. (Only 刚才 can go before the subject!)",
+        "NEVER put 没 or 不 right after 刚: say 他刚才没在家, NOT *他刚没在家.",
+        "Don't use 刚才 for events from days, weeks, or years ago: say 我上个月刚搬来, not *我上个月刚才搬来."
+      ],
+      "sentences": [
+        {
+          "text": "她刚下班到家，正在厨房喝水呢。",
+          "en": "She just got home from work and is drinking water in the kitchen.",
+          "highlight": "刚",
+          "note": "Adverb 刚 sits right after the subject 她 and directly before the verb 下班.",
+          "secondary": [
+            "zai-progressive",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "雨刚刚停，地上还有点儿湿。",
+          "en": "The rain just stopped, and the ground is still a little damp.",
+          "highlight": "刚刚",
+          "note": "刚刚 works in the same post-subject slot as 刚, adding a slightly stronger sense of 'just moments ago'.",
+          "secondary": [
+            "yidianr-vs-youyidianr",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "哥哥去年刚结婚，今年工作也换了。",
+          "en": "My older brother just got married last year, and he changed jobs this year too.",
+          "highlight": "刚",
+          "note": "刚 works with longer spans like 去年 when the speaker views the event as recent (刚才 cannot be used here).",
+          "secondary": [
+            "dates-time-money",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "刚才有位先生给你打电话，说一会儿再打过来。",
+          "en": "Just a moment ago a gentleman called you and said he'd call back in a bit.",
+          "highlight": "刚才",
+          "note": "Time noun 刚才 can sit at the very front of the sentence before the subject to mean 'a few moments ago'.",
+          "secondary": [
+            "coverbs-dui-gei-wei",
+            "zai-vs-you-again"
+          ]
+        },
+        {
+          "text": "你刚才说的那个地方我没去过，远不远？",
+          "en": "I haven't been to that place you mentioned just now—is it far?",
+          "highlight": "刚才",
+          "note": "刚才 sits inside a relative clause and can also appear in sentences with 没-negation.",
+          "secondary": [
+            "relative-clauses-de",
+            "guo-experiential",
+            "a-not-a-questions"
+          ]
+        }
+      ]
+    },
+    "yidianr-vs-youyidianr": {
+      "explanation_md": "`一点儿` and `有(一)点儿` both mean **'a little'**, but their **position** and **feeling** are completely different:\n\n- **`一点儿`** goes **AFTER a verb or adjective**:\n  - `V + 一点儿 (+ N)` = 'a small amount of' (`喝一点儿茶`).\n  - `Adj + 一点儿` = **'a bit more [Adj]'** in requests or comparisons (`慢一点儿`, `比昨天暖和一点儿`).\n- **`有(一)点儿`** (`一` is often dropped → `有点儿`) goes **BEFORE an adjective or mental verb** and means **'a bit too / somewhat'**, usually for **something undesirable or uncomfortable** (`今天有点儿冷`, `我有点儿累`).",
+      "pitfalls": [
+        "Never swap their positions: say 有点儿贵 (before Adj), NOT *一点儿贵 or *贵有点儿.",
+        "Don't use 有点儿 for requests or positive compliments! Say 请写大一点儿 ('please write a bit bigger'), not *请有点儿大.",
+        "Notice the contrast: 这碗汤有点儿淡 ('this soup is a bit too bland' — complaint) vs 下次咸一点儿 ('make it a bit saltier next time' — request)."
+      ],
+      "sentences": [
+        {
+          "text": "你嗓子不好，多喝一点儿温水吧。",
+          "en": "Your throat isn't doing great—drink a bit more warm water.",
+          "highlight": "一点儿",
+          "note": "Verb + 一点儿 + Noun indicates a small quantity ('a bit of warm water').",
+          "secondary": [
+            "adj-predicate-hen",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "麻烦您开慢一点儿，前面快到路口了。",
+          "en": "Could you drive a little slower, please? We're almost at the intersection.",
+          "highlight": "一点儿",
+          "note": "Adj + 一点儿 in a request means 'a bit more [Adj]' ('slower').",
+          "secondary": [
+            "kuaiyao-le"
+          ]
+        },
+        {
+          "text": "这双鞋子很好看，可是有点儿贵。",
+          "en": "This pair of shoes looks really nice, but it's a little pricey.",
+          "highlight": "有点儿",
+          "note": "有点儿 (short for 有一点儿) precedes the adjective 贵 to express a mild drawback.",
+          "secondary": [
+            "measure-word-phrases",
+            "suiran-danshi"
+          ]
+        },
+        {
+          "text": "没吃午饭，我现在有一点儿饿，也有一点儿困。",
+          "en": "Since I didn't eat lunch, I'm a little hungry and a little sleepy right now.",
+          "highlight": "有一点儿|有一点儿",
+          "note": "有一点儿 goes before adjectives of uncomfortable physical states (饿, 困).",
+          "secondary": [
+            "negation-bu-vs-mei",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "这件衬衫有点儿小，有没有大一点儿的？",
+          "en": "This shirt is a little too small—do you have a slightly larger one?",
+          "highlight": "有点儿|一点儿",
+          "note": "Pairs 有点儿 + Adj (complaint: 'a bit too small') with Adj + 一点儿 (request: 'a bit bigger').",
+          "secondary": [
+            "a-not-a-questions",
+            "de-nominalization"
+          ]
+        }
+      ]
+    },
+    "yuelaiyue": {
+      "explanation_md": "`Subj + 越来越 + Adj / Mental Verb (+ 了)` expresses **gradual change over time** ('more and more...' / 'increasingly...').\n\n- **Works with adjectives**: `天气越来越热了`, `路越来越堵`.\n- **Works with mental/feeling verbs**: `我越来越喜欢北京了`, `他越来越想家`.\n- **Do NOT add `很`, `非常`, or `太`**: `越来越` already provides the degree (`越来越好`, never `*越来越很好`).",
+      "pitfalls": [
+        "NEVER put 很 or 非常 after 越来越: say 中文越来越好, NOT *中文越来越很好.",
+        "Don't attach 越来越 directly to ordinary action verbs: say 他学习越来越努力了, NOT *他越来越学习了.",
+        "For two things changing together ('the more A, the more B'), use 越……越…… instead of 越来越 (雨越下越大)."
+      ],
+      "sentences": [
+        {
+          "text": "春天的天气越来越暖和了，公园里到处都是花。",
+          "en": "Spring weather is getting warmer and warmer, and there are flowers everywhere in the park.",
+          "highlight": "越来越",
+          "note": "越来越 + Adj + 了 describes a steady, ongoing increase in warmth without 很.",
+          "secondary": [
+            "de-possession-modifier",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "在这里住久了，我越来越喜欢这个城市了。",
+          "en": "Having lived here a while, I'm liking this city more and more.",
+          "highlight": "越来越",
+          "note": "Mental/feeling verbs like 喜欢 pair naturally with 越来越.",
+          "secondary": [
+            "le-change-of-state",
+            "zai-location"
+          ]
+        },
+        {
+          "text": "最近公司越来越忙，周末经常还要加班。",
+          "en": "Work has been getting busier and busier lately; we often have to work overtime on weekends too.",
+          "highlight": "越来越",
+          "note": "越来越 + 忙 tracks a growing workload over recent time.",
+          "secondary": [
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "现在用手机买东西越来越方便了。",
+          "en": "Shopping on your phone is getting more and more convenient nowadays.",
+          "highlight": "越来越",
+          "note": "A verb phrase (用手机买东西) serves as the subject of 越来越 + Adj + 了.",
+          "secondary": [
+            "clause-as-subject-object",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "你的汉语水平越来越高了，是怎么练的？",
+          "en": "Your Chinese is getting better and better—how have you been practicing?",
+          "highlight": "越来越",
+          "note": "越来越高了 praises steady improvement over time.",
+          "secondary": [
+            "shi-de-focus",
+            "question-words-in-situ"
+          ]
+        }
+      ]
+    },
+    "you-you-both": {
+      "explanation_md": "`又……又……` links **two coexisting qualities or simultaneous actions** (`又 + Adj1/V1 + 又 + Adj2/V2`, 'both... and...').\n\n- **Matching polarity**: Both halves should point the same way — pair two positive traits (`又便宜又好吃`) or two negative ones (`又累又饿`). For contrasting traits ('delicious, *but* expensive'), use `虽然……但是……` instead.\n- **No degree adverbs**: Never insert `很`, `非常`, or `太` after `又` (`又大又亮`, never `*又很大又很亮`).\n- **With verbs**: Single-syllable or short verbs show actions happening together (`又唱又跳`, `又哭又笑`), or coexisting abilities (`又会做饭，又会修电脑`).",
+      "pitfalls": [
+        "NEVER put 很 or 非常 after 又: say 这个房间又大又亮, not *这个房间又很大又很亮.",
+        "Don't mix positive and negative qualities: don't say *这家店又好吃又贵 — use 虽然好吃，但是很贵 instead.",
+        "Don't confuse 又……又…… ('both... and...') with 一边……一边…… (doing two deliberate activities at once, like listening to a podcast while cooking)."
+      ],
+      "sentences": [
+        {
+          "text": "这家小店的面又便宜又好吃。",
+          "en": "The noodles at this little shop are both cheap and delicious.",
+          "highlight": "又便宜又好吃",
+          "note": "Pairs two positive adjectives (便宜 and 好吃) without any degree adverb like 很.",
+          "secondary": [
+            "measure-word-phrases",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "加了一天班，我现在又累又饿，不想做饭了。",
+          "en": "After working overtime all day, I'm both tired and hungry now, and don't feel like cooking.",
+          "highlight": "又累又饿",
+          "note": "Combines two matching negative feelings (累 and 饿) with 又……又…….",
+          "secondary": [
+            "le-change-of-state",
+            "modals-xiang-yao"
+          ]
+        },
+        {
+          "text": "孩子们在客厅里又唱又跳，特别开心。",
+          "en": "The kids are singing and dancing in the living room, having a great time.",
+          "highlight": "又唱又跳",
+          "note": "Pairs two action verbs (唱 and 跳) to show lively simultaneous activity.",
+          "secondary": [
+            "zai-location",
+            "locative-position-words",
+            "affixes-basic"
+          ]
+        },
+        {
+          "text": "他又会做饭，又会修电脑，真厉害！",
+          "en": "He can both cook and fix computers—how impressive!",
+          "highlight": "又|又",
+          "note": "Links two coexisting verb phrases (会做饭 and 会修电脑) describing one subject.",
+          "secondary": [
+            "modals-hui-neng-keyi",
+            "tai-le"
+          ]
+        },
+        {
+          "text": "学中文又有用又有意思，你想不想试试？",
+          "en": "Learning Chinese is both useful and interesting—do you want to give it a try?",
+          "highlight": "又有用又有意思",
+          "note": "Two-syllable or verb-object adjectives (有用, 有意思) work smoothly in 又……又…….",
+          "secondary": [
+            "clause-as-subject-object",
+            "a-not-a-questions",
+            "yixia-brief-action"
+          ]
+        }
+      ]
+    },
+    "gen-yiyang-comparison": {
+      "explanation_md": "Mandarin expresses equality and similarity with two related frames:\n\n- **Equality (`A + 跟 / 和 + B + (不)一样 (+ Adj)`)**: States whether two things are the same (`一样`) or different (`不一样`). Add an adjective *after* `一样` to specify how (`一样高`, 'as tall as'). `跟` is more conversational; `和` works everywhere.\n- **Similes (`A + 像 + B + 一样 (+ Adj / V)`)**: Compares two different kinds of things figuratively ('just like B': `像画儿一样美`).\n- **Concrete examples (`像 + X + 这样 / 那样 (+ 的 + N)`)**: Introduces representative examples (`像跑步、游泳这样的运动`, 'sports like running and swimming').",
+      "pitfalls": [
+        "NEVER put the adjective before 一样: say 我哥哥跟我一样高, not *我哥哥跟我高一样.",
+        "Don't mix 比 into an equality comparison: say 今天跟昨天一样热, not *今天比昨天一样热.",
+        "For giving examples ('sports like running'), use 像……这样 / 那样 (+ 的 + Noun), not just 像: say 像苹果这样的水果, not *水果像苹果."
+      ],
+      "sentences": [
+        {
+          "text": "你的书包跟我的一样，都是黑色的。",
+          "en": "Your backpack is the same as mine—both are black.",
+          "highlight": "跟我的一样",
+          "note": "A 跟 B 一样 states two items are identical without needing an extra adjective.",
+          "secondary": [
+            "de-nominalization",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "这条裙子跟那条一样好看，价格也差不多。",
+          "en": "This skirt looks just as good as that one, and the price is about the same too.",
+          "highlight": "跟那条一样好看",
+          "note": "Place the adjective (好看) directly after 一样 to express 'as Adj as'.",
+          "secondary": [
+            "measure-word-phrases",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "北京的冬天和广州很不一样，北京会下雪。",
+          "en": "Winter in Beijing is very different from Guangzhou—it snows in Beijing.",
+          "highlight": "和广州很不一样",
+          "note": "Unlike 一样, 不一样 can take 很 before it to express 'very different from'.",
+          "secondary": [
+            "de-possession-modifier",
+            "modals-hui-neng-keyi"
+          ]
+        },
+        {
+          "text": "这里的风景像画儿一样美。",
+          "en": "The scenery here is as beautiful as a painting.",
+          "highlight": "像画儿一样美",
+          "note": "像 + B + 一样 + Adj draws a figurative simile ('as Adj as B').",
+          "secondary": [
+            "de-possession-modifier",
+            "affixes-basic"
+          ]
+        },
+        {
+          "text": "像跑步、游泳这样的运动，对身体特别好。",
+          "en": "Sports like running and swimming are especially good for your health.",
+          "highlight": "像跑步、游泳这样的运动",
+          "note": "像 + Examples + 这样的 + Noun introduces concrete examples of a category.",
+          "secondary": [
+            "coverbs-dui-gei-wei"
+          ]
+        }
+      ]
+    },
+    "coverbs-direction-li-wang-xiang": {
+      "explanation_md": "These four coverbs mark spatial/temporal distance (`离`) and movement or orientation (`往`, `向`, `朝`) **before the verb**.\n\n- **`离` (distance between two points)**: `A + 离 + B + 很近 / 很远 / Quantity` (`我家离公司很近`, `离下课还有十分钟`).\n- **`往` (direction of travel)**: Everyday navigation (`往前走`, `往右拐`). Also appears after certain verbs (`开往北京`).\n- **`向` (direction or target of an action)**: Works for physical motion (`向左看`) and interpersonal/abstract targets (`向大家问好`, `向老师请教`).\n- **`朝` (facing / physical orientation)**: Can describe both motion (`朝我走来`) and static facing (`窗户朝南`), where `往` cannot be used.",
+      "pitfalls": [
+        "Don't confuse 离 (static distance between A and B) with 从 (starting point of motion): say 我家离公司很近, not *我家从公司很近.",
+        "Put direction coverbs BEFORE the verb: say 往前走, not *走往前.",
+        "Never keep 很 when giving an exact distance with 离: say 学校离车站两公里, not *学校离车站很两公里."
+      ],
+      "sentences": [
+        {
+          "text": "我租的房子离地铁站很近，走路只要五分钟。",
+          "en": "The apartment I rented is very close to the subway station—it's only a five-minute walk.",
+          "highlight": "离地铁站很近",
+          "note": "A + 离 + B + 很近 expresses spatial distance between two places.",
+          "secondary": [
+            "relative-clauses-de",
+            "scope-zhi-guang-jin"
+          ]
+        },
+        {
+          "text": "离电影开场还有二十分钟，我们先去买点喝的吧。",
+          "en": "There are still twenty minutes until the movie starts; let's go buy something to drink first.",
+          "highlight": "离电影开场还有二十分钟",
+          "note": "离 + Event + 还有 + Time expresses how much time remains until a future event.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "de-nominalization",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "一直往前走，到红绿灯再往右拐就到了。",
+          "en": "Walk straight ahead, turn right at the traffic light, and you're there.",
+          "highlight": "往前走|往右拐",
+          "note": "往 + Direction + Verb gives movement directions directly before the verb.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "xian-zai-ranhou"
+          ]
+        },
+        {
+          "text": "进门以后，他笑着向大家问好。",
+          "en": "After walking through the door, he smiled and greeted everyone.",
+          "highlight": "向大家问好",
+          "note": "向 + Person + Verb marks the target of an action directed toward someone.",
+          "secondary": [
+            "de-shihou-when",
+            "zhe-continuous"
+          ]
+        },
+        {
+          "text": "我喜欢朝南的卧室，冬天太阳照进来特别暖和。",
+          "en": "I like south-facing bedrooms; when the sun shines in during winter, it's especially warm.",
+          "highlight": "朝南",
+          "note": "朝 expresses static orientation ('facing south'), where 往 cannot be used.",
+          "secondary": [
+            "relative-clauses-de",
+            "complement-directional-compound"
+          ]
+        }
+      ]
+    },
+    "coverbs-dui-gei-wei": {
+      "explanation_md": "Pre-verbal coverbs sit in the **`Subject + Coverb + Person/Target + Verb/Adj`** slot to mark attitude, recipient, or beneficiary.\n\n- **`对` (attitude, reaction, or impact)**: 'toward / for / about' (`老师对我很好`, `他对音乐很感兴趣`, `对身体有好处`).\n- **`给` (recipient or doing a favor)**: 'to / for' (`我给你打电话`, `她给孩子做饭`). Unlike English, put `给 + Person` **before** the verb.\n- **`为` (beneficiary, feeling, or behalf)**: 'for / on behalf of' (`我为你高兴`, `大家为他加油`). Often overlaps with `给` for favors, though `为` is used for feelings (`为你担心`) and formal contexts.",
+      "pitfalls": [
+        "Place 对 / 给 / 为 + Person BEFORE the verb, not at the end like English: say 请给我倒一杯水, not *请倒一杯水给我.",
+        "With attitudes and feelings (感兴趣, 满意, 好), use 对, not 跟: say 我对历史很感兴趣, not *我跟历史很感兴趣.",
+        "Don't put 很 before 对: say 他对人很热情, not *他很对人热情."
+      ],
+      "sentences": [
+        {
+          "text": "这里的服务员对客人都特别热情。",
+          "en": "The servers here are all really warm toward the guests.",
+          "highlight": "对客人",
+          "note": "对 + Target precedes the adjective phrase to show attitude toward someone.",
+          "secondary": [
+            "de-possession-modifier",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "我从小就对中国的历史故事很感兴趣。",
+          "en": "Ever since I was little, I've been very interested in Chinese historical stories.",
+          "highlight": "对中国的历史故事很感兴趣",
+          "note": "对 + Topic + (很)感兴趣 is the standard pattern for 'to be interested in'.",
+          "secondary": [
+            "de-possession-modifier",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "今天是我朋友的生日，我给他做了一顿晚饭。",
+          "en": "Today is my friend's birthday, so I cooked dinner for him.",
+          "highlight": "给他做了一顿晚饭",
+          "note": "给 + Recipient before the verb marks who benefits from the action 做晚饭.",
+          "secondary": [
+            "shi-copula",
+            "le-completed-action",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "我等下给爷爷奶奶打个视频电话。",
+          "en": "I'm going to make a video call to my grandparents in a bit.",
+          "highlight": "给爷爷奶奶打个视频电话",
+          "note": "Mandarin puts 给 + Recipient before 打电话 ('to call someone').",
+          "secondary": [
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "听到你考上大学的消息，我真为你高兴！",
+          "en": "Hearing the news that you got into college, I'm truly happy for you!",
+          "highlight": "为你高兴",
+          "note": "为 + Beneficiary marks the person on whose behalf you feel an emotion.",
+          "secondary": [
+            "complement-resultative",
+            "relative-clauses-de",
+            "tai-le"
+          ]
+        }
+      ]
+    },
+    "postverbal-zai-dao-gei": {
+      "explanation_md": "Word order around `在`, `到`, and `给` changes the meaning of a sentence:\n\n- **Pre-verbal `在 + Place + V`** = the **scene** where an action takes place (`在沙发上看书`, reading on the sofa).\n- **Post-verbal `V + 在 + Place`** = the **resulting location** where something ends up (`放在桌子上`, `写在纸上`, `躺在床上`).\n- **Post-verbal `V + 到 + Place / Time`** = the **endpoint** reached (`走到山顶`, `工作到十一点`).\n- **Post-verbal `V + 给 + Person`** = the **recipient** of a transfer verb (`寄给外婆`, `递给我`, `借给他`).",
+      "pitfalls": [
+        "Don't put 在 + Place before verbs of placement or posture like 放, 写, 挂, 坐, 躺: say 坐在椅子上, not *在椅子上坐.",
+        "For moving to a new destination, use 到 instead of 在: say 搬到北京去了, not *搬在北京去了.",
+        "Remember the contrast: 在桌子上写字 means sitting at the desk writing, while 写在桌子上 means writing onto the desk itself."
+      ],
+      "sentences": [
+        {
+          "text": "我喜欢在沙发上看书，看累了就躺在床上睡觉。",
+          "en": "I like reading on the sofa, and when I get tired of reading, I lie on the bed to sleep.",
+          "highlight": "在沙发上看书|躺在床上",
+          "note": "Pre-verbal 在沙发上 sets the scene for 看书, while post-verbal 躺在床上 shows the resting position.",
+          "secondary": [
+            "zai-location",
+            "locative-position-words",
+            "complement-resultative"
+          ]
+        },
+        {
+          "text": "钥匙我就放在门旁边的架子上了，别忘了拿。",
+          "en": "I put the keys on the shelf next to the door—don't forget to grab them.",
+          "highlight": "放在门旁边的架子上",
+          "note": "放 requires post-verbal 在 + Place because the shelf is where the keys end up.",
+          "secondary": [
+            "topic-comment-definiteness",
+            "locative-position-words",
+            "imperative-bie-buyao"
+          ]
+        },
+        {
+          "text": "我们走了一个小时，终于走到了山顶。",
+          "en": "We walked for an hour and finally reached the top of the mountain.",
+          "highlight": "走到了山顶",
+          "note": "走到 + Place marks the destination reached by walking, with 了 right after 到.",
+          "secondary": [
+            "complement-duration",
+            "adverbs-resolution-zhongyu-guoran-zhihao"
+          ]
+        },
+        {
+          "text": "昨晚我加班加到十一点半，回家的时候街上都没人了。",
+          "en": "Last night I worked overtime until 11:30; by the time I went home, there wasn't anyone on the street.",
+          "highlight": "加到十一点半",
+          "note": "V + 到 + Time marks continuing an action up to an endpoint in time.",
+          "secondary": [
+            "verb-copying",
+            "de-shihou-when",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "那张明信片我已经寄给外婆了。",
+          "en": "I've already mailed that postcard to my grandma.",
+          "highlight": "寄给外婆",
+          "note": "Post-verbal 给 + Person marks the recipient of a transfer verb (寄).",
+          "secondary": [
+            "measure-word-phrases",
+            "adverbs-yijing-yizhi-conglai",
+            "le-change-of-state"
+          ]
+        }
+      ]
+    },
+    "zheme-name-demonstrative": {
+      "explanation_md": "Mandarin splits demonstrative 'this/that' into **degree** (`这么 / 那么`) and **manner/kind** (`这样 / 那样`):\n\n- **`这么 / 那么 + Adj / Mental Verb`** ('so / this / that'): Points to a high or specific degree (`这么整齐`, `那么远`, `这么喜欢`). `这么` refers to what is close/present; `那么` refers to something farther away or already mentioned. Both **replace `很`**.\n- **`这样 / 那样 + Action Verb`** ('do it like this/that'): Describes the **way** an action is done (`这样做`, `别那样说`).\n- **`这样 / 那样 (+ 的) + Noun`** ('this/that kind of'): Modifies nouns (`这样的人`, `那样的生活`), or acts as a standalone predicate (`就这样吧`).",
+      "pitfalls": [
+        "NEVER use 很 together with 这么 or 那么: say 这里这么漂亮, not *这里这么很漂亮.",
+        "Don't put 这么 / 那么 directly before a noun ('this kind of book') — use 这样 / 那样 (+ 的 + Noun): say 这样的书, not *这么书.",
+        "Use 这样/那样 before action verbs (这样做 'do it this way'), not 这么/那么 unless expressing degree/quantity."
+      ],
+      "sentences": [
+        {
+          "text": "哇，你的房间这么整齐，每天都收拾吗？",
+          "en": "Whoa, your room is so tidy—do you clean it up every day?",
+          "highlight": "这么整齐",
+          "note": "这么 directly modifies the adjective 整齐 ('so tidy') without 很.",
+          "secondary": [
+            "de-possession-modifier",
+            "yes-no-ma"
+          ]
+        },
+        {
+          "text": "那个公园离这儿那么远，我们还是打车去吧。",
+          "en": "That park is so far from here—we'd better take a taxi.",
+          "highlight": "那么远",
+          "note": "那么 points to a notable degree ('that far') for a distant location.",
+          "secondary": [
+            "coverbs-direction-li-wang-xiang",
+            "haishi-ba-suggestion"
+          ]
+        },
+        {
+          "text": "你这么喜欢喝茶，我送你一盒绿茶吧。",
+          "en": "Since you love drinking tea this much, let me give you a box of green tea.",
+          "highlight": "这么喜欢",
+          "note": "这么 can precede mental/feeling verbs like 喜欢 to express 'this much'.",
+          "secondary": [
+            "double-object-sentences",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "别着急，我觉得这个问题可以这样解决。",
+          "en": "Don't worry—I think this problem can be solved like this.",
+          "highlight": "这样解决",
+          "note": "这样 precedes an action verb (解决) to describe the manner ('in this way').",
+          "secondary": [
+            "imperative-bie-buyao",
+            "modals-hui-neng-keyi"
+          ]
+        },
+        {
+          "text": "谁都愿意跟这样耐心的人一起工作。",
+          "en": "Everyone is willing to work with a patient person like this.",
+          "highlight": "这样耐心的人",
+          "note": "这样 modifies a noun phrase ('a patient person like this'), often with 的.",
+          "secondary": [
+            "wh-indefinite-universal",
+            "modals-yinggai-bixu-dei",
+            "he-gen-and-with"
+          ]
+        }
+      ]
+    },
+    "scope-zhi-guang-jin": {
+      "explanation_md": "Restrictive adverbs ('only / merely / at least') sit **before the verb phrase** (never tucked onto the noun at the end like English 'water only').\n\n- **`只`** is the everyday neutral word for 'only' (`我只买了一杯茶`).\n- **`光`** is colloquial and often implies *only doing X while neglecting something else* (`光说不做`, `光玩游戏`).\n- **`仅 / 仅仅`** is more formal/written or emphatic ('merely': `仅仅半年`).\n- **`就`** (spoken) can sit right before a small **quantity or subject** (`就我一个人` = just me alone), whereas `只` needs `有` (`只有我一个人`).\n- **`至少`** sets a minimum ('at least': `至少要四十分钟`).",
+      "pitfalls": [
+        "Place 只 before the verb, never right before the object noun: say 我只买了一本书, not *我买了只一本书.",
+        "Don't put 只 directly before a subject noun or pronoun (*只我去了): use 只有 (只有我去了) or spoken 就 (就我去了).",
+        "Avoid using 光 for simple neutral counts (*我光去过一次北京); save 光 for 'solely doing X (instead of Y)'."
+      ],
+      "sentences": [
+        {
+          "text": "今天时间不够，我只买了一点儿水果就回家了。",
+          "en": "I didn't have enough time today, so I only bought a little fruit and went home.",
+          "highlight": "只买了一点儿水果",
+          "note": "只 sits right before the verb 买 even when restricting the object (一点儿水果).",
+          "secondary": [
+            "le-completed-action",
+            "yidianr-vs-youyidianr"
+          ]
+        },
+        {
+          "text": "他每天光玩游戏，根本不复习功课。",
+          "en": "He just plays video games every day and doesn't review his schoolwork at all.",
+          "highlight": "光玩游戏",
+          "note": "光 carries a colloquial, mildly critical tone of doing X and neglecting other duties.",
+          "secondary": [
+            "adverbs-neg-emphasis-genben-bing"
+          ]
+        },
+        {
+          "text": "他学中文仅仅半年，就能跟中国朋友聊天了。",
+          "en": "He's only studied Chinese for half a year, and he can already chat with Chinese friends.",
+          "highlight": "仅仅半年",
+          "note": "仅仅 emphasizes how remarkably short or small the amount (半年) is.",
+          "secondary": [
+            "modals-hui-neng-keyi",
+            "he-gen-and-with",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "今天大家都请假了，办公室里就我一个人。",
+          "en": "Everyone took leave today; it's just me alone in the office.",
+          "highlight": "就我一个人",
+          "note": "Spoken 就 can directly precede a noun/pronoun phrase (我一个人) to mean 'only'.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "locative-position-words"
+          ]
+        },
+        {
+          "text": "从我家到机场坐地铁至少要四十五分钟。",
+          "en": "Taking the subway from my home to the airport takes at least 45 minutes.",
+          "highlight": "至少要四十五分钟",
+          "note": "至少 sets a lower limit ('at least') directly before the verb phrase 要四十五分钟.",
+          "secondary": [
+            "cong-dao-from-to",
+            "serial-verbs"
+          ]
+        }
+      ]
+    },
+    "haimei-jiu-not-yet": {
+      "explanation_md": "Use **`还没(有) + Verb (+ 呢)`** for 'haven't yet' — and **never add `了`** (`还没` means it hasn't happened!).\n\n- **Simple 'not yet'**: Adding sentence-final `呢` softens the sentence and highlights that you're still waiting (`雨还没停呢`).\n- **Premature sequence (`还没 + V1，就 + V2`)**: Means 'before even V1, already V2' (`我话还没说完，弟弟就跑出去了`). It emphasizes that V2 happened unexpectedly early.\n- **Two subjects**: When V1 and V2 have different subjects, put `就` **after** the second subject (`天还没亮，爷爷就已经起床了`).",
+      "pitfalls": [
+        "NEVER put 了 after the verb in a 还没 clause: say 飞机还没起飞呢, not *飞机还没起飞了.",
+        "Don't use 还不 for 'not yet (happened)' — use 还没: say 他还没来, not *他还不来.",
+        "In 还没……就……, place 就 AFTER the second subject (if there is one): say 铃还没响，他就交卷了, not *就他交卷了."
+      ],
+      "sentences": [
+        {
+          "text": "外面的雨还没停呢，再等十分钟吧。",
+          "en": "The rain outside hasn't stopped yet; let's wait another ten minutes.",
+          "highlight": "还没停呢",
+          "note": "还没 + V + 呢 expresses 'not yet', with 呢 highlighting the ongoing wait (no 了).",
+          "secondary": [
+            "de-possession-modifier",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "这本小说我还没有看完，周末借给你吧。",
+          "en": "I haven't finished reading this novel yet; I'll lend it to you this weekend.",
+          "highlight": "还没有看完",
+          "note": "还没有 + V + Result states that an action has not yet reached completion.",
+          "secondary": [
+            "complement-resultative",
+            "postverbal-zai-dao-gei",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "他还没毕业，就找到一份不错的工作了。",
+          "en": "He hadn't even graduated yet when he already found a pretty good job.",
+          "highlight": "还没|就",
+          "note": "还没 + V1，就 + V2 shows V2 occurred remarkably early, before V1 happened.",
+          "secondary": [
+            "complement-resultative",
+            "measure-word-phrases",
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "我话还没说完，弟弟就跑出去了。",
+          "en": "I hadn't even finished speaking before my little brother ran right out.",
+          "highlight": "还没|就",
+          "note": "When the two clauses have different subjects (我 vs 弟弟), 就 goes right after the second subject.",
+          "secondary": [
+            "complement-resultative",
+            "complement-directional-compound"
+          ]
+        },
+        {
+          "text": "天还没亮，爷爷就已经起床去公园散步了。",
+          "en": "Before it had even gotten light out, Grandpa was already up and heading to the park for a walk.",
+          "highlight": "还没|就",
+          "note": "还没 can precede an adjective like 亮 ('before it got light') paired with 就 for early action.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "serial-verbs",
+            "le-change-of-state"
+          ]
+        }
+      ]
+    },
+    "complement-resultative": {
+      "explanation_md": "English uses separate words for action vs outcome (*look* vs *see*, *search* vs *find*). Mandarin glues the outcome directly onto the verb: **`Verb + Result`**.\n\n- **Common results**: `完` (finish), `好` (ready/satisfactory), `懂` (understand), `见` (perceive: `看见`, `听见`), `错` (mistake), `清楚` (clear), `到` (achieve/find: `找到`, `买到`), `住` (hold firmly: `记住`).\n- **Negation**: Use **`没(有) + V + Result`** (`没听懂`, `没找到`). Don't put `不` inside unless forming a *potential* complement (`听不懂` = 'unable to understand').\n- **Word order**: `了` and objects go **after** the entire `V + Result` pair (`写完了作业`, never `*写了完作业`).",
+      "pitfalls": [
+        "NEVER insert 了 or an object between the verb and its result complement: say 吃完了晚饭, not *吃了完晚饭 or *吃晚饭完.",
+        "Negate actual resultatives with 没, not 不: say 我没看见他, not *我不看见他.",
+        "Pick 好 vs 完 accurately: 做好了 means 'made and ready', while 做完了 simply means 'finished doing'."
+      ],
+      "sentences": [
+        {
+          "text": "作业写完了吗？写完了就可以去玩儿了。",
+          "en": "Have you finished your homework? Once it's done, you can go play.",
+          "highlight": "写完了",
+          "note": "完 marks completion of the action; 了 follows the entire verb-result compound.",
+          "secondary": [
+            "yes-no-ma",
+            "modals-hui-neng-keyi",
+            "le-jiu-sequence"
+          ]
+        },
+        {
+          "text": "晚饭已经做好了，大家快来吃吧！",
+          "en": "Dinner is all ready—everyone come eat!",
+          "highlight": "做好了",
+          "note": "好 as a resultative signals the action has reached a satisfactory, ready state.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "notional-passive",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "刚才教室里太吵了，我没听清楚老师说的话。",
+          "en": "It was too noisy in the classroom just now—I didn't catch clearly what the teacher said.",
+          "highlight": "没听清楚",
+          "note": "Negate a resultative complement with 没 before the verb (没听清楚), not 不.",
+          "secondary": [
+            "gang-vs-gangcai",
+            "tai-le",
+            "relative-clauses-de"
+          ]
+        },
+        {
+          "text": "我找了半天，终于在抽屉里找到了护照。",
+          "en": "I looked for ages and finally found my passport in the drawer.",
+          "highlight": "找到了",
+          "note": "到 turns the effort verb 找 ('look for') into the successful outcome 找到 ('find').",
+          "secondary": [
+            "adverbs-resolution-zhongyu-guoran-zhihao",
+            "zai-location",
+            "locative-position-words"
+          ]
+        },
+        {
+          "text": "这个密码太长了，我记了好几遍才记住。",
+          "en": "This password is too long—I had to go over it several times before I remembered it.",
+          "highlight": "记住",
+          "note": "住 marks that the result is held firmly in place (记 'memorize' → 记住 'retain in memory').",
+          "secondary": [
+            "tai-le",
+            "complement-frequency-quantity",
+            "jiu-vs-cai"
+          ],
+          "pinyin": "zhè ge mì mǎ tài cháng le, wǒ jì le hǎo jǐ biàn cái jì zhù"
+        }
+      ]
+    },
+    "complement-directional-simple": {
+      "explanation_md": "Simple directional complements attach **`来 / 去`** or a basic trajectory verb (**`上 / 下 / 进 / 出 / 回 / 过 / 起 / 开`**) directly after a verb.\n\n- **Speaker perspective (`来` vs `去`)**: `来` means moving *toward* the speaker (`进来`, `买来`); `去` means moving *away from* the speaker (`出去`, `回家去`).\n- **Crucial object placement**:\n  - **Place objects MUST go before `来 / 去`**: `进屋来`, `回家去`, `上楼去` (never `*回去家` or `*进来屋`).\n  - **Thing objects** can go before or after `来 / 去` (`带来了一些水果` or `带了一些水果来`).\n- **Bare trajectory complements**: `穿上衣服`, `拿出手机`, `打开门` encode the physical path without `来 / 去`.",
+      "pitfalls": [
+        "NEVER place a location noun after 来 or 去 in V + 来/去: say 回家去 or 进教室来, not *回去家 or *进来教室.",
+        "Check speaker perspective: if you're inside a room inviting someone in, say 进来; if you're outside telling them to enter, say 进去.",
+        "Don't put 了 between the verb and its directional complement: say 拿出来了 or 买来了, not *拿了出 or *买了来."
+      ],
+      "sentences": [
+        {
+          "text": "外面风很大，快进屋来喝杯热茶吧。",
+          "en": "It's really windy outside—come inside the room and have a cup of hot tea.",
+          "highlight": "进屋来",
+          "note": "Place object 屋 must sit between 进 and 来 (showing the speaker is inside).",
+          "secondary": [
+            "adj-predicate-hen",
+            "serial-verbs",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "现在太晚了，我得回家去了。",
+          "en": "It's getting too late now—I have to head back home.",
+          "highlight": "回家去",
+          "note": "Place object 家 sits before 去, indicating movement back home away from here.",
+          "secondary": [
+            "tai-le",
+            "modals-yinggai-bixu-dei",
+            "le-change-of-state"
+          ],
+          "pinyin": "xiàn zài tài wǎn le, wǒ děi huí jiā qù le"
+        },
+        {
+          "text": "我买来了一些新鲜草莓，大家快尝尝。",
+          "en": "I bought and brought over some fresh strawberries—everyone have a taste!",
+          "highlight": "买来",
+          "note": "买来 pairs action 买 with 来 ('brought toward the speaker'); thing objects can follow 来.",
+          "secondary": [
+            "le-completed-action",
+            "yixia-brief-action"
+          ]
+        },
+        {
+          "text": "今天降温了，出门记得穿上厚外套。",
+          "en": "The temperature dropped today—remember to put on a thick coat before going out.",
+          "highlight": "穿上",
+          "note": "上 acts as a directional complement on 穿 to show getting clothing onto the body.",
+          "secondary": [
+            "le-change-of-state"
+          ]
+        },
+        {
+          "text": "他从包里拿出手机，拍了一张照片。",
+          "en": "He took his phone out of his bag and took a photo.",
+          "highlight": "拿出",
+          "note": "出 after 拿 encodes movement from inside to outside ('take out').",
+          "secondary": [
+            "cong-dao-from-to",
+            "locative-position-words",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "complement-state-de": {
+      "explanation_md": "Use **`Verb + 得 + (Degree) + Adjective`** to evaluate *how* an action is performed or its resulting state (`起得很早`, `说得很标准`).\n\n- **Always include a degree modifier** (usually `很`, `真`, `太……了`, or negative `不 / 不太`): say `写得很好`, not bare `*写得好`.\n- **Negation & Questions**: Put `不` **after** `得` (`睡得不好`, never `*不睡得好`). Ask with `V + 得 + 怎么样？` or `Adj不Adj` (`写得好不好？`).\n- **What if the verb has an object?** You cannot put an object between `V` and `得`. Either **copy the verb** (`打字打得真快`) or **front the object** as a topic (`普通话他说得很标准`).",
+      "pitfalls": [
+        "NEVER put an object between the verb and 得: say 他说中文说得很好, not *他说中文得很好 or *他说得中文很好.",
+        "Put 不 AFTER 得, not before the verb: say 我睡得不好, not *我不睡得好.",
+        "Don't confuse post-verbal 得 (evaluating performance: 跑得很快) with pre-verbal 地 (adverbial manner: 慢慢地跑)."
+      ],
+      "sentences": [
+        {
+          "text": "他每天都起得很早，去公园锻炼身体。",
+          "en": "He gets up very early every day and goes to the park to work out.",
+          "highlight": "起得很早",
+          "note": "得 connects the verb 起 to the degree-modified adjective 很早 to evaluate his wake-up time.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "serial-verbs"
+          ],
+          "pinyin": "tā měi tiān dōu qǐ de hěn zǎo, qù gōng yuán duàn liàn shēn tǐ"
+        },
+        {
+          "text": "你打字打得真快，一分钟能打多少个字？",
+          "en": "You type really fast—how many characters can you type in a minute?",
+          "highlight": "打字打得真快",
+          "note": "Because 打字 has an object (字), the verb 打 is copied before 得真快.",
+          "secondary": [
+            "verb-copying",
+            "tai-le",
+            "question-words-in-situ"
+          ],
+          "pinyin": "nǐ dǎ zì dǎ de zhēn kuài, yī fēn zhōng néng dǎ duō shǎo gè zì"
+        },
+        {
+          "text": "普通话他说得很标准，大家都听得懂。",
+          "en": "He speaks Mandarin very accurately; everyone can understand him.",
+          "highlight": "说得很标准",
+          "note": "Fronting the object (普通话) as a topic avoids repeating the verb before 得很标准.",
+          "secondary": [
+            "topic-comment-definiteness",
+            "adverbs-ye-dou-hai",
+            "complement-potential"
+          ],
+          "pinyin": "pǔ tōng huà tā shuō de hěn biāo zhǔn, dà jiā dōu tīng de dǒng"
+        },
+        {
+          "text": "我昨晚睡得不太好，今天有点儿困。",
+          "en": "I didn't sleep very well last night, so I'm a little sleepy today.",
+          "highlight": "睡得不太好",
+          "note": "Negate a 得 state complement by putting 不太 / 不 *after* 得, never before the verb.",
+          "secondary": [
+            "yidianr-vs-youyidianr"
+          ],
+          "pinyin": "wǒ zuó wǎn shuì de bù tài hǎo, jīn tiān yǒu diǎnr kùn"
+        },
+        {
+          "text": "你这次考试考得怎么样？题难不难？",
+          "en": "How did you do on this exam? Were the questions hard?",
+          "highlight": "考得怎么样",
+          "note": "Use V + 得 + 怎么样 to ask how well an action went.",
+          "secondary": [
+            "question-words-in-situ",
+            "a-not-a-questions"
+          ],
+          "pinyin": "nǐ zhè cì kǎo shì kǎo de zěn me yàng, tí nán bù nán"
+        }
+      ]
+    },
+    "complement-frequency-quantity": {
+      "explanation_md": "Frequency complements go **after the verb** (`去了三次`, `听了五遍`), never before the verb like English 'I twice went'.\n\n- **Pick the right verbal measure word**:\n  - `次`: general occurrences (`吃过一次`, `打过三次电话`)\n  - `遍`: complete run-throughs from start to finish (`听了五遍`, `读一遍`)\n  - `趟`: round trips (`去一趟超市`, `跑了一趟银行`)\n  - `场`: events, matches, performances, or rain/snow (`看了一场球赛`, `下了一场雪`)\n  - `回`: colloquial northern 'times', similar to `次` (`见过一回`)\n- **Object placement**: Regular nouns go **after** the frequency phrase (`吃过一次烤鸭`); **pronouns MUST go before** it (`找了你两次`); place nouns can go either way (`去过两次北京` / `去过北京两次`).",
+      "pitfalls": [
+        "NEVER put a personal pronoun after the frequency phrase: say 我找了你两次, not *我找了两次你.",
+        "Don't place frequency phrases before the verb: say 我看了一遍, not *我一遍看了.",
+        "Know 次 vs 遍: 看了三次 just counts occasions, while 看了三遍 means you read or watched it all the way through three times."
+      ],
+      "sentences": [
+        {
+          "text": "来北京以后，我只吃过一次烤鸭。",
+          "en": "Since coming to Beijing, I've only eaten roast duck once.",
+          "highlight": "吃过一次烤鸭",
+          "note": "Ordinary noun objects (烤鸭) follow the frequency complement (一次).",
+          "secondary": [
+            "de-shihou-when",
+            "scope-zhi-guang-jin",
+            "guo-experiential"
+          ]
+        },
+        {
+          "text": "这首歌太好听了，我今天已经听了五遍。",
+          "en": "This song is so catchy—I've already listened to it five times today.",
+          "highlight": "听了五遍",
+          "note": "遍 emphasizes listening to the whole song from start to finish five times.",
+          "secondary": [
+            "measure-word-phrases",
+            "tai-le",
+            "adverbs-yijing-yizhi-conglai"
+          ]
+        },
+        {
+          "text": "我昨天找了你两次，你都不在办公室。",
+          "en": "I looked for you twice yesterday, and you weren't in the office either time.",
+          "highlight": "找了你两次",
+          "note": "Pronouns (你) must go *between* the verb and the frequency phrase (两次).",
+          "secondary": [
+            "le-completed-action",
+            "adverbs-ye-dou-hai",
+            "zai-location"
+          ]
+        },
+        {
+          "text": "我下班以后还得去一趟超市，家里没鸡蛋了。",
+          "en": "After work I still have to make a trip to the supermarket—we're out of eggs at home.",
+          "highlight": "去一趟超市",
+          "note": "趟 counts a complete round trip to a destination (超市).",
+          "secondary": [
+            "de-shihou-when",
+            "modals-yinggai-bixu-dei",
+            "le-change-of-state"
+          ],
+          "pinyin": "wǒ xià bān yǐ hòu hái děi qù yī tàng chāo shì, jiā lǐ méi jī dàn le"
+        },
+        {
+          "text": "上周六我和朋友去看了一场篮球比赛，特别热闹。",
+          "en": "Last Saturday my friend and I went to watch a basketball game—it was super lively.",
+          "highlight": "看了一场篮球比赛",
+          "note": "场 is the event measure word used for sports matches, shows, or storms.",
+          "secondary": [
+            "he-gen-and-with",
+            "serial-verbs",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "adj-reduplication": {
+      "explanation_md": "Reduplicating an adjective makes descriptions **more vivid, affectionate, or expressive**:\n\n- **One-syllable (`AA`)**: `热 → 热热(的)`, `大 → 大大(的)`, `慢 → 慢慢(地)`.\n- **Two-syllable (`AABB`)**: Double each character — `干净 → 干干净净`, `安静 → 安安静静`, `高兴 → 高高兴兴`.\n- **NO `很` / `非常` / `太`!** Reduplication already intensifies the adjective, so degree adverbs cannot co-occur with it (`房间干干净净的`, never `*房间很干干净净`).\n- **Use `的` vs `地`**: Add `的` when the reduplicated adjective is a **predicate** (`暖暖的`) or **noun modifier** (`大大的眼睛`); use `地` (casual `的`) before a **verb** (`慢慢地走`).",
+      "pitfalls": [
+        "NEVER combine 很, 非常, or 太 with a reduplicated adjective: say 教室干干净净的, not *教室很干干净净.",
+        "Two-syllable adjectives reduplicate as AABB, NOT ABAB: say 干干净净, not *干净干净 (ABAB is for verbs like 休息休息).",
+        "Don't drop 的 when an AA or AABB adjective acts as the sentence predicate: say 他的脸红红的, not *他的脸红红."
+      ],
+      "sentences": [
+        {
+          "text": "冬天喝一碗热热的鸡汤，全身都暖暖的。",
+          "en": "Drinking a piping hot bowl of chicken soup in winter makes your whole body nice and warm.",
+          "highlight": "热热的|暖暖的",
+          "note": "AA + 的 creates vivid, cozy descriptions both before a noun (热热的鸡汤) and as a predicate (暖暖的).",
+          "secondary": [
+            "measure-word-phrases",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "时间还早，我们慢慢地走过去吧。",
+          "en": "It's still early; let's walk over slowly.",
+          "highlight": "慢慢地",
+          "note": "AA + 地 before a verb turns the reduplicated adjective into a vivid manner adverb.",
+          "secondary": [
+            "de-adverbial-manner",
+            "complement-directional-simple",
+            "particle-ba"
+          ],
+          "pinyin": "shí jiān hái zǎo, wǒ men màn màn de zǒu guò qù ba"
+        },
+        {
+          "text": "姐姐的房间每天都收拾得干干净净的。",
+          "en": "My older sister's room is tidied up spotless every single day.",
+          "highlight": "干干净净的",
+          "note": "Two-syllable 干净 reduplicates as AABB (干干净净) and takes 的 with no 很.",
+          "secondary": [
+            "de-possession-modifier",
+            "complement-state-de",
+            "notional-passive"
+          ],
+          "pinyin": "jiě jie de fáng jiān měi tiān dōu shōu shi de gān gān jìng jìng de"
+        },
+        {
+          "text": "大家安安静静地坐在教室里准备考试。",
+          "en": "Everyone sat quietly in the classroom getting ready for the exam.",
+          "highlight": "安安静静地",
+          "note": "AABB + 地 modifies the verb 坐 to highlight a calm, quiet manner.",
+          "secondary": [
+            "de-adverbial-manner",
+            "postverbal-zai-dao-gei",
+            "locative-position-words"
+          ],
+          "pinyin": "dà jiā ān ān jìng jìng de zuò zài jiào shì lǐ zhǔn bèi kǎo shì"
+        },
+        {
+          "text": "那个小男孩有两只大大的眼睛，特别可爱。",
+          "en": "That little boy has two big, expressive eyes—he's super cute.",
+          "highlight": "大大的",
+          "note": "Reduplicated AA + 的 before a noun adds warmth and emphasis without 很.",
+          "secondary": [
+            "measure-word-phrases",
+            "you-possession-existence"
+          ],
+          "pinyin": "nà ge xiǎo nán hái yǒu liǎng zhī dà dà de yǎn jing, tè bié kě ài"
+        }
+      ]
+    },
+    "existential-cunxian": {
+      "explanation_md": "To describe **what is statically placed or situated in a location**, Mandarin uses the existential `存现句` frame: **`Location + Verb + 着 + (Num + MW) + Indefinite Noun`**.\n\n- **No `在` at the start**: Begin directly with the place (`墙上挂着……`, `草地上坐着……`, `黑板上写着……`), followed by a posture or placement verb (`挂`, `放`, `坐`, `站`, `停`, `写`, `摆`).\n- **Indefinite noun required**: The noun after `着` must introduce new/unspecific items (`一幅画`, `几个年轻人`, `一辆校车`), not specific names or pronouns.\n- **Negation**: Use **`没`** before the verb (`门口没停着出租车`).",
+      "pitfalls": [
+        "NEVER put 在 before the location in an existential sentence: say 墙上挂着一幅画, not *在墙上挂着一幅画.",
+        "The post-verbal noun must be indefinite: say 沙发上坐着一个客人, not *沙发上坐着小王 (for known people, say 小王坐在沙发上).",
+        "Don't drop 着 — without 着, Place + Verb + Noun sounds incomplete: say 门口停着一辆车, not *门口停一辆车."
+      ],
+      "sentences": [
+        {
+          "text": "客厅的墙上挂着一幅好看的风景画。",
+          "en": "A lovely landscape painting is hanging on the living room wall.",
+          "highlight": "墙上挂着一幅好看的风景画",
+          "note": "Starts directly with the location (墙上, no 在), followed by 挂着 and an indefinite noun.",
+          "secondary": [
+            "locative-position-words",
+            "zhe-continuous",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "草地上坐着几个年轻人，正在弹吉他唱歌。",
+          "en": "Several young people are sitting on the grass, playing guitar and singing.",
+          "highlight": "草地上坐着几个年轻人",
+          "note": "坐着 describes the static posture of an indefinite group (几个年轻人) on the grass.",
+          "secondary": [
+            "locative-position-words",
+            "zhe-continuous",
+            "zai-progressive"
+          ],
+          "pinyin": "cǎo dì shàng zuò zhe jǐ gè nián qīng rén, zhèng zài tán jí tā chàng gē"
+        },
+        {
+          "text": "黑板上写着今天的作业和明天的考试时间。",
+          "en": "Today's homework and tomorrow's exam time are written on the blackboard.",
+          "highlight": "黑板上写着",
+          "note": "Text or signs displayed on a surface use Location + 写着 + Noun.",
+          "secondary": [
+            "locative-position-words",
+            "zhe-continuous",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "学校大门口停着一辆黄色的校车。",
+          "en": "A yellow school bus is parked at the main gate of the school.",
+          "highlight": "学校大门口停着一辆黄色的校车",
+          "note": "停着 shows the ongoing static presence of the bus at the gate.",
+          "secondary": [
+            "zhe-continuous",
+            "measure-word-phrases",
+            "de-possession-modifier"
+          ]
+        },
+        {
+          "text": "医院门口没停着出租车，我们用手机叫一辆吧。",
+          "en": "There aren't any taxis parked at the hospital entrance; let's call one on our phone.",
+          "highlight": "医院门口没停着出租车",
+          "note": "Negate an existential 着 sentence by placing 没 before the verb (没停着).",
+          "secondary": [
+            "negation-bu-vs-mei",
+            "zhe-continuous",
+            "particle-ba"
+          ]
+        }
+      ]
+    },
+    "serial-verbs": {
+      "explanation_md": "Mandarin chains two or more verbs or verb phrases directly under a single subject with **no connecting word like 'and' or 'to'**: **`Subj + V1 (+ Obj1) + V2 (+ Obj2)`**.\n\n- **Order is fixed by logic and time**:\n  - **Sequence**: V1 happens before V2 (`起来喝茶`).\n  - **Means / Tool**: V1 explains *how* V2 is done (`坐地铁上班`, `用筷子吃饭`).\n  - **Purpose**: `去 / 来 / 到 + Place + V2` (`去超市买菜`, `来中国学中文`).\n- **Negation and modals go before V1**, never before V2 (`我没去图书馆看书`, `我想坐高铁去`).",
+      "pitfalls": [
+        "Never insert 和 ('and') between chained actions: say 我去银行换钱, not *我去银行和换钱.",
+        "Keep means/movement before purpose: say 坐地铁去机场, not *去机场坐地铁 (unless you go to the airport in order to ride the subway).",
+        "Place 不, 没, or 想 before the FIRST verb: say 我没去商店买东西, not *我去商店没买东西."
+      ],
+      "sentences": [
+        {
+          "text": "她每天早上起来喝一杯热茶。",
+          "en": "Every morning she gets up and drinks a cup of hot tea.",
+          "highlight": "起来喝一杯热茶",
+          "note": "Sequential actions (起来 then 喝) chain in chronological order with no connecting word.",
+          "secondary": [
+            "complement-directional-simple",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "我平时坐地铁去公司上班。",
+          "en": "I usually take the subway to the office for work.",
+          "highlight": "坐地铁去公司上班",
+          "note": "Means (坐地铁), movement (去公司), and purpose (上班) link naturally in one verb chain.",
+          "secondary": [
+            "svo-word-order"
+          ]
+        },
+        {
+          "text": "很多外国朋友都喜欢用筷子吃面条。",
+          "en": "Many foreign friends like eating noodles with chopsticks.",
+          "highlight": "用筷子吃面条",
+          "note": "V1 (用筷子) specifies the instrument used to perform V2 (吃面条).",
+          "secondary": [
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "他去年来北京学中文。",
+          "en": "He came to Beijing last year to study Chinese.",
+          "highlight": "来北京学中文",
+          "note": "Movement verb 来 + destination (北京) is followed directly by the purpose verb phrase 学中文.",
+          "secondary": [
+            "svo-word-order"
+          ]
+        },
+        {
+          "text": "昨天太累了，我没去健身房锻炼。",
+          "en": "I was too tired yesterday, so I didn't go to the gym to work out.",
+          "highlight": "没去健身房锻炼",
+          "note": "Past negation 没 sits before V1 (去) to negate the entire chained action.",
+          "secondary": [
+            "tai-le",
+            "negation-bu-vs-mei"
+          ]
+        }
+      ]
+    },
+    "double-object-sentences": {
+      "explanation_md": "Transfer and communication verbs can take **two objects directly after the verb**: **`Subj + V + Indirect Object (person) + Direct Object (thing)`**.\n\n- **Direct double-object verbs**: `给` (give), `教` (teach), `问` (ask), `告诉` (tell) take the person then the thing with no extra preposition (`教我们中文`, `问你一个问题`).\n- **Verbs with optional `给`**: `送` (gift), `还` (return), `寄` (mail) often attach `给` right after the verb (`送给他一份礼物`).\n- **`借` ('lend / borrow')**: add `给` to clearly mean **lend** (`借给我一把伞`); use `跟 / 向` before the person to mean **borrow from** (`跟他借一本书`).",
+      "pitfalls": [
+        "Never say *给给我: 给 itself is the verb 'to give', so say 给我一杯水, not *给给我一杯水.",
+        "Always put the recipient BEFORE the item in this pattern: say 妈妈给了我两百块钱, not *妈妈给了两百块钱我.",
+        "Never attach 给 after 问 or 教: say 我想问你一件事, not *我想问给你一件事."
+      ],
+      "sentences": [
+        {
+          "text": "请给我一杯冰水，谢谢。",
+          "en": "Please give me a glass of ice water, thank you.",
+          "highlight": "给我一杯冰水",
+          "note": "给 takes the indirect object (我) directly before the direct object (一杯冰水).",
+          "secondary": [
+            "imperative-bie-buyao",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "王老师昨天教了我们十个新词。",
+          "en": "Teacher Wang taught us ten new words yesterday.",
+          "highlight": "教了我们十个新词",
+          "note": "教 places the recipient (我们) right before the taught content (十个新词) with no extra 给.",
+          "secondary": [
+            "le-completed-action",
+            "measure-word-phrases"
+          ],
+          "pinyin": "wáng lǎo shī zuó tiān jiāo le wǒ men shí gè xīn cí"
+        },
+        {
+          "text": "朋友过生日的时候，我送给她一条围巾。",
+          "en": "On my friend's birthday, I gave her a scarf.",
+          "highlight": "送给她一条围巾",
+          "note": "送 pairs with 给 before the recipient (她) followed by the gift (一条围巾).",
+          "secondary": [
+            "de-shihou-when",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "我可以问你一个问题吗？",
+          "en": "May I ask you a question?",
+          "highlight": "问你一个问题",
+          "note": "Communication verb 问 takes the listener (你) directly followed by the question (一个问题).",
+          "secondary": [
+            "modals-hui-neng-keyi",
+            "yes-no-ma"
+          ]
+        },
+        {
+          "text": "外面下大雨了，她借给我一把伞。",
+          "en": "It started pouring outside, so she lent me an umbrella.",
+          "highlight": "借给我一把伞",
+          "note": "Adding 给 after 借 (借给) unambiguously marks the meaning 'lend to' rather than 'borrow from'.",
+          "secondary": [
+            "non-subject-weather-notices",
+            "measure-word-phrases"
+          ]
+        }
+      ]
+    },
+    "xian-zai-ranhou": {
+      "explanation_md": "Order sequential actions or steps with **`先 + V1，再 / 然后 + V2`** ('first..., then...').\n\n- **`先……，再……`** is used for **future plans, instructions, habits, or suggestions** (`先洗手，再吃饭`).\n- **`先……，然后……`** works for **past narratives** as well as general plans (`我先去了银行，然后去超市`).\n- For structured points in an explanation, use **`首先……，其次 / 然后……`** ('firstly..., secondly / then...'), and close multi-step sequences with **`最后……`** ('finally...').\n- **Word order**: `先` and `再` are adverbs and sit **after the subject** (`我们先喝茶`); `然后` usually starts the second clause.",
+      "pitfalls": [
+        "Don't use 再 for two completed past actions: say 昨天我先买了菜，然后做了饭, not *昨天我先买了菜，再做了饭.",
+        "Put 先 AFTER the subject: say 我们先休息，再继续, not *先我们休息，再继续.",
+        "Don't confuse 然后 ('then, after that') with 以后 ('after [a time/event]'): 以后 follows a noun or clause (下课以后), while 然后 introduces the next clause."
+      ],
+      "sentences": [
+        {
+          "text": "我们先写完作业，再出去打球吧。",
+          "en": "Let's finish our homework first, and then go out to play ball.",
+          "highlight": "先|再",
+          "note": "先……再…… orders two planned future actions after the subject 我们.",
+          "secondary": [
+            "complement-resultative",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "今天早上他先去寄了个快递，然后坐地铁来上班。",
+          "en": "This morning he first went to mail a package, and then took the subway to work.",
+          "highlight": "先|然后",
+          "note": "For completed past actions, 然后 (not 再) introduces the following step.",
+          "secondary": [
+            "le-completed-action",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "学新课文以前，我习惯先听一遍录音，再看生词。",
+          "en": "Before studying a new text, I'm used to listening to the recording once first and then looking at the new words.",
+          "highlight": "先|再",
+          "note": "先……再…… expresses a recurring habit or routine in sequence.",
+          "secondary": [
+            "de-shihou-when",
+            "complement-frequency-quantity"
+          ]
+        },
+        {
+          "text": "周末我想先睡个懒觉，然后收拾房间，最后去看场电影。",
+          "en": "This weekend I want to sleep in first, then tidy up my room, and finally go see a movie.",
+          "highlight": "先|然后|最后",
+          "note": "Combining 先, 然后, and 最后 lays out a three-step sequence cleanly.",
+          "secondary": [
+            "modals-xiang-yao",
+            "complement-frequency-quantity"
+          ],
+          "pinyin": "zhōu mò wǒ xiǎng xiān shuì gè lǎn jiào, rán hòu shōu shi fáng jiān, zuì hòu qù kàn chǎng diàn yǐng"
+        },
+        {
+          "text": "我喜欢这家店，首先菜很新鲜，其次服务态度也很好。",
+          "en": "I like this restaurant—first of all the food is fresh, and secondly the service is great too.",
+          "highlight": "首先|其次",
+          "note": "首先……其次…… structures ordered reasons in an explanation rather than time steps.",
+          "secondary": [
+            "adj-predicate-hen",
+            "adverbs-ye-dou-hai"
+          ]
+        }
+      ]
+    },
+    "yinwei-suoyi": {
+      "explanation_md": "Link cause and result with **`因为 + Cause，所以 + Result`** ('because..., therefore...').\n\n- Unlike English—where *'Because it rained, so I stayed home'* is ungrammatical—Mandarin **routinely pairs `因为` and `所以` together**.\n- Either half can be dropped when obvious:\n  - Drop `因为` (`地铁坏了，所以我打车了`).\n  - Put the result first and explain afterward with `因为` (`我没去，因为有点儿头疼`).\n- With a shared subject, the subject can go either before or after `因为` (`他因为忙，所以没来` or `因为他忙，所以没来`).",
+      "pitfalls": [
+        "Don't feel pressured by English grammar to drop 所以 — 因为……所以…… is completely standard and natural.",
+        "Never put 所以 on the reason clause: 因为 always introduces the cause, and 所以 introduces the result.",
+        "If you put the result first and add 因为…… at the end, do not add 所以."
+      ],
+      "sentences": [
+        {
+          "text": "因为今天早上下大雨，所以路上非常堵车。",
+          "en": "Because it rained heavily this morning, the roads were very congested.",
+          "highlight": "因为|所以",
+          "note": "Both 因为 and 所以 appear together to connect a weather cause to its traffic result.",
+          "secondary": [
+            "non-subject-weather-notices",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "小李因为工作太忙，所以周末也没法休息。",
+          "en": "Because Xiao Li is too busy with work, he can't even rest on weekends.",
+          "highlight": "因为|所以",
+          "note": "A single shared subject (小李) can stand before 因为 at the start of the sentence.",
+          "secondary": [
+            "adverbs-ye-dou-hai",
+            "tai-le"
+          ]
+        },
+        {
+          "text": "地铁坏了，所以我今天打车来的。",
+          "en": "The subway broke down, so I came by taxi today.",
+          "highlight": "所以",
+          "note": "In everyday speech, 因为 is often omitted while 所以 alone marks the consequence.",
+          "secondary": [
+            "le-change-of-state",
+            "shi-de-focus"
+          ]
+        },
+        {
+          "text": "我今天没去上课，因为有点儿头疼。",
+          "en": "I didn't go to class today because I have a bit of a headache.",
+          "highlight": "因为",
+          "note": "Putting 因为 in the second clause gives the reason after stating the outcome.",
+          "secondary": [
+            "negation-bu-vs-mei",
+            "yidianr-vs-youyidianr"
+          ]
+        },
+        {
+          "text": "因为票价打折，所以我一次买了两张。",
+          "en": "Because the tickets were on sale, I bought two at once.",
+          "highlight": "因为|所以",
+          "note": "因为 states the reason for the decision introduced by 所以.",
+          "secondary": [
+            "measure-word-phrases",
+            "le-completed-action"
+          ]
+        }
+      ]
+    },
+    "suiran-danshi": {
+      "explanation_md": "Express concession ('although..., yet/but...') with **`虽然 + Fact，但是 / 可是 + Contrast`**.\n\n- Just like `因为……所以……`, Mandarin **requires a second-clause marker** after `虽然` — use `但是`, `可是`, or an adverb like `还是` / `却`.\n- **`但是`** and **`可是`** work identically; `可是` sounds slightly softer and more conversational.\n- **`不过`** ('however / though') introduces a **mild caveat or softening contrast** at the start of the second clause, typically **without** `虽然` (`菜很好吃，不过有点儿咸`).",
+      "pitfalls": [
+        "NEVER leave out 但是 / 可是 / 还是 after 虽然: say 虽然贵，但是质量很好, not *虽然贵，质量很好.",
+        "When both clauses share one subject, place it either before or after 虽然 (这件衣服虽然贵 or 虽然这件衣服贵).",
+        "Use 不过 on its own in the second clause for a mild qualification rather than pairing it as *虽然……不过……."
+      ],
+      "sentences": [
+        {
+          "text": "虽然他学中文的时间不长，但是说得很流利。",
+          "en": "Although he hasn't studied Chinese for long, he speaks very fluently.",
+          "highlight": "虽然|但是",
+          "note": "虽然 introduces the conceded fact, and 但是 is mandatory to mark the contrasting outcome.",
+          "secondary": [
+            "complement-state-de",
+            "negation-bu-vs-mei"
+          ],
+          "pinyin": "suī rán tā xué zhōng wén de shí jiān bù cháng, dàn shì shuō de hěn liú lì"
+        },
+        {
+          "text": "这件大衣虽然有点儿贵，可是真的很暖和。",
+          "en": "Although this coat is a bit expensive, it's really warm.",
+          "highlight": "虽然|可是",
+          "note": "The shared subject (这件大衣) precedes 虽然, and conversational 可是 introduces the contrast.",
+          "secondary": [
+            "yidianr-vs-youyidianr",
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "虽然外面在下雨，我们还是决定去逛逛公园。",
+          "en": "Even though it's raining outside, we still decided to go stroll around the park.",
+          "highlight": "虽然|还是",
+          "note": "The adverb 还是 ('still') after the second subject fulfills the required contrast marker after 虽然.",
+          "secondary": [
+            "zai-progressive",
+            "yixia-brief-action"
+          ]
+        },
+        {
+          "text": "这家新开的川菜馆味道不错，不过菜有点儿辣。",
+          "en": "The food at this newly opened Sichuan restaurant is good, though the dishes are a bit spicy.",
+          "highlight": "不过",
+          "note": "不过 stands alone to add a gentle qualification or mild contrast in conversation.",
+          "secondary": [
+            "yidianr-vs-youyidianr"
+          ]
+        },
+        {
+          "text": "这个城市虽然不大，但是生活很方便。",
+          "en": "Although this city isn't big, life here is very convenient.",
+          "highlight": "虽然|但是",
+          "note": "Two different subjects (这个城市 and 生活) contrast cleanly across 虽然……但是.",
+          "secondary": [
+            "adj-predicate-hen"
+          ]
+        }
+      ]
+    },
+    "ruguo-yaoshi-if": {
+      "explanation_md": "Express everyday 'if..., then...' conditions with **`如果 / 要是 + Condition (+ 的话)，就 + Result`**.\n\n- **`如果`** is standard across speech and writing; **`要是`** is warmer and more conversational.\n- **`的话`** can close the condition clause ('in the case that...'). In speech, you can even drop `如果 / 要是` and use `……的话` alone (`有空的话，就来玩吧`).\n- **`就`** ('then') goes **after the subject** of the result clause, directly before the verb (or replace `就` with `还是……吧` for suggestions).",
+      "pitfalls": [
+        "Put 就 AFTER the second subject: say 要是你累了，我们就休息吧, not *要是你累了，就我们休息吧.",
+        "Put 的话 at the END of the 'if' clause, never at the beginning: say 如果明天有空的话, not *如果的话明天有空.",
+        "Don't omit 就 (or another linking adverb like 也 / 还是) in the second clause unless it's a very short question."
+      ],
+      "sentences": [
+        {
+          "text": "如果你明天有时间，我们就一起去吃晚饭吧。",
+          "en": "If you have time tomorrow, let's go have dinner together.",
+          "highlight": "如果|就",
+          "note": "如果 sets the condition, and 就 sits after the second subject (我们) before the verb phrase.",
+          "secondary": [
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "要是外面的雨还没停的话，你就晚点儿再出门。",
+          "en": "If the rain outside hasn't stopped yet, head out a little later.",
+          "highlight": "要是|的话|就",
+          "note": "Colloquial 要是 frames the condition together with clause-final 的话, followed by 就.",
+          "secondary": [
+            "haimei-jiu-not-yet",
+            "xian-zai-ranhou"
+          ]
+        },
+        {
+          "text": "觉得太咸的话，可以多喝点儿水。",
+          "en": "If it feels too salty, you can drink a bit more water.",
+          "highlight": "的话",
+          "note": "Dropping 如果/要是 and keeping clause-final 的话 is very common in natural spoken Mandarin.",
+          "secondary": [
+            "modals-hui-neng-keyi",
+            "yidianr-vs-youyidianr"
+          ]
+        },
+        {
+          "text": "如果这双鞋子太小，你还是换一双大一号的吧。",
+          "en": "If this pair of shoes is too small, you'd better exchange them for a size bigger.",
+          "highlight": "如果|还是",
+          "note": "When giving advice as the result, 还是……吧 naturally takes the place of 就.",
+          "secondary": [
+            "haishi-ba-suggestion",
+            "de-nominalization"
+          ]
+        },
+        {
+          "text": "要是早知道今天这么堵车，我就坐地铁来了。",
+          "en": "If I had known traffic would be this bad today, I would have taken the subway.",
+          "highlight": "要是|就",
+          "note": "Context alone gives 要是……就…… a past counterfactual meaning without changing verb tense.",
+          "secondary": [
+            "zheme-name-demonstrative",
+            "serial-verbs"
+          ]
+        }
+      ]
+    },
+    "zhiyao-jiu": {
+      "explanation_md": "**`只要 + Condition，就 + Result`** means **'as long as X, then Y'** — X is a **sufficient condition** (that alone is enough to make Y happen).\n\n- Compare carefully with **`只有……，才……`** ('only if X, then Y', a strict necessary condition):\n  - `只要多练习，就能说好` ('As long as you practice more, you'll speak well' — encouraging/sufficient).\n  - `只有多练习，才能说好` ('Only if you practice more can you speak well' — strict requirement).\n- Like in `如果……就……`, **`就` must follow the subject** of the result clause.",
+      "pitfalls": [
+        "NEVER pair 只要 with 才: 只要 ALWAYS takes 就 (not *只要……才), while 只有 takes 才.",
+        "Place 就 after the subject of the second clause: say 只要天气好，我们就去爬山, not *只要天气好，就我们去爬山.",
+        "Don't confuse the conjunction 只要 ('as long as') with the adverb 只 ('only') + 要 ('want')."
+      ],
+      "sentences": [
+        {
+          "text": "只要你每天坚持听中文，听力很快就会提高。",
+          "en": "As long as you keep listening to Chinese every day, your listening will improve quickly.",
+          "highlight": "只要|就",
+          "note": "只要 states a sufficient condition, and 就 introduces the guaranteed outcome.",
+          "secondary": [
+            "modals-hui-neng-keyi"
+          ]
+        },
+        {
+          "text": "只要价格合适，我今天就买这辆自行车。",
+          "en": "As long as the price is right, I'll buy this bicycle today.",
+          "highlight": "只要|就",
+          "note": "The second clause's subject (我) and time word (今天) precede 就.",
+          "secondary": [
+            "svo-word-order",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "这周末去哪里吃饭都行，只要大家开心就好。",
+          "en": "Anywhere is fine for dinner this weekend, as long as everyone is happy.",
+          "highlight": "只要|就",
+          "note": "只要……就好 is a common conversational frame meaning 'as long as..., that's enough'.",
+          "secondary": [
+            "wh-indefinite-universal"
+          ]
+        },
+        {
+          "text": "只要提前跟老板请假，明天就可以不用来上班。",
+          "en": "As long as you ask the boss for leave in advance, you don't have to come in to work tomorrow.",
+          "highlight": "只要|就",
+          "note": "只要 states the single requirement needed to unlock the result after 就.",
+          "secondary": [
+            "coverbs-dui-gei-wei",
+            "modals-hui-neng-keyi"
+          ]
+        },
+        {
+          "text": "明天只要不下雨，我们就去公园野餐。",
+          "en": "As long as it doesn't rain tomorrow, we'll go have a picnic in the park.",
+          "highlight": "只要|就",
+          "note": "Time (明天) can sit before 只要, and 不 negates the condition inside 只要不下雨.",
+          "secondary": [
+            "negation-bu-vs-mei",
+            "serial-verbs"
+          ]
+        }
+      ]
+    },
+    "budan-erqie": {
+      "explanation_md": "Express progression (**'not only A, but also B'**) with **`不但 / 不仅 / 不光 + A，而且 / 还 / 也 + B`**.\n\n- **`不但`**, **`不仅`** (slightly more formal), and **`不光`** (colloquial) share the same grammar.\n- **Crucial subject-placement rule**:\n  - **Same subject** → Subject goes **BEFORE `不但`**: `她不但聪明，而且很努力。`\n  - **Different subjects** → Each subject goes **AFTER its connector**: `不但我喜欢吃辣，而且我妹妹也很喜欢。`\n- **`并且`** ('and moreover') connects two parallel verb phrases with the same subject without needing `不但` (`他买好了票，并且订好了酒店`).",
+      "pitfalls": [
+        "Do NOT put a shared subject after 不但: say 这家店不但便宜，而且好吃, not *不但这家店便宜，而且好吃.",
+        "When the two clauses have DIFFERENT subjects, put the first subject AFTER 不但: 不但学生喜欢，而且老师也满意.",
+        "Don't omit the second marker (而且 / 还 / 也) — 不但…… alone sounds incomplete."
+      ],
+      "sentences": [
+        {
+          "text": "她不但钢琴弹得好，而且唱歌也很棒。",
+          "en": "Not only does she play the piano well, but she's also great at singing.",
+          "highlight": "不但|而且",
+          "note": "Because both clauses share one subject (她), the subject sits BEFORE 不但.",
+          "secondary": [
+            "complement-state-de",
+            "adverbs-ye-dou-hai"
+          ],
+          "pinyin": "tā bù dàn gāng qín tán de hǎo, ér qiě chàng gē yě hěn bàng"
+        },
+        {
+          "text": "不仅我喜欢这家咖啡馆，而且我的同事们也常来。",
+          "en": "Not only do I like this café, but my coworkers often come here too.",
+          "highlight": "不仅|而且",
+          "note": "With two different subjects (我 and 我的同事们), each subject follows its connector.",
+          "secondary": [
+            "measure-word-phrases",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "这双运动鞋不光样子好看，价格还特别便宜。",
+          "en": "Not only do these sneakers look good, they're also super affordable.",
+          "highlight": "不光|还",
+          "note": "Colloquial 不光 pairs with 还 instead of 而且 to add a second selling point.",
+          "secondary": [
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "昨天不但刮大风，而且下了很大的雨。",
+          "en": "Yesterday it not only blew a strong wind, it also rained heavily.",
+          "highlight": "不但|而且",
+          "note": "Subjectless weather clauses connect smoothly with 不但……而且…… to pile on events.",
+          "secondary": [
+            "non-subject-weather-notices",
+            "le-completed-action"
+          ]
+        },
+        {
+          "text": "他已经买好了机票，并且订好了酒店。",
+          "en": "He has already bought the plane tickets and booked the hotel as well.",
+          "highlight": "并且",
+          "note": "并且 ('and moreover') links two parallel verb phrases under one subject without 不但.",
+          "secondary": [
+            "adverbs-yijing-yizhi-conglai",
+            "complement-resultative"
+          ]
+        }
+      ]
+    },
+    "yi-jiu-as-soon-as": {
+      "explanation_md": "**`一 + V1，就 + V2`** connects two events tightly: **'as soon as V1 happens, V2 immediately follows'**, or **'whenever V1, V2'**.\n\n- Works across **future** (`我一到家就给你发微信`), **past** (`他一进门就睡着了`), and **habitual** contexts (`我一喝冷饮就肚子疼`).\n- **Subject placement**:\n  - Same subject → `Subj + 一 + V1，就 + V2`.\n  - Different subjects → `Subj1 + 一 + V1，Subj2 + 就 + V2` (`太阳一出来，房间里就暖和多了`).",
+      "pitfalls": [
+        "Never put 了 inside 一 + V1: say 他一到北京就给我打电话了, not *他一到了北京就给我打电话.",
+        "Always place 就 AFTER the second subject when there is one: say 天一黑，路灯就亮了, not *天一黑，就路灯亮了.",
+        "Put 一 after the subject, right before the verb: say 我一有空就去看你, not *一我有空就去看你."
+      ],
+      "sentences": [
+        {
+          "text": "我一下飞机就给你发微信报平安。",
+          "en": "As soon as I get off the plane, I'll message you on WeChat to let you know I'm safe.",
+          "highlight": "一|就",
+          "note": "一 + V1 (下飞机) followed by 就 + V2 promises an immediate follow-up action.",
+          "secondary": [
+            "coverbs-dui-gei-wei",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "他一回到家就倒在沙发上睡着了。",
+          "en": "As soon as he got home, he collapsed onto the sofa and fell asleep.",
+          "highlight": "一|就",
+          "note": "V1 takes no 了; sentence-final 了 marks the completed past sequence.",
+          "secondary": [
+            "postverbal-zai-dao-gei",
+            "complement-resultative"
+          ],
+          "pinyin": "tā yī huí dào jiā jiù dǎo zài shā fā shàng shuì zháo le"
+        },
+        {
+          "text": "我一喝冷饮就觉得肚子不舒服。",
+          "en": "Whenever I have cold drinks, my stomach feels uncomfortable.",
+          "highlight": "一|就",
+          "note": "一……就…… expresses an automatic habitual reaction ('whenever X, Y').",
+          "secondary": [
+            "adj-predicate-hen"
+          ]
+        },
+        {
+          "text": "太阳一出来，房间里就暖和多了。",
+          "en": "As soon as the sun came out, the room got much warmer.",
+          "highlight": "一|就",
+          "note": "With two subjects (太阳 and 房间里), 一 follows Subj1 and 就 follows Subj2.",
+          "secondary": [
+            "locative-position-words",
+            "complement-directional-simple"
+          ]
+        },
+        {
+          "text": "这道菜其实很简单，你一学就会。",
+          "en": "This dish is actually super easy—you'll get the hang of it as soon as you try.",
+          "highlight": "一|就",
+          "note": "With short verbs (一学就会), 一……就…… highlights how effortless the result is.",
+          "secondary": [
+            "modals-hui-neng-keyi"
+          ]
+        }
+      ]
+    },
+    "ordinals-approx-numbers": {
+      "explanation_md": "- **Ordinals (`第`)**: prefix **`第`** to a number (`第一`, `第二次`, `第十天`). Always use `二` (not `两`) in ordinals (`第二`), and skip `第` in fixed names like `一楼` (1st floor) or `三月` (March).\n- **Adjacent numbers**: pair two consecutive digits from small to large for 'about X or Y' (`三四个人`, `七八十块`).\n- **`多` ('more than / over') — watch the position!**\n  - Round numbers ending in **0** (`十`, `二十`, `一百`) → **`Num + 多 + MW + N`** (`二十多个学生` = 21–29).\n  - Single digits **1–9** (or units before MW) → **`Num + MW + 多 (+ N)`** (`三个多小时` = 3h+).\n- **`来`** ('about') works like `多` only on round numbers (`十来个人`, `一百来块`).\n- **`左右`** ('around') follows quantities or times (`三点左右`); **`前后`** ('around') fits dates and holidays (`春节前后`).",
+      "pitfalls": [
+        "Don't misplace 多! Say 十多个人 (after round numbers), NOT *十个多人; say 三个多小时 (after the MW for 1–9), NOT *三多小时.",
+        "Adjacent numbers always go small-to-large: say 两三天 or 五六年, never *三两天.",
+        "Never use 两 in ordinals: always say 第二次 and 第十二名, never *第两次."
+      ],
+      "sentences": [
+        {
+          "text": "这是我第一次来成都旅游。",
+          "en": "This is my first time coming to Chengdu to travel.",
+          "highlight": "第一次",
+          "note": "Prefix 第 turns 一 into an ordinal ('first') right before the measure word 次.",
+          "secondary": [
+            "shi-copula",
+            "serial-verbs"
+          ]
+        },
+        {
+          "text": "我们班有二十多个学生，来自不同的国家。",
+          "en": "There are over twenty students in our class, from different countries.",
+          "highlight": "二十多个",
+          "note": "Because 二十 ends in zero, 多 sits BEFORE the measure word 个 ('twenty-something').",
+          "secondary": [
+            "you-possession-existence",
+            "measure-word-phrases"
+          ]
+        },
+        {
+          "text": "从北京坐高铁到上海大概要三个多小时。",
+          "en": "Taking the high-speed train from Beijing to Shanghai takes a little over three hours.",
+          "highlight": "三个多小时",
+          "note": "Because 三 is a single digit (1–9), 多 comes AFTER the measure word 个.",
+          "secondary": [
+            "cong-dao-from-to"
+          ]
+        },
+        {
+          "text": "这件衬衫打折以后只要七八十块钱。",
+          "en": "After the discount, this shirt only costs around seventy or eighty yuan.",
+          "highlight": "七八十",
+          "note": "Adjacent digits (七八) inside 七八十 approximate a range ('around 70–80').",
+          "secondary": [
+            "scope-zhi-guang-jin",
+            "dates-time-money"
+          ]
+        },
+        {
+          "text": "我们下午三点左右出发，大概十来个人一起去。",
+          "en": "We're heading out around 3 p.m., with about ten people going together.",
+          "highlight": "三点左右|十来个",
+          "note": "左右 follows a clock time ('around 3'), while 来 precedes the measure word on round number 十 ('about ten').",
+          "secondary": [
+            "dates-time-money"
+          ]
+        }
+      ]
+    },
+    "haishi-ba-suggestion": {
+      "explanation_md": "Use **`(Subj +) 还是 + Action + 吧`** to say **'had better...'** or **'let's go with... instead'** after weighing options or changing plans.\n\n- Compared with a simple `吧` suggestion (`我们走吧`), **`还是……吧`** signals deliberation: given the situation, *this* is the wiser choice.\n- Works for group suggestions (`我们还是打车吧`), personal decisions (`我还是喝茶吧`), and negative advice (`还是别去了吧`).",
+      "pitfalls": [
+        "Don't confuse this 还是 ('had better') with question 还是 ('or'): here it sits in a statement ending with 吧, not a question.",
+        "Keep sentence-final 吧 at the end — dropping 吧 strips away the gentle 'let's / had better' tone.",
+        "Put 还是 after the subject: say 你还是多穿点儿衣服吧, not *还是你多穿点儿衣服吧."
+      ],
+      "sentences": [
+        {
+          "text": "外面风这么大，我们还是别骑车了，坐地铁吧。",
+          "en": "It's so windy outside—we'd better not bike, let's take the subway instead.",
+          "highlight": "还是|吧",
+          "note": "还是……吧 proposes a better alternative after taking the windy weather into account.",
+          "secondary": [
+            "zheme-name-demonstrative",
+            "imperative-bie-buyao"
+          ]
+        },
+        {
+          "text": "太晚了，我就不喝咖啡了，还是喝杯热牛奶吧。",
+          "en": "It's too late so I'll skip coffee—I'd better just have a glass of warm milk.",
+          "highlight": "还是|吧",
+          "note": "With 我, 还是……吧 expresses a settled personal choice after rethinking.",
+          "secondary": [
+            "tai-le",
+            "negation-bu-vs-mei"
+          ]
+        },
+        {
+          "text": "你感冒还没好，今天还是在家多休息一下吧。",
+          "en": "You haven't recovered from your cold yet—you'd better rest at home more today.",
+          "highlight": "还是|吧",
+          "note": "还是……吧 gives warm, practical advice to the listener.",
+          "secondary": [
+            "haimei-jiu-not-yet",
+            "yixia-brief-action"
+          ]
+        },
+        {
+          "text": "这双鞋穿着不太舒服，还是别买了吧。",
+          "en": "These shoes don't feel very comfortable on—better not buy them.",
+          "highlight": "还是|吧",
+          "note": "Pairing 还是 with 别……吧 recommends deciding against an action.",
+          "secondary": [
+            "zhe-continuous",
+            "imperative-bie-buyao"
+          ]
+        },
+        {
+          "text": "周末人肯定很多，咱们还是提前订个位子吧。",
+          "en": "It'll definitely be crowded this weekend—we'd better book a table ahead of time.",
+          "highlight": "还是|吧",
+          "note": "还是……吧 suggests taking a sensible precaution after considering the crowd.",
+          "secondary": [
+            "adj-predicate-hen",
+            "measure-word-phrases"
+          ]
+        }
+      ]
+    },
+    "deng-shenmede-etc": {
+      "explanation_md": "Close open-ended lists ('etc., and so on') with **`等` / `等等`** or casual **`什么的`**.\n\n- **`等`** and **`等等`** are neutral to formal:\n  - Use single **`等`** when a summarizing category noun follows (`苹果、香蕉等水果`).\n  - Use **`等等`** at the end of a clause or sentence (`喜欢游泳、跑步等等`).\n- **`什么的`** ('and stuff like that') is **conversational and casual**, always closing a list at the end (`买点儿水果、零食什么的`), never before a noun.",
+      "pitfalls": [
+        "Never place 等等 or 什么的 before a summarizing noun: say 数学、英语等科目, not *数学、英语等等科目 or *数学、英语什么的科目.",
+        "Separate listed items with the Chinese enumeration comma (顿号 、), not a regular comma.",
+        "Don't combine 等 and 什么的 together (*苹果、香蕉等什么的)."
+      ],
+      "sentences": [
+        {
+          "text": "超市里卖苹果、香蕉、西瓜等各种水果。",
+          "en": "The supermarket sells apples, bananas, watermelons, and all kinds of other fruit.",
+          "highlight": "等",
+          "note": "Single 等 links a list directly to a summarizing noun phrase (各种水果).",
+          "secondary": [
+            "locative-position-words"
+          ]
+        },
+        {
+          "text": "我周末常和朋友一起看电影、听音乐、打羽毛球等等。",
+          "en": "On weekends I often watch movies, listen to music, play badminton, and so on with friends.",
+          "highlight": "等等",
+          "note": "Doubled 等等 closes an open-ended list at the end of the sentence.",
+          "secondary": [
+            "he-gen-and-with"
+          ]
+        },
+        {
+          "text": "周末去野餐，我们要带三明治、水果、饮料什么的。",
+          "en": "For our weekend picnic, we need to bring sandwiches, fruit, drinks, and stuff like that.",
+          "highlight": "什么的",
+          "note": "Casual 什么的 gives a relaxed, conversational 'and stuff like that' feel.",
+          "secondary": [
+            "modals-xiang-yao"
+          ]
+        },
+        {
+          "text": "放假的时候，我常跟朋友逛街、喝茶、聊聊天什么的。",
+          "en": "During holidays, I often hang out with friends—shopping, having tea, chatting, and things like that.",
+          "highlight": "什么的",
+          "note": "什么的 can follow verb phrases just as easily as nouns in everyday speech.",
+          "secondary": [
+            "de-shihou-when",
+            "yixia-brief-action"
+          ]
+        },
+        {
+          "text": "他去过北京、上海、西安等不少中国的城市。",
+          "en": "He has been to many Chinese cities, such as Beijing, Shanghai, and Xi'an.",
+          "highlight": "等",
+          "note": "等 introduces the category phrase (不少中国的城市) after listing representative examples.",
+          "secondary": [
+            "guo-experiential",
+            "de-possession-modifier"
+          ]
+        }
+      ]
+    },
+    "particle-a-la-ma": {
+      "explanation_md": "Expressive sentence-final particles add conversational tone and warmth without changing basic grammar:\n\n- **`啊`** softens questions and commands (`去哪儿啊？`, `快进来啊！`) or adds lively exclamation (`真美啊！`).\n- **`啦`** is **`了 + 啊`** fused into one syllable, making announcements or completions sound upbeat and warm (`要开始啦！`, `太好啦！`).\n- **`嘛`** means **'obviously / of course / come on'** — either stating something self-evident (`本来就这样嘛`) or gently coaxing someone (`别着急嘛`).",
+      "pitfalls": [
+        "Never write *了啊 at the end of a sentence — contract them into 啦 (我回家啦！).",
+        "Don't confuse 嘛 (obviousness/coaxing in statements) with 吗 (yes/no question marker).",
+        "Keep 啊, 啦, and 嘛 for spoken or casual writing; omit them in formal essays or reports."
+      ],
+      "sentences": [
+        {
+          "text": "这么晚了，你还要去哪儿啊？",
+          "en": "It's so late—where are you still heading off to?",
+          "highlight": "啊",
+          "note": "Final 啊 softens a wh-question so it sounds warm and concerned rather than blunt.",
+          "secondary": [
+            "zheme-name-demonstrative",
+            "question-words-in-situ"
+          ]
+        },
+        {
+          "text": "外面的风景真美啊，我们拍张照片吧！",
+          "en": "The scenery outside is so gorgeous—let's take a photo!",
+          "highlight": "啊",
+          "note": "啊 heightens the exclamation after 真美, adding natural spoken enthusiasm.",
+          "secondary": [
+            "tai-le",
+            "particle-ba"
+          ]
+        },
+        {
+          "text": "快点儿，电影马上就要开始啦！",
+          "en": "Hurry up, the movie is about to start!",
+          "highlight": "啦",
+          "note": "啦 merges 了 + 啊 into one lively particle, adding urgency and excitement.",
+          "secondary": [
+            "kuaiyao-le"
+          ]
+        },
+        {
+          "text": "学语言本来就需要多开口练习嘛。",
+          "en": "Well, learning a language naturally requires speaking and practicing a lot.",
+          "highlight": "嘛",
+          "note": "嘛 frames the statement as obvious common sense ('of course / naturally').",
+          "secondary": [
+            "modals-gan-xuyao"
+          ]
+        },
+        {
+          "text": "别不好意思嘛，大家都是朋友。",
+          "en": "Come on, don't be shy—we're all friends here.",
+          "highlight": "嘛",
+          "note": "With a gentle command, 嘛 adds a coaxing, reassuring 'come on' tone.",
+          "secondary": [
+            "imperative-bie-buyao",
+            "adverbs-ye-dou-hai"
+          ]
+        }
+      ]
+    },
+    "adverbs-yijing-yizhi-conglai": {
+      "explanation_md": "These high-frequency time adverbs sit **after the subject and before the verb**, each with strict usage rules:\n\n- **`已经`** ('already') almost always pairs with **`了`** (`已经十点了`, `我已经吃过了`).\n- **`一直`** ('all along / continuously') marks an unbroken action or state (`一直在下雨`), or spatial 'straight' (`一直往前走`).\n- **`从来 + 不 / 没`** ('never'): **`从来不`** for habits (`从来不抽烟`), **`从来没 (+ V + 过)`** for past/life experience (`从来没见过`).\n- **`总是`** ('always') vs **`常常 / 经常`** ('often') vs **`往往`** ('usually / tends to'): `总是` holds true consistently (past, present, or future), whereas **`往往`** summarizes **observed patterns under a condition** and **never** expresses future plans or commands.",
+      "pitfalls": [
+        "NEVER use 从来 without 不 or 没 in a positive statement: say 我以前去过, never *我从来去过.",
+        "Never use 往往 for future plans or commands: say 我以后会常去, not *我以后往往去.",
+        "Don't drop 了 with 已经: say 他已经到了, not *他已经到."
+      ],
+      "sentences": [
+        {
+          "text": "已经晚上十一点了，你还不休息吗？",
+          "en": "It's already 11 p.m.—aren't you going to rest yet?",
+          "highlight": "已经|了",
+          "note": "已经 ('already') pairs with sentence-final 了 to mark a time point that has arrived.",
+          "secondary": [
+            "dates-time-money",
+            "yes-no-ma"
+          ]
+        },
+        {
+          "text": "从早上到现在，外面一直在下小雨。",
+          "en": "From this morning until now, it's been drizzling nonstop outside.",
+          "highlight": "一直",
+          "note": "一直 sits before 在下 to show an action continuing uninterrupted over a time span.",
+          "secondary": [
+            "cong-dao-from-to",
+            "zai-progressive"
+          ]
+        },
+        {
+          "text": "我爸爸从来不抽烟，也很少喝酒。",
+          "en": "My dad never smokes and rarely drinks.",
+          "highlight": "从来不",
+          "note": "从来不 negates a general personal habit ('never does X as a rule').",
+          "secondary": [
+            "negation-bu-vs-mei",
+            "adverbs-ye-dou-hai"
+          ]
+        },
+        {
+          "text": "我长这么大，从来没见过这么大的雪。",
+          "en": "In all my life, I've never seen snow this heavy.",
+          "highlight": "从来没",
+          "note": "从来没 + V + 过 denies ever having had a specific experience up to now.",
+          "secondary": [
+            "guo-experiential",
+            "zheme-name-demonstrative"
+          ]
+        },
+        {
+          "text": "平时他总是七点起床，不过周末往往睡到九点。",
+          "en": "On weekdays he always gets up at seven, though on weekends he usually sleeps until nine.",
+          "highlight": "总是|往往",
+          "note": "总是 states an invariable routine, while 往往 summarizes what regularly tends to happen on weekends.",
+          "secondary": [
+            "suiran-danshi",
+            "cong-dao-from-to"
+          ]
+        }
+      ]
+    }
+  }
+}

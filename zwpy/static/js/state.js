@@ -45,11 +45,17 @@ export const inspectorLoading = signal(false);
 
 // Study, Stroke & Grammar cross-view handoff signals
 export const studyFilter = signal({ skill: "reading", trackId: "", stage: "" });
+export const strokeViewMode = signal("practice"); // 'practice' | 'guide'
 export const strokeFilter = signal({ trackId: "", stage: "" });
 export const strokeTargetChar = signal(/** @type {string | null} */ (null));
 export const grammarViewMode = signal("practice"); // 'practice' | 'reference'
 export const grammarFilter = signal({ trackId: "", stage: "" });
 export const grammarFocusKey = signal(/** @type {string | null} */ (null));
+export const charExplorerTarget = signal(
+  /** @type {{ mode: "atlas" | "char" | "component", char?: string, componentId?: string }} */ ({
+    mode: "atlas",
+  }),
+);
 export const pendingQueueCount = signal(0);
 export const stateVersion = signal(0);
 
@@ -291,6 +297,25 @@ export function jumpToGrammarPractice(trackId = "", stage = "") {
 
 export function jumpToStrokePractice(ch) {
   strokeTargetChar.value = ch;
+  strokeViewMode.value = "practice";
+  activeTab.value = "stroke";
+  if (window.innerWidth <= 960) {
+    inspectorOpen.value = false;
+  }
+}
+
+export function jumpToCharacterExplorer(ch) {
+  charExplorerTarget.value = { mode: "char", char: ch };
+  strokeViewMode.value = "guide";
+  activeTab.value = "stroke";
+  if (window.innerWidth <= 960) {
+    inspectorOpen.value = false;
+  }
+}
+
+export function jumpToComponentExplorer(componentId) {
+  charExplorerTarget.value = { mode: "component", componentId };
+  strokeViewMode.value = "guide";
   activeTab.value = "stroke";
   if (window.innerWidth <= 960) {
     inspectorOpen.value = false;
@@ -300,6 +325,7 @@ export function jumpToStrokePractice(ch) {
 export function jumpToStrokeTrack(trackId, stage = "") {
   strokeTargetChar.value = null;
   strokeFilter.value = { trackId, stage };
+  strokeViewMode.value = "practice";
   activeTab.value = "stroke";
 }
 

@@ -9,6 +9,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from zwpy.db import get_settings
+from zwpy.engine.characters import hydrate_character_anatomy
 from zwpy.engine.mastery import RETIRE_SUGGEST_STABILITY_DAYS
 from zwpy.engine.replay import (
     DEFAULT_MAX_INTERVAL_DAYS,
@@ -172,13 +173,18 @@ def _hydrate_char_card(
     maximum_interval: int = DEFAULT_MAX_INTERVAL_DAYS,
     now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
+    cols = {r["name"] for r in conn.execute("PRAGMA ref.table_info(characters)").fetchall()}
+    anat_col = "ch.anatomy_json" if "anatomy_json" in cols else "'{}' AS anatomy_json"
     ch = conn.execute(
-        """
+        f"""
         SELECT ch.concept_key, ch.char, ch.readings_json, ch.trad_variants_json,
                ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
-               c.badges_json, c.primary_pinyin
+               {anat_col},
+               c.badges_json, c.primary_pinyin,
+               un.note_md AS char_note_md
         FROM ref.characters ch
         JOIN ref.concepts c ON c.concept_key = ch.concept_key
+        LEFT JOIN user_notes un ON un.concept_key = ch.concept_key
         WHERE ch.concept_key = ?
         """,
         (concept_key,),
@@ -186,6 +192,7 @@ def _hydrate_char_card(
     if not ch:
         return None
     etym = json.loads(ch["etymology_json"])
+    anatomy = hydrate_character_anatomy(conn, ch["anatomy_json"], include_sub_components=False)
     stability = card_row["stability"] if card_row else None
     prior_fam = bool(state_row["prior_familiarity"]) if state_row else False
     previews = preview_card_intervals(
@@ -204,11 +211,14 @@ def _hydrate_char_card(
         "char": ch["char"],
         "simplified": ch["char"],
         "pinyin_marked": ch["primary_pinyin"],
+        "trad_variants": json.loads(ch["trad_variants_json"] or "[]"),
         "radical": ch["radical"],
         "decomposition": ch["decomposition"],
         "stroke_count": ch["stroke_count"],
         "definition": etym.get("definition", ""),
         "etymology": etym,
+        "anatomy": anatomy,
+        "note_md": ch["char_note_md"] or "",
         "badges": json.loads(ch["badges_json"]),
         "state": {
             "status": state_row["status"] if state_row else "unseen",

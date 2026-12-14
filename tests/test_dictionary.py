@@ -211,12 +211,17 @@ def test_hsk30_tracks_ordered_by_word_frequency(client: TestClient):
     vocab_displays = [it["display"] for it in vocab_l1]
     assert vocab_displays[:5] == ["的", "是", "了", "我", "你"]
 
+    # Writing Band 1 uses structural component-first ordering (with >=2 pull-ups)
     write_b1 = client.get(
         "/api/v1/tracks/ref:hsk30_chars_writing/items",
-        params={"stage": "1", "limit": 10},
+        params={"stage": "1", "limit": 400},
     ).json()["items"]
     write_displays = [it["display"] for it in write_b1]
-    assert write_displays[:5] == ["的", "是", "了", "就", "我"]
+    assert write_displays.index("心") < write_displays.index("想")
+    assert write_displays.index("土") < write_displays.index("地")
+    assert write_displays.index("女") < write_displays.index("好")
+    assert write_displays.index("子") < write_displays.index("好")
+    assert write_displays.index("巴") < write_displays.index("吧")
 
 
 def test_session_card_includes_senses_and_other_readings(client: TestClient):

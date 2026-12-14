@@ -47,6 +47,12 @@ from zwpy.audio import (
 from zwpy.canon import is_hanzi, pinyin_num_to_marked
 from zwpy.config import get_audio_cache_dir, get_user_db_path
 from zwpy.db import backup_user_db, get_settings, update_settings, utc_now_iso
+from zwpy.engine.characters import (
+    get_character_anatomy_detail,
+    get_component_profile,
+    hydrate_character_anatomy,
+    list_components_atlas,
+)
 from zwpy.engine.replay import (
     VALID_EVENT_TYPES,
     VALID_SKILLS,
@@ -191,12 +197,16 @@ def _fetch_constituent_chars(
     primary_concept_key: str | None = None,
 ) -> list[dict[str, Any]]:
     """Return ordered constituent character entries for a simplified word."""
+    cols = {r["name"] for r in conn.execute("PRAGMA ref.table_info(characters)").fetchall()}
+    anat_col = "ch.anatomy_json" if "anatomy_json" in cols else "'{}' AS anatomy_json"
+
     if primary_concept_key:
         rows = conn.execute(
-            """
+            f"""
             SELECT wc.position, wc.contextual_pinyin, ch.concept_key, ch.char,
                    ch.readings_json, ch.trad_variants_json,
                    ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
+                   {anat_col},
                    c.primary_pinyin, c.badges_json,
                    w_css.status AS writing_status
             FROM ref.word_characters wc
@@ -222,6 +232,7 @@ def _fetch_constituent_chars(
                     "decomposition": r["decomposition"],
                     "stroke_count": r["stroke_count"],
                     "etymology": json.loads(r["etymology_json"]),
+                    "anatomy": hydrate_character_anatomy(conn, r["anatomy_json"]),
                     "badges": json.loads(r["badges_json"]),
                     "writing_status": r["writing_status"] or "unseen",
                 }
@@ -235,9 +246,10 @@ def _fetch_constituent_chars(
             continue
         seen.add(ch)
         r = conn.execute(
-            """
+            f"""
             SELECT ch.concept_key, ch.char, ch.readings_json, ch.trad_variants_json,
                    ch.radical, ch.decomposition, ch.stroke_count, ch.etymology_json,
+                   {anat_col},
                    c.primary_pinyin, c.badges_json,
                    w_css.status AS writing_status
             FROM ref.characters ch
@@ -261,6 +273,7 @@ def _fetch_constituent_chars(
                     "decomposition": r["decomposition"],
                     "stroke_count": r["stroke_count"],
                     "etymology": json.loads(r["etymology_json"]),
+                    "anatomy": hydrate_character_anatomy(conn, r["anatomy_json"]),
                     "badges": json.loads(r["badges_json"]),
                     "writing_status": r["writing_status"] or "unseen",
                 }
@@ -1387,6 +1400,8 @@ def get_concept_detail(
             "SELECT * FROM ref.characters WHERE concept_key = ?", (concept_key,)
         ).fetchone()
         if ch:
+            ch_keys = ch.keys()
+            anat_str = ch["anatomy_json"] if "anatomy_json" in ch_keys else "{}"
             detail["character"] = {
                 "char": ch["char"],
                 "readings": [
@@ -1397,11 +1412,73 @@ def get_concept_detail(
                 "decomposition": ch["decomposition"],
                 "stroke_count": ch["stroke_count"],
                 "etymology": json.loads(ch["etymology_json"]),
+                "anatomy": hydrate_character_anatomy(conn, anat_str),
             }
             detail["audio_url"] = build_audio_url(ch["char"], voice=voice, speed=speed)
             detail["example_words"] = _fetch_containing_words(conn, ch["char"], limit=20)
 
     return detail
+
+
+# ---------------------------------------------------------------------------
+# Character Anatomy & Building-Block Component Explorer
+# ---------------------------------------------------------------------------
+
+
+@router.get("/characters/{char}")
+def get_character_detail_route(
+    char: str,
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Return full visual anatomy, recursive components, families, and personal mnemonic."""
+    _ = user
+    settings = get_settings(conn)
+    voice = settings.get("tts_voice", "zh-CN-XiaoxiaoNeural")
+    speed = float(settings.get("tts_speed", 1.0))
+
+    detail = get_character_anatomy_detail(conn, char)
+    if not detail:
+        raise HTTPException(status_code=404, detail=f"Character not found: {char}")
+    detail["audio_url"] = build_audio_url(detail["char"], voice=voice, speed=speed)
+    detail["containing_words"] = _fetch_containing_words(conn, detail["char"], limit=16)
+    return detail
+
+
+@router.get("/components")
+def list_components_route(
+    category: str = Query(""),
+    kind: str = Query(""),
+    q: str = Query("", max_length=60),
+    min_chars: int = Query(0, ge=0),
+    sort: str = Query("usage"),
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Browse the canonical Building-Block Atlas with live writing mastery coverage."""
+    _ = user
+    return list_components_atlas(
+        conn,
+        category=category,
+        kind=kind,
+        q=q,
+        min_chars=min_chars,
+        sort=sort,
+    )
+
+
+@router.get("/components/detail")
+def get_component_detail_route(
+    id: str = Query(..., min_length=1, max_length=40),
+    user: dict[str, Any] = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    """Return full Component Profile (variants, hook, sound family, and characters grouped by role)."""
+    _ = user
+    profile = get_component_profile(conn, id)
+    if not profile:
+        raise HTTPException(status_code=404, detail=f"Component not found: {id}")
+    return profile
 
 
 @router.put("/concepts/{concept_key:path}/note")

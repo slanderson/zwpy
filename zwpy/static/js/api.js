@@ -81,6 +81,20 @@ export const api = {
     }),
   getConcept: (conceptKey) =>
     request(`/api/v1/concepts/${encodeURIComponent(conceptKey)}`),
+  getCharacterDetail: (ch) =>
+    request(`/api/v1/characters/${encodeURIComponent(ch)}`),
+  listComponents: ({ category = "", kind = "", q = "", minChars = 0, sort = "usage" } = {}) => {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (kind) params.set("kind", kind);
+    if (q) params.set("q", q);
+    if (minChars > 0) params.set("min_chars", String(minChars));
+    if (sort) params.set("sort", sort);
+    const qs = params.toString();
+    return request(`/api/v1/components${qs ? `?${qs}` : ""}`);
+  },
+  getComponentDetail: (componentId) =>
+    request(`/api/v1/components/detail?id=${encodeURIComponent(componentId)}`),
   saveNote: (conceptKey, noteMd) =>
     request(`/api/v1/concepts/${encodeURIComponent(conceptKey)}/note`, {
       method: "PUT",

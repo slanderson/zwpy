@@ -51,6 +51,11 @@ from zwpy.config import (
     get_ref_manifest_path,
 )
 from zwpy.engine.segment import TOKENIZER_VERSION, build_ref_tokenizer, segment_text
+from zwpy.etl.char_anatomy import (
+    build_hint_recipe,
+    compute_structural_writing_order,
+    resolve_component_strokes,
+)
 from zwpy.etl.frequency import load_subtlex_ch
 from zwpy.etl.grammar_loader import load_grammar_bundle
 from zwpy.etl.kaikki import (
@@ -199,8 +204,36 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             radical TEXT NOT NULL DEFAULT '',
             decomposition TEXT NOT NULL DEFAULT '',
             stroke_count INTEGER NOT NULL DEFAULT 0,
-            etymology_json TEXT NOT NULL DEFAULT '{}'
+            etymology_json TEXT NOT NULL DEFAULT '{}',
+            anatomy_json TEXT NOT NULL DEFAULT '{}'
         );
+
+        CREATE TABLE components (
+            component_id TEXT PRIMARY KEY,
+            canonical_glyph TEXT NOT NULL,
+            variants_json TEXT NOT NULL DEFAULT '[]',
+            kind TEXT NOT NULL,
+            keyword TEXT,
+            sound_hint TEXT,
+            category TEXT NOT NULL DEFAULT '',
+            shape_hook TEXT NOT NULL DEFAULT '',
+            note TEXT,
+            char_count INTEGER NOT NULL DEFAULT 0,
+            hsk_char_count INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX idx_components_category ON components(category);
+        CREATE INDEX idx_components_glyph ON components(canonical_glyph);
+
+        CREATE TABLE character_components (
+            char_key TEXT NOT NULL,
+            position INTEGER NOT NULL,
+            component_id TEXT NOT NULL,
+            surface_glyph TEXT NOT NULL,
+            role TEXT NOT NULL,
+            phonetic_reliability TEXT,
+            PRIMARY KEY (char_key, position)
+        );
+        CREATE INDEX idx_char_comp_component ON character_components(component_id, role);
 
         CREATE TABLE lexemes (
             concept_key TEXT PRIMARY KEY,
@@ -483,12 +516,52 @@ def _load_cedict(raw_dir: Path) -> dict[str, dict[str, Any]]:
     return lexemes
 
 
+def _load_curated_components(etl_dir: Path) -> dict[str, dict[str, Any]]:
+    """Load committed canonical component catalog (`etl_data/curated_components.jsonl`)."""
+    path = etl_dir / "curated_components.jsonl"
+    if not path.exists():
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            cid = obj.get("component_id")
+            if cid:
+                out[cid] = obj
+    return out
+
+
+def _load_curated_characters(etl_dir: Path) -> dict[str, dict[str, Any]]:
+    """Load committed character anatomy & mnemonics (`etl_data/curated_characters.jsonl`)."""
+    path = etl_dir / "curated_characters.jsonl"
+    if not path.exists():
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            ch = obj.get("char")
+            if ch:
+                out[ch] = obj
+    return out
+
+
 def _load_makemeahanzi(
     raw_dir: Path,
     hanzi_out_dir: Path,
     write_hanzi_json: bool = True,
+    curated_chars: dict[str, dict[str, Any]] | None = None,
+    curated_components: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], list[tuple[str, str, str, str]]]:
     """Load Make Me a Hanzi dictionary + graphics, export local stroke JSONs."""
+    curated_chars = curated_chars or {}
+    curated_components = curated_components or {}
     mmah_dir = raw_dir / "makemeahanzi"
     mmah_dict: dict[str, dict[str, Any]] = {}
     with open(mmah_dir / "dictionary.txt", encoding="utf-8") as f:
@@ -519,7 +592,39 @@ def _load_makemeahanzi(
         medians = gfx.get("medians", []) if gfx else []
         radical = d.get("radical") or ""
         decomp = d.get("decomposition") or ""
-        rad_strokes = _extract_rad_strokes(decomp, radical, d.get("matches"))
+        matches = d.get("matches")
+        rad_strokes = _extract_rad_strokes(decomp, radical, matches)
+
+        cur = curated_chars.get(ch)
+        anatomy: dict[str, Any] = {}
+        comp_strokes: list[dict[str, Any]] = []
+        if cur:
+            cur_comps = cur.get("components") or []
+            comp_strokes = resolve_component_strokes(
+                decomp,
+                matches,
+                len(strokes),
+                cur_comps,
+                layout=cur.get("layout") or "",
+            )
+            hint_recipe = build_hint_recipe(cur, curated_components)
+            anatomy = {
+                "archetype": cur.get("archetype") or "",
+                "layout": cur.get("layout") or "single",
+                "components": cur_comps,
+                "mnemonic": cur.get("mnemonic") or "",
+                "shape_hook": cur.get("shape_hook"),
+                "hint_recipe": hint_recipe,
+                "trad_note": cur.get("trad_note"),
+                "confusables": cur.get("confusables") or [],
+            }
+            if not rad_strokes:
+                sem_strokes = next(
+                    (cs["strokes"] for cs in comp_strokes if cs["role"] in ("semantic", "both") and cs["strokes"]),
+                    [],
+                )
+                if sem_strokes:
+                    rad_strokes = sem_strokes
 
         if write_hanzi_json and strokes:
             payload: dict[str, Any] = {
@@ -528,6 +633,8 @@ def _load_makemeahanzi(
             }
             if rad_strokes:
                 payload["radStrokes"] = rad_strokes
+            if comp_strokes and any(cs["strokes"] for cs in comp_strokes):
+                payload["componentStrokes"] = comp_strokes
             out_path = hanzi_out_dir / f"{ch}.json"
             out_path.write_text(
                 json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
@@ -548,6 +655,7 @@ def _load_makemeahanzi(
             "decomposition": decomp,
             "stroke_count": len(strokes),
             "etymology": etym,
+            "anatomy": anatomy,
         }
 
         # Populate character component graph relations
@@ -677,9 +785,17 @@ def build_ref_db(
     for k, lx in lexemes.items():
         lexemes_by_simp[lx["simplified"]].append(k)
 
-    # 2. Load Make Me a Hanzi + export stroke JSONs
+    # 1b. Load curated character component catalog & character anatomy (optional)
+    curated_components = _load_curated_components(etl_dir)
+    curated_chars = _load_curated_characters(etl_dir)
+
+    # 2. Load Make Me a Hanzi + export stroke JSONs (with per-component stroke maps)
     characters, relations = _load_makemeahanzi(
-        raw_dir, hanzi_out_dir, write_hanzi_json=write_hanzi_json
+        raw_dir,
+        hanzi_out_dir,
+        write_hanzi_json=write_hanzi_json,
+        curated_chars=curated_chars,
+        curated_components=curated_components,
     )
 
     # 3. Load ivankra/hsk30 (vocab 2021, chars, grammar)
@@ -1373,7 +1489,15 @@ def build_ref_db(
         grouped_items[(row_tuple[0], row_tuple[1])].append(row_tuple)
 
     reordered_curriculum_items: list[tuple[str, str, int, str, str, str]] = []
+    writing_structural_report: dict[str, Any] = {}
+    writing_by_stage_raw: dict[str, list[str]] = defaultdict(list)
+
     for (tid, stg), group in grouped_items.items():
+        if tid == "ref:hsk30_chars_writing" and curated_chars:
+            for r in group:
+                if r[3] in characters:
+                    writing_by_stage_raw[stg].append(characters[r[3]]["char"])
+            continue
         if tid in freq_vocab_tracks:
             group.sort(
                 key=lambda r: (
@@ -1400,6 +1524,34 @@ def build_ref_db(
                 reordered_curriculum_items.append((r[0], r[1], idx, r[3], r[4], r[5]))
         else:
             reordered_curriculum_items.extend(group)
+
+    if writing_by_stage_raw:
+        stroke_counts_by_char = {c["char"]: c["stroke_count"] for c in characters.values()}
+        ordered_writing, writing_structural_report = compute_structural_writing_order(
+            writing_by_stage_raw,
+            curated_chars,
+            curated_components,
+            char_best_freq,
+            stroke_counts_by_char,
+            pull_up_threshold=2,
+        )
+        pulled_info = writing_structural_report.get("pulled") or {}
+        for stg, idx, ch, prereq_chars in ordered_writing:
+            ckey = make_char_key(ch)
+            prereq_keys = [make_char_key(p) for p in prereq_chars]
+            reordered_curriculum_items.append(
+                (
+                    "ref:hsk30_chars_writing",
+                    stg,
+                    idx,
+                    ckey,
+                    "writing",
+                    json.dumps(prereq_keys, ensure_ascii=False),
+                )
+            )
+            if ch in pulled_info and ckey in characters and characters[ckey].get("anatomy"):
+                characters[ckey]["anatomy"]["pulled_meta"] = pulled_info[ch]
+
     curriculum_items = reordered_curriculum_items
 
     # 8. Write everything into tmp_db_path inside a single transaction
@@ -1480,6 +1632,7 @@ def build_ref_db(
                         c["decomposition"],
                         c["stroke_count"],
                         json.dumps(c["etymology"], ensure_ascii=False),
+                        json.dumps(c.get("anatomy") or {}, ensure_ascii=False),
                     )
                 )
 
@@ -1490,11 +1643,75 @@ def build_ref_db(
             conn.executemany(
                 """
                 INSERT INTO characters
-                    (concept_key, char, readings_json, trad_variants_json, radical, decomposition, stroke_count, etymology_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    (concept_key, char, readings_json, trad_variants_json, radical, decomposition, stroke_count, etymology_json, anatomy_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 char_rows_batch,
             )
+
+            # Curated components + character_components join table
+            if curated_components:
+                comp_char_counts: dict[str, set[str]] = defaultdict(set)
+                comp_hsk_counts: dict[str, set[str]] = defaultdict(set)
+                char_comp_batch: list[tuple[str, int, str, str, str, str | None]] = []
+
+                for ckey, c in characters.items():
+                    anat = c.get("anatomy") or {}
+                    comps_list = anat.get("components") or []
+                    is_hsk_char = bool(badges_map.get(ckey))
+                    for pos_idx, cref in enumerate(comps_list):
+                        cid = cref.get("component_id")
+                        if not cid or cid not in curated_components:
+                            continue
+                        comp_char_counts[cid].add(ckey)
+                        if is_hsk_char:
+                            comp_hsk_counts[cid].add(ckey)
+                        char_comp_batch.append(
+                            (
+                                ckey,
+                                pos_idx,
+                                cid,
+                                cref.get("surface_glyph") or "",
+                                cref.get("role") or "structural",
+                                cref.get("phonetic_reliability"),
+                            )
+                        )
+
+                comp_rows_batch = []
+                for cid in sorted(curated_components.keys()):
+                    cm = curated_components[cid]
+                    comp_rows_batch.append(
+                        (
+                            cid,
+                            cm["canonical_glyph"],
+                            json.dumps(cm.get("variants") or [cm["canonical_glyph"]], ensure_ascii=False),
+                            cm["kind"],
+                            cm.get("keyword"),
+                            cm.get("sound_hint"),
+                            cm.get("category") or "",
+                            cm.get("shape_hook") or "",
+                            cm.get("note"),
+                            len(comp_char_counts.get(cid, set())),
+                            len(comp_hsk_counts.get(cid, set())),
+                        )
+                    )
+                conn.executemany(
+                    """
+                    INSERT INTO components
+                        (component_id, canonical_glyph, variants_json, kind, keyword, sound_hint,
+                         category, shape_hook, note, char_count, hsk_char_count)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    comp_rows_batch,
+                )
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO character_components
+                        (char_key, position, component_id, surface_glyph, role, phonetic_reliability)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    char_comp_batch,
+                )
 
             # Lexemes + concepts + FTS5 + word_characters + classifier relations + ref_texts
             lex_concepts_batch = []
@@ -1942,6 +2159,9 @@ def build_ref_db(
                             ),
                             "curated_senses": curated_applied,
                             "curated_examples": examples_attached,
+                            "curated_components": len(curated_components),
+                            "curated_characters": len(curated_chars),
+                            "writing_pulled_prereqs": writing_structural_report.get("pulled_count", 0),
                             "manual_overrides": override_applied,
                         }
                     ),
@@ -1970,6 +2190,9 @@ def build_ref_db(
         counts = {
             "concepts": conn.execute("SELECT COUNT(*) FROM concepts").fetchone()[0],
             "characters": conn.execute("SELECT COUNT(*) FROM characters").fetchone()[0],
+            "components": conn.execute("SELECT COUNT(*) FROM components").fetchone()[0],
+            "character_components": conn.execute("SELECT COUNT(*) FROM character_components").fetchone()[0],
+            "curated_characters": len(curated_chars),
             "lexemes": conn.execute("SELECT COUNT(*) FROM lexemes").fetchone()[0],
             "kaikki_enriched": kaikki_matched,
             "subtlex_ranked": subtlex_applied,

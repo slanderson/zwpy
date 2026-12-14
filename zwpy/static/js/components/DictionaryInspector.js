@@ -9,6 +9,7 @@ import {
   inspectorLoading,
   inspectorMode,
   inspectorOpen,
+  jumpToCharacterExplorer,
   jumpToGrammarConcept,
   jumpToStrokePractice,
   lookupData,
@@ -22,9 +23,22 @@ import {
   submitEvent,
   wordDetail,
 } from "../state.js";
+import { renderBoldText } from "./AnatomyPanel.js";
 import { ChineseText } from "./ChineseText.js";
 import { SenseList } from "./SenseList.js";
 import { StatusPill } from "./StatusPill.js";
+
+function formatCompactAnatomyFormula(ch) {
+  const comps = ch?.anatomy?.components || [];
+  if (!comps.length) return "";
+  return comps
+    .map((c) => {
+      const g = c.surface_glyph || c.canonical_glyph || "";
+      const tag = c.keyword || (c.sound_hint ? c.sound_hint : "");
+      return tag ? `${g} ${tag}` : g;
+    })
+    .join(" + ");
+}
 
 function ConceptActions({
   conceptKey,
@@ -546,9 +560,17 @@ export function DictionaryInspector({ inputRef }) {
             </div>
             ${wd.characters.map((ch) => {
               const wLive = getLiveState(ch.concept_key, "writing", { status: ch.writing_status });
+              const formula = formatCompactAnatomyFormula(ch);
               return html`
                 <div key=${ch.concept_key} class="char-chip">
-                  <div class="char-glyph">${ch.char}</div>
+                  <div
+                    class="char-glyph"
+                    style="cursor:pointer;"
+                    onClick=${() => jumpToCharacterExplorer(ch.char)}
+                    title="Inspect character anatomy"
+                  >
+                    ${ch.char}
+                  </div>
                   <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                       <strong style="color:var(--accent); font-size:13.5px;">
@@ -560,14 +582,22 @@ export function DictionaryInspector({ inputRef }) {
                       ${ch.etymology?.definition || ""}
                     </div>
                     <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px;">
-                      Radical: ${ch.radical || "—"} · ${ch.stroke_count} strokes · ${ch.decomposition || ""}
+                      ${formula
+                        ? `${formula} · ${ch.stroke_count} strokes`
+                        : `Radical: ${ch.radical || "—"} · ${ch.stroke_count} strokes${ch.decomposition && ch.decomposition !== "？" ? ` · ${ch.decomposition}` : ""}`}
                     </div>
+                    ${ch.anatomy?.mnemonic &&
+                    html`
+                      <div style="font-size:12px; color:var(--ink); margin-top:4px; line-height:1.4;">
+                        ${renderBoldText(ch.anatomy.mnemonic)}
+                      </div>
+                    `}
                     <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
                       <button class="btn btn-sm" onClick=${() => jumpToStrokePractice(ch.char)}>
-                        ✍ Practice Stroke
+                        ✍ Stroke
                       </button>
-                      <button class="btn btn-sm" onClick=${() => openConceptDetail(ch.concept_key)}>
-                        Char Details
+                      <button class="btn btn-sm" onClick=${() => jumpToCharacterExplorer(ch.char)}>
+                        🧩 Anatomy
                       </button>
                     </div>
                   </div>
@@ -667,9 +697,17 @@ export function DictionaryInspector({ inputRef }) {
             </div>
             ${lookupData.value.characters.map((ch) => {
               const wLive = getLiveState(ch.concept_key, "writing", ch.writing_state);
+              const formula = formatCompactAnatomyFormula(ch);
               return html`
                 <div key=${ch.concept_key} class="char-chip">
-                  <div class="char-glyph">${ch.char}</div>
+                  <div
+                    class="char-glyph"
+                    style="cursor:pointer;"
+                    onClick=${() => jumpToCharacterExplorer(ch.char)}
+                    title="Inspect character anatomy"
+                  >
+                    ${ch.char}
+                  </div>
                   <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                       <strong style="color:var(--accent); font-size:13.5px;">
@@ -681,22 +719,36 @@ export function DictionaryInspector({ inputRef }) {
                       ${ch.etymology?.definition || ""}
                     </div>
                     <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px;">
-                      Radical: ${ch.radical || "—"} · ${ch.stroke_count} strokes · ${ch.decomposition || ""}
+                      ${formula
+                        ? `${formula} · ${ch.stroke_count} strokes`
+                        : `Radical: ${ch.radical || "—"} · ${ch.stroke_count} strokes${ch.decomposition && ch.decomposition !== "？" ? ` · ${ch.decomposition}` : ""}`}
                     </div>
-                    ${ch.etymology?.hint &&
-                    html`<div style="font-size:11.5px; color:var(--ink-muted); margin-top:2px;">${ch.etymology.hint}</div>`}
+                    ${ch.anatomy?.mnemonic
+                      ? html`
+                          <div style="font-size:12px; color:var(--ink); margin-top:4px; line-height:1.4;">
+                            ${renderBoldText(ch.anatomy.mnemonic)}
+                          </div>
+                        `
+                      : ch.etymology?.hint &&
+                        html`<div style="font-size:11.5px; color:var(--ink-muted); margin-top:2px;">${ch.etymology.hint}</div>`}
                     <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
                       <button
                         class="btn btn-sm"
                         onClick=${() => jumpToStrokePractice(ch.char)}
                       >
-                        ✍ Practice Stroke
+                        ✍ Stroke
+                      </button>
+                      <button
+                        class="btn btn-sm"
+                        onClick=${() => jumpToCharacterExplorer(ch.char)}
+                      >
+                        🧩 Anatomy
                       </button>
                       <button
                         class="btn btn-sm"
                         onClick=${() => openWordDetail(ch.char)}
                       >
-                        Word Entry
+                        Word
                       </button>
                     </div>
                   </div>
@@ -899,14 +951,28 @@ export function DictionaryInspector({ inputRef }) {
               <div style="font-size:13px; margin-top:8px;">
                 <div>${conceptDetail.value.character.etymology?.definition || ""}</div>
                 <div style="color:var(--ink-muted); margin-top:4px;">
-                  Radical: ${conceptDetail.value.character.radical} · ${conceptDetail.value.character.stroke_count} strokes · ${conceptDetail.value.character.decomposition}
+                  ${formatCompactAnatomyFormula(conceptDetail.value.character)
+                    ? `${formatCompactAnatomyFormula(conceptDetail.value.character)} · ${conceptDetail.value.character.stroke_count} strokes`
+                    : `Radical: ${conceptDetail.value.character.radical} · ${conceptDetail.value.character.stroke_count} strokes · ${conceptDetail.value.character.decomposition}`}
                 </div>
+                ${conceptDetail.value.character.anatomy?.mnemonic &&
+                html`
+                  <div style="margin-top:6px; line-height:1.45;">
+                    ${renderBoldText(conceptDetail.value.character.anatomy.mnemonic)}
+                  </div>
+                `}
                 <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
                   <button
                     class="btn btn-sm btn-primary"
                     onClick=${() => jumpToStrokePractice(conceptDetail.value.character.char)}
                   >
                     ✍ Practice Strokes
+                  </button>
+                  <button
+                    class="btn btn-sm"
+                    onClick=${() => jumpToCharacterExplorer(conceptDetail.value.character.char)}
+                  >
+                    🧩 Full Anatomy
                   </button>
                   <button
                     class="btn btn-sm"
@@ -1013,12 +1079,18 @@ export function DictionaryInspector({ inputRef }) {
           />
 
           <div style="margin-top:12px;">
-            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:4px;">Personal Note / Mnemonic</div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:4px;">
+              ${conceptDetail.value.kind === "char"
+                ? "Personal Character Mnemonic"
+                : "Personal Word Usage Note"}
+            </div>
             <textarea
               class="note-textarea"
               value=${noteDraft}
               onInput=${(e) => setNoteDraft(e.currentTarget.value)}
-              placeholder="Add your own memory hook or usage note..."
+              placeholder=${conceptDetail.value.kind === "char"
+                ? "Add your own character memory hook..."
+                : "Add your own word usage note..."}
             ></textarea>
             <button
               class="btn btn-sm"

@@ -152,9 +152,12 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     real_data = Path(__file__).resolve().parent.parent / "data"
     assert (real_data / "ref.db").exists(), "Run build_ref before running API tests"
     monkeypatch.setenv("ZWPY_DATA_DIR", str(real_data))
-    monkeypatch.setenv("ZWPY_USER_DB_PATH", str(tmp_path / "user.db"))
-    monkeypatch.setenv("ZWPY_AUDIO_CACHE_DIR", str(tmp_path / "audio_cache"))
     monkeypatch.setenv("ZWPY_AUTH_ENABLED", "0")
+    monkeypatch.setattr("zwpy.config.get_user_db_path", lambda: tmp_path / "user.db")
+    monkeypatch.setattr("zwpy.db.get_user_db_path", lambda: tmp_path / "user.db")
+    monkeypatch.setattr("zwpy.api.routes.get_user_db_path", lambda: tmp_path / "user.db")
+    monkeypatch.setattr("zwpy.config.get_audio_cache_dir", lambda: tmp_path / "audio_cache")
+    monkeypatch.setattr("zwpy.api.routes.get_audio_cache_dir", lambda: tmp_path / "audio_cache")
 
     from zwpy.main import create_app
 

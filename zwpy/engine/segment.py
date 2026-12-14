@@ -1,4 +1,4 @@
-"""CC-CEDICT longest-match prefix trie + jieba/pypinyin segmentation for tap lookup."""
+"""CC-CEDICT longest-match prefix trie + ref.db-backed jieba/pypinyin segmentation."""
 
 from __future__ import annotations
 
@@ -11,6 +11,19 @@ import jieba
 from pypinyin import Style, pinyin as pypinyin_fn
 
 from zwpy.canon import canon_pinyin, is_hanzi, make_char_key, pinyin_num_to_marked
+
+TOKENIZER_VERSION = "v2-ref-lexicon"
+
+# Mild learner-lexicon frequency floors by HSK 3.0 stage so core learner words
+# (e.g. 中文, HSK 1) aren't split into obscure compounds (e.g. 中 + 文书).
+_HSK_STAGE_FREQ_FLOOR: dict[int, int] = {
+    1: 4000,
+    2: 2000,
+    3: 1000,
+    4: 400,
+    5: 200,
+    6: 100,
+}
 
 
 class LexemeTrie:
@@ -60,6 +73,7 @@ class LexemeTrie:
 
 
 _TRIE = LexemeTrie()
+_TOKENIZER_CACHE: dict[str, jieba.Tokenizer] = {}
 
 
 def get_trie(conn: sqlite3.Connection, db_tag: str = "default") -> LexemeTrie:
@@ -67,11 +81,94 @@ def get_trie(conn: sqlite3.Connection, db_tag: str = "default") -> LexemeTrie:
     return _TRIE
 
 
-def segment_text(text: str) -> list[dict[str, Any]]:
+def build_ref_tokenizer(
+    conn: sqlite3.Connection,
+    *,
+    schema_prefix: str = "ref.",
+) -> jieba.Tokenizer:
+    """Build an in-memory jieba Tokenizer backed by ref.db lexemes & HSK curriculum.
+
+    Uses SUBTLEX-CH Zipf frequencies + HSK stage floors, discounts non-curriculum
+    multi-char entries so transparent phrases (e.g. 在家, 不能) decompose into their
+    tracked words, and drops >=4-char CC-CEDICT conversational phrases that aren't
+    in HSK, SUBTLEX-CH, or chengyu.
+    """
+    hsk_stage: dict[str, int] = {}
+    for simp, stage in conn.execute(
+        f"""
+        SELECT l.simplified, MIN(CAST(ci.stage AS INTEGER))
+        FROM {schema_prefix}curriculum_items ci
+        JOIN {schema_prefix}lexemes l ON l.concept_key = ci.concept_key
+        WHERE ci.track_id = 'ref:hsk30_vocab_revised'
+        GROUP BY l.simplified
+        """
+    ):
+        if simp and stage is not None:
+            hsk_stage[simp] = int(stage)
+
+    tok = jieba.Tokenizer()
+    freq_map: dict[str, int] = {}
+    total = 0.0
+
+    for simp, rank, has_core, is_cy in conn.execute(
+        f"""
+        SELECT simplified,
+               MIN(freq_rank) AS best_rank,
+               MAX(CASE WHEN reading_tier = 'core' THEN 1 ELSE 0 END) AS has_core,
+               MAX(is_chengyu) AS is_cy
+        FROM {schema_prefix}lexemes
+        GROUP BY simplified
+        """
+    ):
+        if not simp:
+            continue
+        stage = hsk_stage.get(simp)
+        if len(simp) >= 4 and stage is None and not is_cy and rank is None:
+            continue
+        if rank is not None and rank > 0:
+            freq = max(10, int(2_000_000 / (rank ** 1.05)))
+        else:
+            freq = 5 if has_core else 1
+        if stage is not None:
+            freq = max(freq, _HSK_STAGE_FREQ_FLOOR.get(stage, 50))
+        elif len(simp) > 1:
+            freq = max(1, int(freq * 0.10))
+
+        freq_map[simp] = freq
+        total += freq
+        for i in range(1, len(simp)):
+            pref = simp[:i]
+            if pref not in freq_map:
+                freq_map[pref] = 0
+
+    tok.FREQ = freq_map
+    tok.total = total
+    tok.initialized = True
+    return tok
+
+
+def get_tokenizer(conn: sqlite3.Connection, db_tag: str = "default") -> jieba.Tokenizer:
+    tok = _TOKENIZER_CACHE.get(db_tag)
+    if tok is None:
+        tok = build_ref_tokenizer(conn, schema_prefix="ref.")
+        _TOKENIZER_CACHE[db_tag] = tok
+    return tok
+
+
+def segment_text(
+    text: str,
+    *,
+    tokenizer: jieba.Tokenizer | None = None,
+) -> list[dict[str, Any]]:
     """Segment Chinese text into typed spans with character offsets and contextual pinyin."""
     tokens: list[dict[str, Any]] = []
     offset = 0
-    for surface in jieba.cut(text, cut_all=False):
+    cuts = (
+        tokenizer.cut(text, cut_all=False, HMM=False)
+        if tokenizer is not None
+        else jieba.cut(text, cut_all=False)
+    )
+    for surface in cuts:
         start = offset
         end = offset + len(surface)
         offset = end
@@ -125,9 +222,10 @@ def lookup_at_index(
     trie = get_trie(conn, db_tag=db_tag)
     trie_spans = trie.spans_covering(text, index)
 
-    # Also find the jieba token covering `index` to prioritize contextual segmentation
+    # Also find the segmented token covering `index` to prioritize contextual segmentation
+    tok_engine = get_tokenizer(conn, db_tag=db_tag)
     jieba_span: tuple[int, int, str] | None = None
-    for tok in segment_text(text):
+    for tok in segment_text(text, tokenizer=tok_engine):
         if tok["start"] <= index < tok["end"] and tok["token_type"] == "word":
             jieba_span = (tok["start"], tok["end"], tok["surface"])
             break

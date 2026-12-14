@@ -1310,31 +1310,48 @@ def get_concept_detail(
                 )
             detail["examples"] = examples
 
-            # Linked grammatical words (Grammar -> Dictionary)
+            # Linked grammatical words (Grammar -> Dictionary), deduplicated per written word
             lex_rows = conn.execute(
                 """
-                SELECT DISTINCT l.concept_key, l.simplified, l.pinyin_marked,
-                       l.definitions_json, css.status
+                SELECT l.concept_key, l.simplified, l.pinyin_marked,
+                       l.senses_json, l.definitions_json,
+                       l.reading_tier, l.reading_rank, l.freq_rank,
+                       css.status
                 FROM ref.concept_relations cr
                 JOIN ref.lexemes l ON l.concept_key = cr.dst_key
                 LEFT JOIN concept_skill_state css
                     ON css.concept_key = l.concept_key AND css.skill = 'reading'
                 WHERE cr.src_key = ? AND cr.rel_type = 'uses_lexeme'
-                ORDER BY COALESCE(l.freq_rank, 999999) ASC
-                LIMIT 20
+                ORDER BY (l.reading_tier = 'rare') ASC,
+                         l.reading_rank ASC,
+                         COALESCE(l.freq_rank, 999999) ASC
                 """,
                 (concept_key,),
             ).fetchall()
-            detail["linked_lexemes"] = [
-                {
-                    "concept_key": r["concept_key"],
-                    "simplified": r["simplified"],
-                    "pinyin_marked": r["pinyin_marked"],
-                    "definitions": json.loads(r["definitions_json"])[:2],
-                    "status": r["status"] or "unseen",
-                }
-                for r in lex_rows
-            ]
+            linked_lexemes: list[dict[str, Any]] = []
+            seen_lex_simp: set[str] = set()
+            for r in lex_rows:
+                simp = r["simplified"]
+                if simp in seen_lex_simp:
+                    continue
+                seen_lex_simp.add(simp)
+                senses = json.loads(r["senses_json"]) if r["senses_json"] else []
+                core = [s["gloss"] for s in senses if s.get("tier") == "core" and s.get("gloss")]
+                glosses = core[:2] or [s["gloss"] for s in senses if s.get("gloss")][:2]
+                if not glosses:
+                    glosses = json.loads(r["definitions_json"])[:2]
+                linked_lexemes.append(
+                    {
+                        "concept_key": r["concept_key"],
+                        "simplified": simp,
+                        "pinyin_marked": r["pinyin_marked"],
+                        "definitions": glosses,
+                        "status": r["status"] or "unseen",
+                    }
+                )
+                if len(linked_lexemes) >= 20:
+                    break
+            detail["linked_lexemes"] = linked_lexemes
 
             # Contrasting grammar patterns
             con_rows = conn.execute(

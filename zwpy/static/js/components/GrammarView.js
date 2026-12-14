@@ -29,9 +29,13 @@ const STAGE_LABELS = {
   7: "Stage 7 · Literary & C2",
 };
 
+const TRAILING_PUNCT_RE = /^[。！？，、；：）》”’…,.!?;:)\]]$/;
+const LEADING_PUNCT_RE = /^[（《“‘(\[]$/;
+
 /**
  * Renders a Chinese sentence where every Hanzi character triggers full-sentence
- * tap lookup, optionally highlighting a target grammar substring.
+ * tap lookup, optionally highlighting a target grammar substring, and binding
+ * CJK punctuation to adjacent characters so periods/commas never wrap alone.
  */
 function HighlightedChineseSentence({ text, highlight = "", className = "" }) {
   if (!text) return null;
@@ -46,37 +50,56 @@ function HighlightedChineseSentence({ text, highlight = "", className = "" }) {
     }
   }
 
-  // Track UTF-16 code unit offset for openTapLookup compatibility
-  const nodes = [];
+  const tokens = [];
   let offset = 0;
-  for (let i = 0; i < chars.length; i++) {
-    const ch = chars[i];
+  for (const ch of chars) {
     const chOffset = offset;
     offset += ch.length;
-    const isHan = /[\u4e00-\u9fff\u3400-\u4dbf]/.test(ch);
-    const inHl = hlStart >= 0 && chOffset >= hlStart && chOffset < hlEnd;
-    const cls = `${isHan ? "tappable-char" : ""} ${inHl ? "gram-hl-char" : ""}`.trim();
-    if (!isHan) {
-      nodes.push(html`<span key=${i} class=${cls}>${ch}</span>`);
-    } else {
-      nodes.push(
-        html`
-          <span
-            key=${i}
-            class=${cls}
-            title="Inspect ${ch}"
-            onClick=${(e) => {
-              e.stopPropagation();
-              openTapLookup(text, chOffset);
-            }}
-          >
-            ${ch}
-          </span>
-        `
-      );
-    }
+    tokens.push({
+      ch,
+      offset: chOffset,
+      isHan: /[\u4e00-\u9fff\u3400-\u4dbf]/.test(ch),
+      inHl: hlStart >= 0 && chOffset >= hlStart && chOffset < hlEnd,
+    });
   }
-  return html`<span class=${className}>${nodes}</span>`;
+
+  const groups = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const grp = [];
+    while (i < tokens.length && LEADING_PUNCT_RE.test(tokens[i].ch)) {
+      grp.push(tokens[i++]);
+    }
+    if (i < tokens.length) {
+      grp.push(tokens[i++]);
+    }
+    while (i < tokens.length && TRAILING_PUNCT_RE.test(tokens[i].ch)) {
+      grp.push(tokens[i++]);
+    }
+    groups.push(grp);
+  }
+
+  const renderTok = (t, key) => {
+    const cls = `${t.isHan ? "tappable-char" : ""} ${t.inHl ? "gram-hl-char" : ""}`.trim();
+    if (!t.isHan) {
+      return html`<span key=${key} class=${cls}>${t.ch}</span>`;
+    }
+    return html`<span
+      key=${key}
+      class=${cls}
+      title="Inspect ${t.ch}"
+      onClick=${(e) => {
+        e.stopPropagation();
+        openTapLookup(text, t.offset);
+      }}
+    >${t.ch}</span>`;
+  };
+
+  return html`<span class=${className}>${groups.map((grp, gIdx) =>
+    grp.length === 1
+      ? renderTok(grp[0], gIdx)
+      : html`<span key=${gIdx} class="cjk-cluster">${grp.map((t, k) => renderTok(t, k))}</span>`
+  )}</span>`;
 }
 
 /** Render inline **bold**, `code` (clickable Chinese), and *italic* safely. */
@@ -128,7 +151,7 @@ function MarkdownLesson({ text }) {
   `;
 }
 
-function GrammarActionBar({ conceptKey, title, state, onPractice = null, hasExamples = false }) {
+function GrammarActionBar({ conceptKey, title, state, hasExamples = false }) {
   const status = state?.status || "unseen";
   const isRetired = status === "retired";
   const isInSrs =
@@ -193,12 +216,6 @@ function GrammarActionBar({ conceptKey, title, state, onPractice = null, hasExam
 
   return html`
     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-      ${onPractice && hasExamples &&
-      html`
-        <button class="btn btn-sm btn-primary" onClick=${onPractice}>
-          ▶ Practice Sentences
-        </button>
-      `}
       ${isRetired
         ? html`
             <button class="btn btn-sm" onClick=${unretire}>
@@ -227,135 +244,9 @@ function GrammarActionBar({ conceptKey, title, state, onPractice = null, hasExam
 }
 
 /**
- * Single-pattern non-SRS sentence drill launched from a Reference lesson.
- */
-function FreeSentenceDrill({ detail, audioFirst, onToggleAudioFirst, onExit }) {
-  const examples = detail?.examples || [];
-  const [idx, setIdx] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [peekText, setPeekText] = useState(false);
-  const ex = examples[idx] || null;
-
-  useEffect(() => {
-    prefetchAudioUrls(examples.map((e) => e.audio_url));
-  }, [detail?.concept_key]);
-
-  useEffect(() => {
-    setRevealed(false);
-    setPeekText(false);
-    if (ex?.audio_url) {
-      playAudio(ex.audio_url, { silent: true });
-    }
-  }, [idx, detail?.concept_key]);
-
-  function nextSentence() {
-    setIdx((i) => (i + 1) % examples.length);
-  }
-  function prevSentence() {
-    setIdx((i) => (i - 1 + examples.length) % examples.length);
-  }
-
-  if (!ex) {
-    return html`
-      <div class="panel">
-        <p>No spoken sentences authored yet for this pattern.</p>
-        <button class="btn btn-sm" onClick=${onExit}>← Back to Reference</button>
-      </div>
-    `;
-  }
-
-  const showHanzi = !audioFirst || revealed || peekText;
-
-  return html`
-    <div class="study-card">
-      <div class="card-meta">
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <span class="pill queued">Free Practice · ${idx + 1} / ${examples.length}</span>
-          <span class="pill">${detail.grammar.title}</span>
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button
-            class=${`btn btn-sm ${audioFirst ? "btn-primary" : ""}`}
-            onClick=${onToggleAudioFirst}
-            title="Hide Hanzi until tapped for listening-first comprehension"
-          >
-            ${audioFirst ? "🎧 Audio First" : "🔊 Audio + Text"}
-          </button>
-          <button class="btn btn-sm" onClick=${onExit}>← Lesson</button>
-        </div>
-      </div>
-
-      <div class="gram-sentence-stage">
-        <button
-          class="btn btn-sm"
-          onClick=${() => ex.audio_url && playAudio(ex.audio_url)}
-          style="margin-bottom:14px;"
-        >
-          ▶ Play Sentence
-        </button>
-
-        ${showHanzi
-          ? html`
-              <div class="gram-sentence-hanzi">
-                <${HighlightedChineseSentence}
-                  text=${ex.raw_text}
-                  highlight=${revealed ? ex.highlight : ""}
-                />
-              </div>
-            `
-          : html`
-              <div class="gram-audio-mask">
-                <div style="font-size:14px; color:var(--ink-muted); margin-bottom:10px;">
-                  Listen and understand the sentence first
-                </div>
-                <button class="btn btn-sm" onClick=${() => setPeekText(true)}>
-                  Show Hanzi
-                </button>
-              </div>
-            `}
-
-        <div class="hint-text" style="margin-top:8px;">
-          Tap any character to inspect its word & character breakdown
-        </div>
-      </div>
-
-      ${!revealed
-        ? html`
-            <div style="text-align:center;">
-              <button class="btn btn-primary" style="min-width:210px;" onClick=${() => setRevealed(true)}>
-                Reveal Meaning & Pattern
-              </button>
-            </div>
-          `
-        : html`
-            <div class="reveal-box">
-              <div class="gram-pinyin">${ex.pinyin}</div>
-              <div class="gram-en">${ex.en_translation}</div>
-              <div class="gram-pattern-box">
-                <div style="font-size:12px; color:var(--ink-muted); font-weight:600;">
-                  ${detail.grammar.title} · Stage ${detail.grammar.stage}
-                </div>
-                <div class="gram-pattern-formula">
-                  <${ChineseText} text=${detail.grammar.pattern} />
-                </div>
-                ${ex.note && html`<div style="font-size:13.5px; margin-top:6px;">${ex.note}</div>`}
-              </div>
-              <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px;">
-                <button class="btn btn-sm" onClick=${prevSentence}>← Prev</button>
-                <button class="btn btn-primary btn-sm" onClick=${nextSentence}>
-                  Next Sentence →
-                </button>
-              </div>
-            </div>
-          `}
-    </div>
-  `;
-}
-
-/**
  * Full-width Grammar Reference Lesson view (sits in main pane while Dictionary stays on right).
  */
-function GrammarLessonDetail({ conceptKey, onBack, onOpenConcept, onStartFreePractice }) {
+function GrammarLessonDetail({ conceptKey, onBack, onOpenConcept }) {
   const [detail, setDetail] = useState(/** @type {any} */ (null));
   const [loading, setLoading] = useState(true);
   const [noteDraft, setNoteDraft] = useState("");
@@ -438,7 +329,6 @@ function GrammarLessonDetail({ conceptKey, onBack, onOpenConcept, onStartFreePra
         title=${g.title}
         state=${liveState}
         hasExamples=${examples.length > 0}
-        onPractice=${() => onStartFreePractice(detail)}
       />
 
       ${g.explanation_md
@@ -620,7 +510,6 @@ export function GrammarView() {
   const [showHint, setShowHint] = useState(false);
   const [showLessonDrawer, setShowLessonDrawer] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
-  const [freeDrillDetail, setFreeDrillDetail] = useState(/** @type {any} */ (null));
 
   // Reference browser state
   const [refItems, setRefItems] = useState(/** @type {any[]} */ ([]));
@@ -683,10 +572,10 @@ export function GrammarView() {
     setShowHint(false);
     setShowLessonDrawer(false);
     setShowMoreActions(false);
-    if (mode === "practice" && !freeDrillDetail && card?.audio_url) {
+    if (mode === "practice" && card?.audio_url) {
       playAudio(card.audio_url, { silent: true });
     }
-  }, [card?.concept_key, activeEntry?.source, mode, freeDrillDetail]);
+  }, [card?.concept_key, activeEntry?.source, mode]);
 
   // Load Reference index when viewing Reference list
   useEffect(() => {
@@ -725,7 +614,7 @@ export function GrammarView() {
 
   // Desktop keyboard shortcuts in Practice SRS mode
   useEffect(() => {
-    if (mode !== "practice" || freeDrillDetail) return;
+    if (mode !== "practice") return;
     function onKeyDown(e) {
       const tag = e.target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -765,7 +654,7 @@ export function GrammarView() {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mode, freeDrillDetail, card, revealed, canSkip, showFamiliarButton, undoStack, gradeCard, skipCard]);
+  }, [mode, card, revealed, canSkip, showFamiliarButton, undoStack, gradeCard, skipCard]);
 
   const liveState = card ? getLiveState(card.concept_key, "grammar", card.state) : null;
   const previews = card?.button_previews || null;
@@ -784,7 +673,6 @@ export function GrammarView() {
             <button
               class=${`seg-btn ${mode === "practice" ? "active" : ""}`}
               onClick=${() => {
-                setFreeDrillDetail(null);
                 grammarViewMode.value = "practice";
               }}
             >
@@ -793,7 +681,6 @@ export function GrammarView() {
             <button
               class=${`seg-btn ${mode === "reference" ? "active" : ""}`}
               onClick=${() => {
-                setFreeDrillDetail(null);
                 grammarViewMode.value = "reference";
               }}
             >
@@ -801,7 +688,7 @@ export function GrammarView() {
             </button>
           </div>
 
-          ${mode === "practice" && !freeDrillDetail && stageFilter &&
+          ${mode === "practice" && stageFilter &&
           html`
             <span class="pill queued">
               Stage ${stageFilter}
@@ -820,7 +707,7 @@ export function GrammarView() {
           `}
         </div>
 
-        ${mode === "practice" && !freeDrillDetail && !loading &&
+        ${mode === "practice" && !loading &&
         html`
           <div class="stat-pills">
             <button
@@ -830,92 +717,86 @@ export function GrammarView() {
             >
               ${audioFirst ? "🎧 Audio First" : "🔊 Audio + Text"}
             </button>
-            <span class="pill">Due: ${dueRemaining + learningRemaining}</span>
-            <span class="pill">New: ${newRemaining}</span>
-            <span class="pill known">Today: ${completedToday}</span>
-            ${undoStack.length > 0 &&
-            html`
-              <button class="btn btn-sm" onClick=${handleUndo} title="Undo last review (Z)">
-                ↶ Undo
-              </button>
-            `}
+            <span class="pill">Due: ${dueRemaining}</span>
+            ${learningRemaining > 0 &&
+            html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
+            <span class="pill queued">New: ${newRemaining}</span>
+            <span class="pill">Today: ${completedToday}</span>
           </div>
         `}
       </div>
 
-      ${mode === "practice" && freeDrillDetail &&
-      html`
-        <${FreeSentenceDrill}
-          detail=${freeDrillDetail}
-          audioFirst=${audioFirst}
-          onToggleAudioFirst=${() => setAudioFirst((v) => !v)}
-          onExit=${() => {
-            const key = freeDrillDetail.concept_key;
-            setFreeDrillDetail(null);
-            grammarFocusKey.value = key;
-            grammarViewMode.value = "reference";
-          }}
-        />
-      `}
-
-      ${mode === "practice" && !freeDrillDetail &&
+      ${mode === "practice" &&
       (loading
-        ? html`<div class="panel">Loading grammar session...</div>`
+        ? html`<div class="panel flashcard" style="align-items:center; justify-content:center;">Loading grammar session...</div>`
         : !card
           ? learningQueue.length > 0
             ? html`
-                <div class="panel" style="text-align:center; padding:38px 20px;">
-                  <div style="font-size:32px; margin-bottom:8px;">⏳</div>
-                  <h2 style="margin:0 0 8px;">Learning pattern coming up</h2>
-                  <p style="color:var(--ink-muted); margin:0 0 16px;">
-                    ${learningQueue.length} learning pattern${learningQueue.length === 1 ? "" : "s"} due in
-                    <strong>${formatCountdown(nextLearningWaitMs)}</strong>.
+                <div class="panel flashcard" style="align-items:center; justify-content:center; text-align:center; gap:14px;">
+                  <div style="font-size:30px;">⏱</div>
+                  <h2 style="margin:0;">
+                    ${learningQueue.length} Learning Pattern${learningQueue.length === 1 ? "" : "s"} Waiting
+                  </h2>
+                  <p style="margin:0; color:var(--ink-muted); max-width:420px;">
+                    Next intra-day step ready in <strong>${formatCountdown(nextLearningWaitMs)}</strong>.
+                    It will appear automatically, or you can review it right now.
                   </p>
-                  <button class="btn btn-primary" onClick=${reviewNextLearningEarly}>
-                    Review Next Now
-                  </button>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                    <button class="btn btn-primary" onClick=${reviewNextLearningEarly}>
+                      Review Next Now
+                    </button>
+                    ${undoStack.length > 0 &&
+                    html`<button class="btn" onClick=${handleUndo}>Undo Last <span class="kbd">Z</span></button>`}
+                  </div>
                 </div>
               `
             : html`
-                <div class="panel" style="text-align:center; padding:38px 20px;">
-                  <div style="font-size:32px; margin-bottom:8px;">🎉</div>
-                  <h2 style="margin:0 0 8px;">All caught up on Grammar for today!</h2>
-                  <p style="color:var(--ink-muted); margin:0 0 16px;">
-                    Completed ${completedToday} grammar pattern${completedToday === 1 ? "" : "s"} today. Browse the Reference Guide to read ahead or queue specific patterns.
+                <div class="panel flashcard" style="align-items:center; justify-content:center; text-align:center; gap:14px;">
+                  <div style="font-size:32px;">✓</div>
+                  <h2 style="margin:0;">All Done for Today</h2>
+                  <p style="margin:0; color:var(--ink-muted); max-width:420px;">
+                    You've completed all due reviews and today's new grammar patterns (${completedToday} finished today).
                   </p>
-                  <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                  <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                     <button
                       class="btn btn-primary"
                       onClick=${() => (grammarViewMode.value = "reference")}
                     >
                       Browse Reference Guide
                     </button>
+                    ${undoStack.length > 0 &&
+                    html`<button class="btn" onClick=${handleUndo}>Undo Last <span class="kbd">Z</span></button>`}
                   </div>
                 </div>
               `
           : html`
-              <div class="study-card">
+              <div class="panel flashcard">
                 <div class="card-meta">
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <${StatusPill} state=${liveState} />
+                    ${activeEntry?.source === "learning" &&
+                    html`<span class="pill learning">Learning Step</span>`}
+                    ${card.state?.prior_familiarity &&
+                    html`<span class="pill refresh">Prior Knowledge · Fast-Track</span>`}
+                    ${card.state?.suggest_retire &&
+                    html`<span class="pill retired">Mature — Ready to Retire</span>`}
                     <span class="pill">Stage ${card.stage}</span>
-                    <span class="pill">${card.category}</span>
-                    ${sentence && sentence.total_word_count > 0 &&
-                    html`
-                      <span class="pill" title="Vocabulary you already know in this sentence">
-                        i+1: ${sentence.known_word_count}/${sentence.total_word_count}
-                      </span>
-                    `}
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
+                    ${undoStack.length > 0 &&
+                    html`
+                      <button class="btn btn-sm" onClick=${handleUndo} title="Undo last review (Z)">
+                        ↺ Undo <span class="kbd">Z</span>
+                      </button>
+                    `}
                     ${canSkip &&
                     html`
                       <button
                         class="btn btn-sm"
                         onClick=${skipCard}
-                        title="Skip for now — moves to back of due queue (S)"
+                        title="Skip for now — move to end of due queue (S)"
                       >
-                        Skip →
+                        Skip → <span class="kbd">S</span>
                       </button>
                     `}
                     ${card.audio_url &&
@@ -925,7 +806,7 @@ export function GrammarView() {
                         onClick=${() => playAudio(card.audio_url)}
                         title="Replay sentence audio (R)"
                       >
-                        ▶ Audio
+                        ▶ Audio <span class="kbd">R</span>
                       </button>
                     `}
                   </div>
@@ -967,165 +848,189 @@ export function GrammarView() {
                     </div>
                   `}
 
-                  <div class="hint-text" style="margin-top:8px;">
+                  <div style="font-size:12px; color:var(--ink-muted); margin-top:8px;">
                     Read & listen, then check your comprehension · Tap any character for Dictionary
                   </div>
-                </div>
 
-                ${!revealed
-                  ? html`
-                      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-                        <button
-                          class="btn btn-primary"
-                          style="min-width:210px;"
-                          onClick=${() => setRevealed(true)}
-                        >
-                          Reveal Meaning <span class="kbd" style="margin-left:6px; background:#ffffff33; color:#fff; border:none;">Space</span>
-                        </button>
-                        <button
-                          class="btn btn-sm"
-                          onClick=${() => setShowHint((v) => !v)}
-                          title="Show target grammar pattern hint (H)"
-                        >
-                          ${showHint ? "Hide Hint" : "Pattern Hint"}
-                        </button>
-                      </div>
-                    `
-                  : html`
-                      <div class="reveal-box">
-                        <div class="gram-pinyin">${sentence?.pinyin || ""}</div>
-                        <div class="gram-en">${sentence?.en_translation || ""}</div>
+                  ${revealed &&
+                  html`
+                    <div style="margin-top:14px; text-align:left;">
+                      <div class="gram-pinyin" style="text-align:center;">${sentence?.pinyin || ""}</div>
+                      <div class="gram-en" style="text-align:center;">${sentence?.en_translation || ""}</div>
 
-                        <div class="gram-pattern-box">
-                          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
-                            <div>
-                              <div style="font-weight:700; font-size:14.5px;">${card.title}</div>
-                              <div class="gram-pattern-formula">
-                                <${ChineseText} text=${card.pattern} />
-                              </div>
+                      <div class="gram-pattern-box" style="margin-bottom:0;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                          <div>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                              <span style="font-weight:700; font-size:14.5px;">${card.title}</span>
+                              <span class="pill" style="font-size:11px;">${card.category}</span>
+                              ${sentence && sentence.total_word_count > 0 &&
+                              html`
+                                <span
+                                  class="pill"
+                                  style="font-size:11px;"
+                                  title="Known reading words out of total segmented words in this sentence"
+                                >
+                                  Known Words: ${sentence.known_word_count}/${sentence.total_word_count}
+                                </span>
+                              `}
                             </div>
-                            <button
-                              class="btn btn-sm"
-                              onClick=${() => {
-                                grammarFocusKey.value = card.concept_key;
-                                grammarViewMode.value = "reference";
-                              }}
-                            >
-                              Full Lesson ↗
-                            </button>
-                          </div>
-                          ${sentence?.note &&
-                          html`<div style="font-size:13.5px; margin-top:8px; color:var(--ink);">${sentence.note}</div>`}
-
-                          ${(sentence?.secondary_grammar || []).length > 0 &&
-                          html`
-                            <div class="gram-tag-row" style="margin-top:8px;">
-                              <span style="font-size:11.5px; color:var(--ink-muted);">Also uses:</span>
-                              ${sentence.secondary_grammar.map(
-                                (sg) => html`
-                                  <button
-                                    key=${sg.concept_key}
-                                    class="gram-chip-btn"
-                                    onClick=${() => {
-                                      grammarFocusKey.value = sg.concept_key;
-                                      grammarViewMode.value = "reference";
-                                    }}
-                                  >
-                                    ${sg.title}
-                                  </button>
-                                `
-                              )}
+                            <div class="gram-pattern-formula">
+                              <${ChineseText} text=${card.pattern} />
                             </div>
-                          `}
-
-                          <div style="margin-top:8px;">
-                            <button
-                              class="btn btn-sm btn-ghost"
-                              style="padding-left:0;"
-                              onClick=${() => setShowLessonDrawer((v) => !v)}
-                            >
-                              ${showLessonDrawer ? "▾ Hide mini-lesson & pitfalls" : "▸ Show mini-lesson & pitfalls"}
-                            </button>
-                            ${showLessonDrawer &&
-                            html`
-                              <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">
-                                <${MarkdownLesson} text=${card.explanation_md} />
-                                ${(card.pitfalls || []).length > 0 &&
-                                html`
-                                  <div class="gram-pitfalls" style="margin-top:8px;">
-                                    <div style="font-size:12px; font-weight:700; color:var(--amber); margin-bottom:4px;">
-                                      Watch out
-                                    </div>
-                                    <ul>
-                                      ${card.pitfalls.map((p, i) => html`<li key=${i}>${renderInlineMd(p)}</li>`)}
-                                    </ul>
-                                  </div>
-                                `}
-                              </div>
-                            `}
                           </div>
-                        </div>
-
-                        <div class="grade-row">
-                          <button class="grade-btn again" onClick=${() => gradeCard("again")}>
-                            <span class="grade-label">Again <span class="kbd">1</span></span>
-                            <span class="grade-sub">${previews?.again?.label || "Soon"}</span>
-                          </button>
-                          <button class="grade-btn hard" onClick=${() => gradeCard("hard")}>
-                            <span class="grade-label">Hard <span class="kbd">2</span></span>
-                            <span class="grade-sub">${previews?.hard?.label || "Shorter"}</span>
-                          </button>
-                          <button class="grade-btn good" onClick=${() => gradeCard("good")}>
-                            <span class="grade-label">Good <span class="kbd">3</span></span>
-                            <span class="grade-sub">${previews?.good?.label || "Normal"}</span>
-                          </button>
-                          <button class="grade-btn easy" onClick=${() => gradeCard("easy")}>
-                            <span class="grade-label">
-                              ${isEarlyGraduate ? "Graduate" : "Easy"} <span class="kbd">4</span>
-                            </span>
-                            <span class="grade-sub">${previews?.easy?.label || "Longer"}</span>
+                          <button
+                            class="btn btn-sm"
+                            onClick=${() => {
+                              grammarFocusKey.value = card.concept_key;
+                              grammarViewMode.value = "reference";
+                            }}
+                          >
+                            Full Lesson ↗
                           </button>
                         </div>
+                        ${sentence?.note &&
+                        html`<div style="font-size:13.5px; margin-top:8px; color:var(--ink);">${sentence.note}</div>`}
 
-                        ${liveState?.suggest_retire &&
+                        ${(sentence?.secondary_grammar || []).length > 0 &&
                         html`
-                          <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--green-soft); display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <span style="font-size:13px; color:var(--green);">
-                              Solid mastery (stability ≥ 60d). Ready to retire from active Grammar SRS?
-                            </span>
-                            <button class="btn btn-sm btn-retire" onClick=${() => gradeCard("retired")}>
-                              ✓ Retire
-                            </button>
+                          <div class="gram-tag-row" style="margin-top:8px;">
+                            <span style="font-size:11.5px; color:var(--ink-muted);">Also uses:</span>
+                            ${sentence.secondary_grammar.map(
+                              (sg) => html`
+                                <button
+                                  key=${sg.concept_key}
+                                  class="gram-chip-btn"
+                                  onClick=${() => {
+                                    grammarFocusKey.value = sg.concept_key;
+                                    grammarViewMode.value = "reference";
+                                  }}
+                                >
+                                  ${sg.title}
+                                </button>
+                              `
+                            )}
                           </div>
                         `}
 
-                        <div class="secondary-actions">
-                          <div class="secondary-actions-left">
-                            <button
-                              class="btn btn-sm"
-                              onClick=${() => setShowMoreActions((v) => !v)}
-                            >
-                              ${showMoreActions ? "Hide Actions ▴" : "More Actions ▾"}
-                            </button>
-                          </div>
+                        <div style="margin-top:8px;">
+                          <button
+                            class="btn btn-sm btn-ghost"
+                            style="padding-left:0;"
+                            onClick=${() => setShowLessonDrawer((v) => !v)}
+                          >
+                            ${showLessonDrawer ? "▾ Hide mini-lesson & pitfalls" : "▸ Show mini-lesson & pitfalls"}
+                          </button>
+                          ${showLessonDrawer &&
+                          html`
+                            <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">
+                              <${MarkdownLesson} text=${card.explanation_md} />
+                              ${(card.pitfalls || []).length > 0 &&
+                              html`
+                                <div class="gram-pitfalls" style="margin-top:8px;">
+                                  <div style="font-size:12px; font-weight:700; color:var(--amber); margin-bottom:4px;">
+                                    Watch out
+                                  </div>
+                                  <ul>
+                                    ${card.pitfalls.map((p, i) => html`<li key=${i}>${renderInlineMd(p)}</li>`)}
+                                  </ul>
+                                </div>
+                              `}
+                            </div>
+                          `}
+                        </div>
+                      </div>
+                    </div>
+                  `}
+                </div>
+
+                <div class="card-actions">
+                  ${!revealed
+                    ? html`
+                        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                          <button
+                            class="btn btn-primary btn-lg"
+                            onClick=${() => setRevealed(true)}
+                          >
+                            Show Answer <span class="kbd" style="color:#fff;">Space</span>
+                          </button>
+                          <button
+                            class="btn btn-sm"
+                            onClick=${() => setShowHint((v) => !v)}
+                            title="Show target grammar pattern hint (H)"
+                          >
+                            ${showHint ? "Hide Hint" : "Pattern Hint"}
+                          </button>
+                        </div>
+                      `
+                    : html`
+                        <div class="grade-row">
+                          <button class="btn btn-grade btn-again" onClick=${() => gradeCard("again")}>
+                            <span class="grade-label">Again <span class="kbd">1</span></span>
+                            ${previews?.again?.label &&
+                            html`<span class="grade-ivl">${previews.again.label}</span>`}
+                          </button>
+                          <button class="btn btn-grade btn-hard" onClick=${() => gradeCard("hard")}>
+                            <span class="grade-label">Hard <span class="kbd">2</span></span>
+                            ${previews?.hard?.label &&
+                            html`<span class="grade-ivl">${previews.hard.label}</span>`}
+                          </button>
+                          <button class="btn btn-grade btn-good" onClick=${() => gradeCard("good")}>
+                            <span class="grade-label">Good <span class="kbd">3</span></span>
+                            ${previews?.good?.label &&
+                            html`<span class="grade-ivl">${previews.good.label}</span>`}
+                          </button>
+                          <button
+                            class="btn btn-grade btn-easy"
+                            onClick=${() => gradeCard("easy")}
+                            title=${isEarlyGraduate
+                              ? "Easy — skip remaining learning steps and graduate to Review (4)"
+                              : "Easy (4)"}
+                          >
+                            <span class="grade-label">
+                              ${isEarlyGraduate ? "Graduate" : "Easy"} <span class="kbd">4</span>
+                            </span>
+                            ${previews?.easy?.label &&
+                            html`<span class="grade-ivl">${previews.easy.label}</span>`}
+                          </button>
+                        </div>
+
+                        <div style="display:flex; justify-content:center;">
+                          <button
+                            class="btn btn-sm btn-ghost"
+                            onClick=${() => setShowMoreActions((v) => !v)}
+                            aria-expanded=${showMoreActions}
+                          >
+                            ${showMoreActions ? "Less ▴" : "More ▾"}
+                          </button>
                         </div>
 
                         ${showMoreActions &&
                         html`
-                          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); display:flex; gap:8px; flex-wrap:wrap;">
-                            ${showFamiliarButton &&
-                            html`
-                              <button class="btn btn-sm btn-familiar" onClick=${() => gradeCard("familiar")}>
-                                ≈ Familiar (21d) <span class="kbd">F</span>
+                          <div class="utility-row">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                              ${showFamiliarButton &&
+                              html`
+                                <button
+                                  class="btn btn-sm btn-familiar"
+                                  onClick=${() => gradeCard("familiar")}
+                                  title="Rusty / familiar — move to gentle review cadence (F)"
+                                >
+                                  ≈ Familiar${previews?.familiar?.label ? ` (${previews.familiar.label})` : ""} <span class="kbd">F</span>
+                                </button>
+                              `}
+                              <button
+                                class="btn btn-sm btn-retire"
+                                onClick=${() => gradeCard("retired")}
+                                title="Mark solid & retire from active SRS (K)"
+                              >
+                                ✓ Solid → Retire <span class="kbd">K</span>
                               </button>
-                            `}
-                            <button class="btn btn-sm btn-retire" onClick=${() => gradeCard("retired")}>
-                              ✓ Retire (Known) <span class="kbd">K</span>
-                            </button>
+                            </div>
                           </div>
                         `}
-                      </div>
-                    `}
+                      `}
+                </div>
               </div>
             `)}
 
@@ -1136,10 +1041,6 @@ export function GrammarView() {
               conceptKey=${focusedKey}
               onBack=${() => (grammarFocusKey.value = null)}
               onOpenConcept=${(ck) => (grammarFocusKey.value = ck)}
-              onStartFreePractice=${(detail) => {
-                setFreeDrillDetail(detail);
-                grammarViewMode.value = "practice";
-              }}
             />
           `
         : html`

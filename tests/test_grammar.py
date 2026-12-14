@@ -96,6 +96,17 @@ def test_grammar_detail_and_bidirectional_dictionary_links(client):
     contrast_keys = {ct["concept_key"] for ct in g["contrasts"]}
     assert "gram:meiyou-comparison" in contrast_keys
 
+    # Linked grammatical words must be deduplicated per written word (no variant/rare duplicates)
+    shi_res = tc.get("/api/v1/concepts/gram:shi-copula")
+    assert shi_res.status_code == 200
+    shi_lex = shi_res.json()["linked_lexemes"]
+    shi_simps = [lx["simplified"] for lx in shi_lex]
+    assert len(shi_simps) == len(set(shi_simps))
+    assert shi_simps.count("是") == 1
+    assert shi_simps.count("不是") == 1
+    for lx in shi_lex:
+        assert not any("variant of" in d.lower() for d in lx["definitions"])
+
     # 2. Dictionary Lexeme & Unified Headword -> Related Grammar
     bi_key = lex_surfaces["比"]
     lex_res = tc.get(f"/api/v1/concepts/{bi_key}")
@@ -225,3 +236,47 @@ def test_grammar_track_and_frontend_assets(client):
     js_res = tc.get("/static/js/components/GrammarView.js")
     assert js_res.status_code == 200
     assert "GrammarView" in js_res.text
+
+
+def test_ref_lexicon_segmentation(client):
+    """ref.db-backed tokenizer decomposes transparent phrases into tracked words."""
+    _, tmp_path = client
+    from zwpy.db import open_user_db
+    from zwpy.engine.segment import TOKENIZER_VERSION, get_tokenizer, segment_text
+
+    conn = open_user_db(tmp_path / "user.db")
+    try:
+        tok_engine = get_tokenizer(conn, db_tag="test-ref-seg")
+
+        def words(txt: str) -> list[str]:
+            return [
+                t["surface"]
+                for t in segment_text(txt, tokenizer=tok_engine)
+                if t["token_type"] == "word"
+            ]
+
+        assert words("我明天在家做饭。") == ["我", "明天", "在", "家", "做饭"]
+        assert words("我买了两本中文书和三支笔。") == ["我", "买", "了", "两", "本", "中文", "书", "和", "三", "支", "笔"]
+        assert words("时间不早了，我们回家吧。") == ["时间", "不", "早", "了", "我们", "回家", "吧"]
+
+        # Verify ref_text_tokens in ref.db were built with the v2 ref-lexicon tokenizer
+        row = conn.execute(
+            "SELECT tokenizer_version FROM ref.ref_texts WHERE id = 'ref:gram:svo-word-order:01'"
+        ).fetchone()
+        assert row is not None
+        assert row["tokenizer_version"] == TOKENIZER_VERSION
+
+        svo_toks = [
+            (r["surface"], r["concept_key"])
+            for r in conn.execute(
+                """
+                SELECT surface, concept_key FROM ref.ref_text_tokens
+                WHERE text_id = 'ref:gram:svo-word-order:01' AND token_type = 'word'
+                ORDER BY token_idx
+                """
+            ).fetchall()
+        ]
+        assert [s for s, _ in svo_toks] == ["我", "明天", "在", "家", "做饭"]
+        assert all(ck is not None for _, ck in svo_toks)
+    finally:
+        conn.close()

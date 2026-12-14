@@ -50,7 +50,7 @@ from zwpy.config import (
     get_ref_db_path,
     get_ref_manifest_path,
 )
-from zwpy.engine.segment import segment_text
+from zwpy.engine.segment import TOKENIZER_VERSION, build_ref_tokenizer, segment_text
 from zwpy.etl.frequency import load_subtlex_ch
 from zwpy.etl.grammar_loader import load_grammar_bundle
 from zwpy.etl.kaikki import (
@@ -1501,8 +1501,8 @@ def build_ref_db(
             lex_rows_batch = []
             fts_rows_batch = []
             word_char_batch = []
-            ref_texts_batch = []
-            ref_tokens_batch = []
+            dict_ref_texts_batch = []
+            dict_ref_tokens_batch = []
             example_seq = 0
 
             for k, lx in lexemes.items():
@@ -1583,7 +1583,7 @@ def build_ref_db(
                         sid = str(s.get("id", example_seq))
                         ex_hash = hashlib.sha1(f"{k}:{sid}:{ex['zh']}".encode("utf-8")).hexdigest()[:12]
                         tid = f"ref:ex:{ex_hash}"
-                        ref_texts_batch.append(
+                        dict_ref_texts_batch.append(
                             (
                                 tid,
                                 "ref:dict_examples",
@@ -1591,7 +1591,7 @@ def build_ref_db(
                                 k,
                                 ex["zh"],
                                 ex.get("en", ""),
-                                "v1",
+                                TOKENIZER_VERSION,
                             )
                         )
 
@@ -1653,47 +1653,6 @@ def build_ref_db(
                 """,
                 word_char_batch,
             )
-
-            if ref_texts_batch:
-                conn.execute(
-                    "INSERT INTO ref_media_sources (id, kind, title, meta_json) VALUES (?, ?, ?, ?)",
-                    (
-                        "ref:dict_examples",
-                        "dictionary_examples",
-                        "Dictionary Sense Examples",
-                        "{}",
-                    ),
-                )
-                conn.executemany(
-                    """
-                    INSERT OR IGNORE INTO ref_texts
-                        (id, media_id, seq_index, target_concept_key, raw_text, en_translation, tokenizer_version)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    ref_texts_batch,
-                )
-                for tid, _mid, _seq, _ck, raw_text, _en, _tv in ref_texts_batch:
-                    for t_idx, tok in enumerate(segment_text(raw_text)):
-                        ref_tokens_batch.append(
-                            (
-                                tid,
-                                t_idx,
-                                tok["start"],
-                                tok["end"],
-                                tok["surface"],
-                                tok["token_type"],
-                                tok["pinyin"],
-                                None,
-                            )
-                        )
-                conn.executemany(
-                    """
-                    INSERT OR IGNORE INTO ref_text_tokens
-                        (text_id, token_idx, start_idx, end_idx, surface, token_type, pinyin, concept_key)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    ref_tokens_batch,
-                )
 
             # Grammar points + concepts + FTS
             gram_concepts_batch = []
@@ -1764,6 +1723,64 @@ def build_ref_db(
                 gram_fts_batch,
             )
 
+            # Curriculum items (deduplicated by PK via INSERT OR IGNORE)
+            # Inserted before text segmentation so build_ref_tokenizer can use HSK stages.
+            conn.executemany(
+                """
+                INSERT OR IGNORE INTO curriculum_items
+                    (track_id, stage, order_index, concept_key, target_skill, prereq_keys_json)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                curriculum_items,
+            )
+
+            ref_tokenizer = build_ref_tokenizer(conn, schema_prefix="")
+
+            if dict_ref_texts_batch:
+                conn.execute(
+                    "INSERT INTO ref_media_sources (id, kind, title, meta_json) VALUES (?, ?, ?, ?)",
+                    (
+                        "ref:dict_examples",
+                        "dictionary_examples",
+                        "Dictionary Sense Examples",
+                        json.dumps({"tokenizer_version": TOKENIZER_VERSION}),
+                    ),
+                )
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO ref_texts
+                        (id, media_id, seq_index, target_concept_key, raw_text, en_translation, tokenizer_version)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    dict_ref_texts_batch,
+                )
+                for tid, _mid, _seq, _ck, raw_text, _en, _tv in dict_ref_texts_batch:
+                    for t_idx, tok in enumerate(segment_text(raw_text, tokenizer=ref_tokenizer)):
+                        tok_ckey = None
+                        if tok["token_type"] == "word":
+                            resolved = _resolve_lexemes_for_surface(tok["surface"], max_hits=1)
+                            tok_ckey = resolved[0] if resolved else None
+                        dict_ref_tokens_batch.append(
+                            (
+                                tid,
+                                t_idx,
+                                tok["start"],
+                                tok["end"],
+                                tok["surface"],
+                                tok["token_type"],
+                                tok["pinyin"],
+                                tok_ckey,
+                            )
+                        )
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO ref_text_tokens
+                        (text_id, token_idx, start_idx, end_idx, surface, token_type, pinyin, concept_key)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    dict_ref_tokens_batch,
+                )
+
             # Curated grammar example sentences -> ref_media_sources, ref_texts, ref_text_tokens, ref_text_concepts
             if grammar_sentences:
                 conn.execute(
@@ -1775,14 +1792,14 @@ def build_ref_db(
                         "ref:grammar_examples",
                         "grammar_sentences",
                         "Curated Grammar Example Sentences",
-                        json.dumps({"tokenizer_version": "v1"}),
+                        json.dumps({"tokenizer_version": TOKENIZER_VERSION}),
                     ),
                 )
                 ref_texts_batch = []
                 ref_tokens_batch = []
                 ref_text_concepts_batch = []
                 for s in grammar_sentences:
-                    toks = segment_text(s["raw_text"])
+                    toks = segment_text(s["raw_text"], tokenizer=ref_tokenizer)
                     sent_pinyin = " ".join(
                         t["pinyin"] for t in toks if t["pinyin"]
                     ).strip()
@@ -1795,7 +1812,7 @@ def build_ref_db(
                             s["raw_text"],
                             sent_pinyin,
                             s["en_translation"],
-                            "v1",
+                            TOKENIZER_VERSION,
                         )
                     )
                     for tok_idx, tok in enumerate(toks):
@@ -1858,16 +1875,6 @@ def build_ref_db(
                     """,
                     ref_text_concepts_batch,
                 )
-
-            # Curriculum items (deduplicated by PK via INSERT OR IGNORE)
-            conn.executemany(
-                """
-                INSERT OR IGNORE INTO curriculum_items
-                    (track_id, stage, order_index, concept_key, target_skill, prereq_keys_json)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                curriculum_items,
-            )
 
             # Concept relations (deduplicated via INSERT OR IGNORE)
             conn.executemany(

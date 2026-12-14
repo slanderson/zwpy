@@ -1591,12 +1591,36 @@ body {
   text-overflow: ellipsis;
 }
 
+.cjk-cluster {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.gram-example-zh .tappable-char,
+.gram-sentence-hanzi .tappable-char {
+  padding: 0 1px;
+}
+
 .gram-filter-bar {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
   margin-bottom: 10px;
+}
+
+.gram-filter-bar select {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 960px) {
+  .gram-filter-bar select {
+    width: 100%;
+    flex: 1 1 100%;
+  }
 }
 
 .gram-checkbox-label {

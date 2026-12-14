@@ -186,7 +186,7 @@ function GrammarActionBar({ conceptKey, title, state, hasExamples = false }) {
 
   async function markFamiliar() {
     const ok = window.confirm(
-      `Mark "${title}" as Familiar? It will graduate to a gentle 21-day review cadence.`
+      `Mark "${title}" as Familiar? It will graduate to a gentle maintenance review cadence.`
     );
     if (!ok) return;
     await submitEvent({
@@ -196,7 +196,7 @@ function GrammarActionBar({ conceptKey, title, state, hasExamples = false }) {
       prompt_type: "grammar_reference",
       outcome: "familiar",
     });
-    showToast(`Marked "${title}" Familiar → 21d`);
+    showToast(`Marked "${title}" Familiar`);
   }
 
   async function markRetired() {

@@ -69,6 +69,21 @@ _STATE_TO_STR: dict[fsrs.State, str] = {
 
 _STR_TO_STATE: dict[str, fsrs.State] = {v: k for k, v in _STATE_TO_STR.items()}
 
+DEFAULT_MAX_INTERVAL_DAYS = 36500
+DEFAULT_GRAMMAR_RETENTION = 0.96
+DEFAULT_GRAMMAR_MAX_INTERVAL_DAYS = 21
+
+
+def get_scheduler_params(settings: dict[str, Any], skill: str) -> tuple[float, int]:
+    """Return (desired_retention, maximum_interval_days) tuned for the given skill."""
+    if skill == "grammar":
+        ret = float(settings.get("grammar_desired_retention", DEFAULT_GRAMMAR_RETENTION))
+        max_ivl = int(
+            settings.get("grammar_maximum_interval", DEFAULT_GRAMMAR_MAX_INTERVAL_DAYS)
+        )
+        return ret, max(1, max_ivl)
+    return float(settings.get("desired_retention", 0.9)), DEFAULT_MAX_INTERVAL_DAYS
+
 
 def _interval_days_for_stability(scheduler: fsrs.Scheduler, stability: float) -> int:
     """Compute whole-day interval from stability respecting scheduler desired_retention."""
@@ -227,6 +242,7 @@ def replay_events(
     events: list[dict[str, Any]],
     *,
     desired_retention: float = 0.9,
+    maximum_interval: int = DEFAULT_MAX_INTERVAL_DAYS,
 ) -> ReplayResult:
     """Pure, deterministic replay of raw events for one (concept_key, skill)."""
     # 1. Identify retracted events (support retracting a retract cleanly in order)
@@ -244,6 +260,7 @@ def replay_events(
 
     scheduler = fsrs.Scheduler(
         desired_retention=desired_retention,
+        maximum_interval=maximum_interval,
         enable_fuzzing=False,
     )
 
@@ -449,12 +466,14 @@ def preview_card_intervals(
     *,
     prior_familiarity: bool = False,
     desired_retention: float = 0.9,
+    maximum_interval: int = DEFAULT_MAX_INTERVAL_DAYS,
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
     """Simulate next intervals for Again/Hard/Good/Easy/Familiar without persisting."""
     now = now_utc or datetime.now(timezone.utc)
     scheduler = fsrs.Scheduler(
         desired_retention=desired_retention,
+        maximum_interval=maximum_interval,
         enable_fuzzing=False,
     )
 
@@ -619,10 +638,15 @@ def recompute_concept_skill(
     skill: str,
     *,
     desired_retention: float | None = None,
+    maximum_interval: int | None = None,
 ) -> ReplayResult:
     """Load all events for (concept_key, skill), replay deterministically, and persist projections."""
-    if desired_retention is None:
-        desired_retention = float(get_settings(conn).get("desired_retention", 0.9))
+    if desired_retention is None or maximum_interval is None:
+        s_ret, s_max = get_scheduler_params(get_settings(conn), skill)
+        if desired_retention is None:
+            desired_retention = s_ret
+        if maximum_interval is None:
+            maximum_interval = s_max
 
     rows = conn.execute(
         """
@@ -636,7 +660,11 @@ def recompute_concept_skill(
     ).fetchall()
     events = [dict(r) for r in rows]
     result = replay_events(
-        concept_key, skill, events, desired_retention=desired_retention
+        concept_key,
+        skill,
+        events,
+        desired_retention=desired_retention,
+        maximum_interval=maximum_interval,
     )
     _save_projection(conn, result)
     return result
@@ -651,7 +679,7 @@ def ingest_events_batch(
         return []
 
     now = utc_now_iso()
-    desired_retention = float(get_settings(conn).get("desired_retention", 0.9))
+    settings = get_settings(conn)
     affected_pairs: list[tuple[str, str]] = []
     seen_pairs: set[tuple[str, str]] = set()
 
@@ -700,19 +728,21 @@ def ingest_events_batch(
                 seen_pairs.add(pair)
                 affected_pairs.append(pair)
 
-        results = [
-            recompute_concept_skill(
-                conn, ckey, sk, desired_retention=desired_retention
+        results = []
+        for ckey, sk in affected_pairs:
+            ret, max_ivl = get_scheduler_params(settings, sk)
+            results.append(
+                recompute_concept_skill(
+                    conn, ckey, sk, desired_retention=ret, maximum_interval=max_ivl
+                )
             )
-            for ckey, sk in affected_pairs
-        ]
 
     return results
 
 
 def replay_all(conn: sqlite3.Connection) -> int:
     """Recompute every (concept_key, skill) projection in user.db from scratch."""
-    desired_retention = float(get_settings(conn).get("desired_retention", 0.9))
+    settings = get_settings(conn)
     pairs = conn.execute(
         "SELECT DISTINCT concept_key, skill FROM exposure_events"
     ).fetchall()
@@ -720,7 +750,12 @@ def replay_all(conn: sqlite3.Connection) -> int:
         conn.execute("DELETE FROM concept_skill_state")
         conn.execute("DELETE FROM srs_cards")
         for row in pairs:
+            ret, max_ivl = get_scheduler_params(settings, row["skill"])
             recompute_concept_skill(
-                conn, row["concept_key"], row["skill"], desired_retention=desired_retention
+                conn,
+                row["concept_key"],
+                row["skill"],
+                desired_retention=ret,
+                maximum_interval=max_ivl,
             )
     return len(pairs)

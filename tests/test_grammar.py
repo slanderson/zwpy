@@ -133,13 +133,13 @@ def test_grammar_detail_and_bidirectional_dictionary_links(client):
 def test_grammar_session_sentence_rotation_and_i_plus_1(client):
     tc, tmp_path = client
 
-    # Default grammar session caps at 3 new patterns, all ready with spoken sentences
+    # Default grammar session caps at 1 new pattern/day with tighter FSRS cadence
     sess = tc.get("/api/v1/session", params={"skill": "grammar"})
     assert sess.status_code == 200
     data = sess.json()
     assert data["track_id"] == "ref:grammar_core"
-    assert data["counts"]["daily_new_limit"] == 3
-    assert len(data["cards"]) == 3
+    assert data["counts"]["daily_new_limit"] == 1
+    assert len(data["cards"]) == 1
 
     first = data["cards"][0]
     assert first["kind"] == "grammar"
@@ -149,6 +149,10 @@ def test_grammar_session_sentence_rotation_and_i_plus_1(client):
     assert first["sentence"]["raw_text"]
     assert first["sentence"]["en_translation"]
     assert first["button_previews"]["good"]["label"]
+    # Tighter grammar FSRS defaults (retention=0.96, max_interval=21d):
+    # new Easy = 3d (vs ~5d at 0.90), Familiar = 6d (vs 21d at 0.90)
+    assert first["button_previews"]["easy"]["label"] == "3d"
+    assert first["button_previews"]["familiar"]["label"] == "6d"
 
     # Stage 2 outline concepts (no authored lessons yet) must NOT produce empty drill cards
     s2 = tc.get("/api/v1/session", params={"skill": "grammar", "stage": "2"})

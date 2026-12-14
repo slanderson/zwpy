@@ -10,7 +10,11 @@ from zoneinfo import ZoneInfo
 
 from zwpy.db import get_settings
 from zwpy.engine.mastery import RETIRE_SUGGEST_STABILITY_DAYS
-from zwpy.engine.replay import preview_card_intervals
+from zwpy.engine.replay import (
+    DEFAULT_MAX_INTERVAL_DAYS,
+    get_scheduler_params,
+    preview_card_intervals,
+)
 
 
 def compute_study_day_window(
@@ -49,6 +53,7 @@ def _hydrate_lexeme_card(
     card_row: dict[str, Any] | None,
     *,
     desired_retention: float = 0.9,
+    maximum_interval: int = DEFAULT_MAX_INTERVAL_DAYS,
     now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
     lx = conn.execute(
@@ -109,6 +114,7 @@ def _hydrate_lexeme_card(
         card_row,
         prior_familiarity=prior_fam,
         desired_retention=desired_retention,
+        maximum_interval=maximum_interval,
         now_utc=now_utc,
     )
 
@@ -163,6 +169,7 @@ def _hydrate_char_card(
     card_row: dict[str, Any] | None,
     *,
     desired_retention: float = 0.9,
+    maximum_interval: int = DEFAULT_MAX_INTERVAL_DAYS,
     now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
     ch = conn.execute(
@@ -185,6 +192,7 @@ def _hydrate_char_card(
         card_row,
         prior_familiarity=prior_fam,
         desired_retention=desired_retention,
+        maximum_interval=maximum_interval,
         now_utc=now_utc,
     )
     return {
@@ -350,6 +358,7 @@ def _hydrate_grammar_card(
     card_row: dict[str, Any] | None,
     *,
     desired_retention: float = 0.9,
+    maximum_interval: int = DEFAULT_MAX_INTERVAL_DAYS,
     now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
     gp = conn.execute(
@@ -380,6 +389,7 @@ def _hydrate_grammar_card(
         card_row,
         prior_familiarity=prior_fam,
         desired_retention=desired_retention,
+        maximum_interval=maximum_interval,
         now_utc=now_utc,
     )
 
@@ -448,14 +458,14 @@ def build_study_session(
             settings.get("writing_daily_review_limit", settings.get("daily_review_limit", 100))
         )
     elif skill == "grammar":
-        daily_new_limit = int(settings.get("grammar_daily_new_limit", 3))
+        daily_new_limit = int(settings.get("grammar_daily_new_limit", 1))
         daily_review_limit = int(
             settings.get("grammar_daily_review_limit", 50)
         )
     else:
         daily_new_limit = int(settings.get("daily_new_limit", 20))
         daily_review_limit = int(settings.get("daily_review_limit", 100))
-    desired_retention = float(settings.get("desired_retention", 0.9))
+    desired_retention, maximum_interval = get_scheduler_params(settings, skill)
 
     # Count today's active reviews & newly started cards for this skill
     reviews_today = conn.execute(
@@ -567,6 +577,7 @@ def build_study_session(
             rd,
             rd,
             desired_retention=desired_retention,
+            maximum_interval=maximum_interval,
             now_utc=now,
         )
         if card:
@@ -617,6 +628,7 @@ def build_study_session(
                 rd,
                 rd if rd.get("fsrs_state") is not None else None,
                 desired_retention=desired_retention,
+                maximum_interval=maximum_interval,
                 now_utc=now,
             )
             if card:
@@ -668,6 +680,7 @@ def build_study_session(
                 None,
                 None,
                 desired_retention=desired_retention,
+                maximum_interval=maximum_interval,
                 now_utc=now,
             )
             if card:

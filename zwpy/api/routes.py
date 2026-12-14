@@ -50,6 +50,7 @@ from zwpy.db import backup_user_db, get_settings, update_settings, utc_now_iso
 from zwpy.engine.replay import (
     VALID_EVENT_TYPES,
     VALID_SKILLS,
+    get_scheduler_params,
     ingest_events_batch,
     parse_iso_utc,
     preview_card_intervals,
@@ -463,7 +464,7 @@ def post_events(
         payload.append(ev.model_dump())
 
     results = ingest_events_batch(conn, payload)
-    desired_retention = float(get_settings(conn).get("desired_retention", 0.9))
+    settings = get_settings(conn)
     updated_out = []
     for r in results:
         card_out = None
@@ -486,10 +487,12 @@ def post_events(
                 and r.card.fsrs_state in ("learning", "relearning")
                 else None
             )
+            ret, max_ivl = get_scheduler_params(settings, r.state.skill)
             previews_out = preview_card_intervals(
                 r.card,
                 prior_familiarity=bool(r.state.prior_familiarity),
-                desired_retention=desired_retention,
+                desired_retention=ret,
+                maximum_interval=max_ivl,
                 now_utc=preview_now,
             )
         updated_out.append(

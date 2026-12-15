@@ -16,6 +16,7 @@ import {
   submitEvent,
 } from "../state.js";
 import { formatCountdown, useSessionQueue } from "../useSessionQueue.js";
+import { CardMeta } from "./CardMeta.js";
 import { ChineseText } from "./ChineseText.js";
 import { StatusPill } from "./StatusPill.js";
 
@@ -683,7 +684,7 @@ export function GrammarView() {
               <div class="stat-pills">
                 <span class="pill">Due: ${dueRemaining}</span>
                 ${learningRemaining > 0 &&
-                html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
+                html`<span class="pill learning">Learn: ${learningRemaining}</span>`}
                 <span class="pill queued">New: ${newRemaining}</span>
                 <span class="pill">Today: ${completedToday}</span>
               </div>
@@ -766,46 +767,21 @@ export function GrammarView() {
               `
           : html`
               <div class="panel flashcard">
-                <div class="card-meta">
-                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                    <${StatusPill} state=${liveState} />
-                    ${activeEntry?.source === "learning" &&
-                    html`<span class="pill learning">Learning Step</span>`}
-                    ${card.state?.prior_familiarity &&
-                    html`<span class="pill refresh">Prior Knowledge · Fast-Track</span>`}
-                    ${card.state?.suggest_retire &&
-                    html`<span class="pill retired">Mature — Ready to Retire</span>`}
-                    <span class="pill">Stage ${card.stage}</span>
-                  </div>
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    ${undoStack.length > 0 &&
-                    html`
-                      <button class="btn btn-sm" onClick=${handleUndo} title="Undo last review (Z)">
-                        ↺ Undo <span class="kbd">Z</span>
-                      </button>
-                    `}
-                    ${canSkip &&
-                    html`
-                      <button
-                        class="btn btn-sm"
-                        onClick=${skipCard}
-                        title="Skip for now — move to end of due queue (S)"
-                      >
-                        Skip → <span class="kbd">S</span>
-                      </button>
-                    `}
-                    ${card.audio_url &&
-                    html`
-                      <button
-                        class="btn btn-sm"
-                        onClick=${() => playAudio(card.audio_url)}
-                        title="Replay sentence audio (R)"
-                      >
-                        ▶ Audio <span class="kbd">R</span>
-                      </button>
-                    `}
-                  </div>
-                </div>
+                <${CardMeta}
+                  state=${liveState}
+                  primaryBadge=${`Stage ${card.stage}`}
+                  resetKey=${card.concept_key}
+                  isLearningStep=${activeEntry?.source === "learning"}
+                  priorFamiliarity=${Boolean(card.state?.prior_familiarity)}
+                  suggestRetire=${Boolean(card.state?.suggest_retire)}
+                  canUndo=${undoStack.length > 0}
+                  onUndo=${handleUndo}
+                  canSkip=${canSkip}
+                  onSkip=${skipCard}
+                  audioUrl=${card.audio_url || ""}
+                  onPlayAudio=${() => playAudio(card.audio_url)}
+                  audioTitle="Replay sentence audio (R)"
+                />
 
                 <div class="gram-sentence-stage">
                   ${showHanzi
@@ -1011,7 +987,7 @@ export function GrammarView() {
                                   onClick=${() => gradeCard("familiar")}
                                   title="Rusty / familiar — move to gentle review cadence (F)"
                                 >
-                                  ≈ Familiar${previews?.familiar?.label ? ` (${previews.familiar.label})` : ""} <span class="kbd">F</span>
+                                  Familiar${previews?.familiar?.label ? ` (${previews.familiar.label})` : ""} <span class="kbd">F</span>
                                 </button>
                               `}
                               <button
@@ -1019,7 +995,7 @@ export function GrammarView() {
                                 onClick=${() => gradeCard("retired")}
                                 title="Mark solid & retire from active SRS (K)"
                               >
-                                ✓ Solid → Retire <span class="kbd">K</span>
+                                Solid → Retire <span class="kbd">K</span>
                               </button>
                             </div>
                           </div>

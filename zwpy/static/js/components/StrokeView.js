@@ -14,9 +14,9 @@ import {
 } from "../state.js";
 import { formatCountdown, useSessionQueue } from "../useSessionQueue.js";
 import { AnatomyPanel, LAYOUT_GLYPHS } from "./AnatomyPanel.js";
+import { CardMeta } from "./CardMeta.js";
 import { CharactersView } from "./CharactersView.js";
 import { CharacterSvg, HANZI_JSON_VERSION } from "./CharacterSvg.js";
-import { StatusPill } from "./StatusPill.js";
 
 /**
  * Guided stroke practice using vendored HanziWriter backed 100% by local
@@ -43,6 +43,13 @@ export function StrokeView() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [canvasSize, setCanvasSize] = useState(300);
   const [hoveredCompIdx, setHoveredCompIdx] = useState(/** @type {number | null} */ (null));
+  const [anatomyPrefExpanded, setAnatomyPrefExpanded] = useState(() => {
+    try {
+      return localStorage.getItem("zwpy_stroke_anatomy_expanded") !== "0";
+    } catch {
+      return true;
+    }
+  });
   const [anatomyOpen, setAnatomyOpen] = useState(false);
   const [noteOverrides, setNoteOverrides] = useState(/** @type {Record<string, string>} */ ({}));
 
@@ -111,9 +118,7 @@ export function StrokeView() {
   const activePinyin = isFreePractice
     ? freeCharInfo?.primary_pinyin || ""
     : card?.pinyin_marked || "";
-  const activeStrokeCount = isFreePractice
-    ? freeCharInfo?.character?.stroke_count
-    : card?.stroke_count;
+  const activeBadges = isFreePractice ? freeCharInfo?.badges || [] : card?.badges || [];
   const activeDefinition = isFreePractice
     ? freeCharInfo?.character?.etymology?.definition || ""
     : card?.definition || card?.etymology?.definition || "";
@@ -164,7 +169,7 @@ export function StrokeView() {
     playAudio(card.audio_url, { silent: true });
   }, [isFreePractice, card?.concept_key, card?.audio_url]);
 
-  // Reset per-card drawing flags when switching cards; auto-open anatomy on unseen cards
+  // Reset per-card drawing flags when switching cards (always start anatomy tucked)
   useEffect(() => {
     setShowOutline(false);
     setUsedOutline(false);
@@ -174,15 +179,15 @@ export function StrokeView() {
     setCompleted(false);
     setShowMoreActions(false);
     setMistakes(0);
-    setAnatomyOpen(Boolean(isUnseenCard));
-  }, [currentChar, activeEntry?.source, isUnseenCard]);
+    setAnatomyOpen(false);
+  }, [currentChar, activeEntry?.source]);
 
-  // Auto-expand unified Anatomy panel upon completing any review/learning card
+  // On card completion, apply the user's sticky expanded/collapsed anatomy preference
   useEffect(() => {
     if (completed && activeAnatomy) {
-      setAnatomyOpen(true);
+      setAnatomyOpen(anatomyPrefExpanded);
     }
-  }, [completed, activeAnatomy]);
+  }, [completed, activeAnatomy, anatomyPrefExpanded]);
 
   // Initialize HanziWriter with strict local charDataLoader
   useEffect(() => {
@@ -194,6 +199,10 @@ export function StrokeView() {
     setCompleted(false);
     setIsAnimating(false);
     setHoveredCompIdx(null);
+    setShowOutline(false);
+    setUsedOutline(false);
+    setHintLevel(0);
+    setAnatomyOpen(false);
     setLoadError("");
 
     const HW = /** @type {any} */ (window).HanziWriter;
@@ -255,6 +264,24 @@ export function StrokeView() {
       (activeAnatomy.components || []).length > 0
   );
   const hasRecipeHint = Boolean(activeAnatomy?.hint_recipe);
+  const showAnatomyOverlay = Boolean(activeAnatomy && (completed || isUnseenCard));
+  const anatomyVisible = showAnatomyOverlay && anatomyOpen;
+
+  function toggleAnatomyOverlay() {
+    setAnatomyOpen((prev) => {
+      const next = !prev;
+      // Persist preference when toggled on the completed back of the card
+      if (completed) {
+        setAnatomyPrefExpanded(next);
+        try {
+          localStorage.setItem("zwpy_stroke_anatomy_expanded", next ? "1" : "0");
+        } catch {
+          // ignore storage errors
+        }
+      }
+      return next;
+    });
+  }
 
   function revealOutline() {
     setShowOutline(true);
@@ -268,7 +295,6 @@ export function StrokeView() {
       const next = !prev;
       if (next) {
         setUsedOutline(true);
-        setHintLevel(3);
         if (writerRef.current) writerRef.current.showOutline();
       } else if (writerRef.current) {
         writerRef.current.hideOutline();
@@ -286,7 +312,7 @@ export function StrokeView() {
       revealOutline();
       return;
     }
-    if (anatomyOpen || !hasRecipeHint) {
+    if (anatomyVisible || !hasRecipeHint) {
       revealOutline();
       return;
     }
@@ -299,12 +325,12 @@ export function StrokeView() {
     }
   }
 
-  function hintButtonLabel() {
-    if (showOutline || hintLevel >= 3) return "Outline On";
-    if (anatomyOpen || !hasRecipeHint) return "💡 Hint: Outline";
-    if (hintLevel === 0) return hasCompoundAnatomy ? "💡 Hint (Recipe)" : "💡 Hint (Shape)";
-    if (hintLevel === 1 && hasCompoundAnatomy) return "💡 Hint (Parts)";
-    return "💡 Hint (Outline)";
+  function hintStepLabel() {
+    if (showOutline || hintLevel >= 3) return "Outline";
+    if (anatomyVisible || !hasRecipeHint) return "Outline";
+    if (hintLevel === 0) return hasCompoundAnatomy ? "Recipe" : "Shape";
+    if (hintLevel === 1 && hasCompoundAnatomy) return "Parts";
+    return "Outline";
   }
 
   function toggleHighlightColors() {
@@ -314,6 +340,7 @@ export function StrokeView() {
   function animateStroke() {
     if (writerRef.current) {
       setUsedOutline(true);
+      setAnatomyOpen(false);
       setIsAnimating(true);
       writerRef.current.animateCharacter({
         onComplete: () => {
@@ -348,6 +375,16 @@ export function StrokeView() {
         ? "easy"
         : "good";
 
+  async function handleUndo() {
+    const undone = await undoLast();
+    if (undone) {
+      setShowOutline(false);
+      setUsedOutline(false);
+      setHintLevel(0);
+      setAnatomyOpen(false);
+    }
+  }
+
   function submitStrokeGrade(outcome) {
     return gradeCard(outcome, {
       promptType: usedOutline ? "stroke_guided" : "stroke_blank",
@@ -375,7 +412,7 @@ export function StrokeView() {
         }
       } else if (e.key === "z" || e.key === "Z") {
         e.preventDefault();
-        undoLast();
+        handleUndo();
       } else if (e.key === "s" || e.key === "S") {
         if (card && canSkip) {
           e.preventDefault();
@@ -414,7 +451,7 @@ export function StrokeView() {
     mistakes,
     usedOutline,
     hintLevel,
-    anatomyOpen,
+    anatomyVisible,
     hasCompoundAnatomy,
     hasRecipeHint,
     showOutline,
@@ -447,7 +484,7 @@ export function StrokeView() {
             <div class="stat-pills">
               <span class="pill">Due: ${dueRemaining}</span>
               ${learningRemaining > 0 &&
-              html`<span class="pill learning">Learning: ${learningRemaining}</span>`}
+              html`<span class="pill learning">Learn: ${learningRemaining}</span>`}
               <span class="pill queued">New: ${newRemaining}</span>
               <span class="pill">Today: ${completedToday}</span>
             </div>
@@ -479,16 +516,36 @@ export function StrokeView() {
           `}
         </div>
 
-        <form onSubmit=${onTryCustom} class="toolbar-inline-form">
+        <form onSubmit=${onTryCustom} class="toolbar-char-group">
           <input
             type="text"
-            class="quick-search-input toolbar-char-input"
+            class="toolbar-char-input"
             placeholder="Char"
             aria-label="Practice any character"
             value=${customInput}
             onInput=${(e) => setCustomInput(e.currentTarget.value)}
           />
-          <button class="btn btn-sm toolbar-compact-btn" type="submit">Practice</button>
+          <button
+            class="toolbar-char-go"
+            type="submit"
+            aria-label="Practice character"
+            title="Practice character"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15.3 2.7a1.85 1.85 0 0 1 2 2l-7.5 7.5-2-2 7.5-7.5Z" />
+              <path d="M7.8 10.2c-1.8.4-2.8 1.6-3 3.3-.2 1.2-.8 2-1.8 2.5 1.6.9 4.5.8 6-.7 1.1-1.1 1.3-2.5.8-3.1" />
+            </svg>
+          </button>
         </form>
       </div>
 
@@ -515,7 +572,7 @@ export function StrokeView() {
               Review Next Now
             </button>
             ${undoStack.length > 0 &&
-            html`<button class="btn" onClick=${undoLast}>Undo Last <span class="kbd">Z</span></button>`}
+            html`<button class="btn" onClick=${handleUndo}>Undo Last <span class="kbd">Z</span></button>`}
           </div>
         </div>
       `}
@@ -534,7 +591,7 @@ export function StrokeView() {
           ${undoStack.length > 0 &&
           html`
             <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-              <button class="btn" onClick=${undoLast}>Undo Last <span class="kbd">Z</span></button>
+              <button class="btn" onClick=${handleUndo}>Undo Last <span class="kbd">Z</span></button>
             </div>
           `}
         </div>
@@ -544,78 +601,30 @@ export function StrokeView() {
       (isFreePractice || !loading) &&
       html`
         <div class="panel">
-          <div class="card-meta" style="margin-bottom:10px;">
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              ${!isFreePractice && html`<${StatusPill} state=${liveState} />`}
-              ${!isFreePractice &&
-              activeEntry?.source === "learning" &&
-              html`<span class="pill learning">Learning Step</span>`}
-              <span style="font-size:19px; font-weight:600; color:var(--accent);">${activePinyin}</span>
-              ${activeStrokeCount && html`<span class="pill">${activeStrokeCount} strokes</span>`}
-            </div>
-            <div style="display:flex; gap:6px;">
-              ${!isFreePractice &&
-              undoStack.length > 0 &&
-              html`
-                <button class="btn btn-sm" onClick=${undoLast} title="Undo last review (Z)">
-                  ↺ Undo <span class="kbd">Z</span>
-                </button>
-              `}
-              ${!isFreePractice &&
-              canSkip &&
-              html`
-                <button
-                  class="btn btn-sm"
-                  onClick=${skipCard}
-                  title="Skip for now — move to end of due queue (S)"
-                >
-                  Skip → <span class="kbd">S</span>
-                </button>
-              `}
-              ${activeAudioUrl &&
-              html`
-                <button
-                  class="btn btn-sm"
-                  onClick=${() => playAudio(activeAudioUrl)}
-                  title="Play pronunciation (R)"
-                >
-                  ▶ Audio <span class="kbd">R</span>
-                </button>
-              `}
+          <${CardMeta}
+            state=${!isFreePractice ? liveState : null}
+            statusLabel=${isFreePractice ? "Free Practice" : ""}
+            statusClass=${isFreePractice ? "refresh" : ""}
+            badges=${activeBadges}
+            preferBadgePrefixes=${["Write", "HSK3", "Char"]}
+            resetKey=${currentChar}
+            isLearningStep=${!isFreePractice && activeEntry?.source === "learning"}
+            priorFamiliarity=${Boolean(!isFreePractice && card?.state?.prior_familiarity)}
+            suggestRetire=${Boolean(!isFreePractice && card?.state?.suggest_retire)}
+            canUndo=${!isFreePractice && undoStack.length > 0}
+            onUndo=${handleUndo}
+            canSkip=${!isFreePractice && canSkip}
+            onSkip=${skipCard}
+            audioUrl=${activeAudioUrl || ""}
+            onPlayAudio=${() => playAudio(activeAudioUrl)}
+          />
+
+          <div class="stroke-prompt">
+            ${activePinyin && html`<div class="stroke-prompt-pinyin">${activePinyin}</div>`}
+            <div class="stroke-prompt-def">
+              ${activeDefinition || "Draw strokes in order with mouse, trackpad, or touch"}
             </div>
           </div>
-
-          <div style="text-align:center; font-size:14px; color:var(--ink-muted); margin-bottom:10px;">
-            ${activeDefinition || "Draw strokes in order with mouse, trackpad, or touch"}
-          </div>
-
-          ${!completed &&
-          !anatomyOpen &&
-          hintLevel >= 1 &&
-          activeAnatomy &&
-          html`
-            <div class="stroke-hint-banner">
-              ${hintLevel === 1
-                ? html`
-                    <span class="stroke-hint-tag">
-                      ${hasCompoundAnatomy ? "Hint 1 · Recipe" : "Hint 1 · Shape"}
-                    </span>
-                    <span>${activeAnatomy.hint_recipe}</span>
-                  `
-                : html`
-                    <span class="stroke-hint-tag">Hint 2 · Components</span>
-                    <span class="stroke-hint-glyphs">
-                      ${LAYOUT_GLYPHS[activeAnatomy.layout] || ""}${" "}
-                      ${(activeAnatomy.components || [])
-                        .map((c) => c.surface_glyph || c.canonical_glyph)
-                        .join(" + ")}
-                    </span>
-                    <span style="font-size:12px; color:var(--ink-muted);">
-                      (${activeAnatomy.hint_recipe})
-                    </span>
-                  `}
-            </div>
-          `}
 
           <div class="stroke-canvas-box">
             <div
@@ -635,21 +644,208 @@ export function StrokeView() {
                 />
               </div>
             `}
+            ${showAnatomyOverlay &&
+            !anatomyOpen &&
+            html`
+              <button
+                type="button"
+                class="stroke-anat-tuck-btn"
+                aria-label="Show character anatomy"
+                aria-expanded="false"
+                title="Show character anatomy"
+                onPointerDown=${(e) => e.stopPropagation()}
+                onTouchStart=${(e) => e.stopPropagation()}
+                onMouseDown=${(e) => e.stopPropagation()}
+                onClick=${(e) => {
+                  e.stopPropagation();
+                  toggleAnatomyOverlay();
+                }}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 3.5 10.5 8 6 12.5" />
+                </svg>
+              </button>
+            `}
+            ${showAnatomyOverlay &&
+            anatomyOpen &&
+            html`
+              <div
+                class="stroke-anat-overlay"
+                onPointerDown=${(e) => e.stopPropagation()}
+                onTouchStart=${(e) => e.stopPropagation()}
+                onMouseDown=${(e) => e.stopPropagation()}
+              >
+                <${AnatomyPanel}
+                  char=${currentChar}
+                  anatomy=${activeAnatomy}
+                  initialNote=${activeCharNote}
+                  compact=${true}
+                  collapsible=${true}
+                  collapsed=${false}
+                  onToggleCollapse=${toggleAnatomyOverlay}
+                  hoveredIdx=${hoveredCompIdx}
+                  onHoverComponent=${(_comp, idx) => setHoveredCompIdx(idx)}
+                  onNoteSaved=${(val) =>
+                    setNoteOverrides((prev) => ({ ...prev, [currentChar]: val }))}
+                  showExplorerLink=${true}
+                />
+              </div>
+            `}
           </div>
 
           ${loadError &&
           html`<div style="text-align:center; color:var(--accent); margin-top:10px; font-size:13.5px;">${loadError}</div>`}
 
-          <div style="text-align:center; margin-top:10px; font-size:13.5px; color:var(--ink-muted);">
-            ${completed
-              ? html`<strong style="color:var(--green);">✓ Completed! (${mistakes} mistake${mistakes === 1 ? "" : "s"})</strong>`
-              : html`Mistakes: <strong>${mistakes}</strong> · Draw stroke by stroke (auto-hint after 2 misses)`}
+          <div class=${`stroke-mistakes-line ${completed ? "completed" : ""}`}>
+            <span class="stroke-mistakes-text">
+              Mistakes: <strong>${mistakes}</strong>
+              ${completed && html`<span class="stroke-mistakes-check" aria-label="Completed">✓</span>`}
+            </span>
           </div>
+
+          <div class="stroke-controls-row">
+            <button
+              type="button"
+              class=${`btn btn-sm stroke-toggle-btn stroke-hint-btn ${!completed && hintLevel > 0 ? "hint-used" : ""}`}
+              disabled=${completed}
+              onClick=${escalateHint}
+              title="Step through hints: Recipe -> Parts -> Outline (H)"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7.5 14.5h5M8.25 17h3.5" />
+                <path d="M6.75 11.75A5 5 0 1 1 13.25 11.75c-.55.5-.95 1.15-1.1 1.85l-.15.9H8l-.15-.9c-.15-.7-.55-1.35-1.1-1.85Z" />
+              </svg>
+              <span>${hintStepLabel()}</span>
+              <span class="kbd">H</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm stroke-icon-btn"
+              onClick=${animateStroke}
+              aria-label="Animate stroke order"
+              title="Animate stroke order"
+            >
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true">
+                <path d="M6.25 4.25a.75.75 0 0 1 1.13-.65l9 5.75a.75.75 0 0 1 0 1.3l-9 5.75a.75.75 0 0 1-1.13-.65v-11.5Z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm stroke-icon-btn"
+              onClick=${() => setRetrySeq((s) => s + 1)}
+              aria-label="Retry character"
+              title="Retry"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4.5 10a5.5 5.5 0 1 0 1.4-3.65L4.5 7.75" />
+                <path d="M4.5 3.75v4h4" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class=${`btn btn-sm stroke-toggle-btn ${showOutline ? "active" : ""}`}
+              aria-pressed=${showOutline}
+              onClick=${toggleOutline}
+            >
+              Outline
+            </button>
+            <button
+              type="button"
+              class=${`btn btn-sm stroke-toggle-btn ${highlightColors ? "active" : ""}`}
+              aria-pressed=${highlightColors}
+              onClick=${toggleHighlightColors}
+            >
+              Part Colors
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm stroke-icon-btn"
+              onClick=${() => openWordDetail(currentChar)}
+              aria-label="Open in Dictionary"
+              title="Open dictionary meanings & usage for this character"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 3.75A1.75 1.75 0 0 1 5.75 2H16v15.5H5.75A1.75 1.75 0 0 1 4 15.75V3.75Z" />
+                <path d="M4 15.5A1.75 1.75 0 0 1 5.75 13.75H16" />
+                <path d="M7.5 6.5h5M7.5 9.5h3.5" />
+              </svg>
+            </button>
+          </div>
+
+          ${!completed &&
+          !anatomyVisible &&
+          hintLevel >= 1 &&
+          activeAnatomy &&
+          html`
+            <div class="stroke-hint-banner">
+              ${!hasCompoundAnatomy || hintLevel === 1
+                ? html`
+                    <span class="stroke-hint-tag">
+                      ${hasCompoundAnatomy ? "Hint 1 · Recipe" : "Hint 1 · Shape"}
+                    </span>
+                    <span>${activeAnatomy.hint_recipe}</span>
+                  `
+                : html`
+                    <span class="stroke-hint-tag">Hint 2 · Components</span>
+                    <span class="stroke-hint-glyphs">
+                      ${activeAnatomy.layout !== "single" && LAYOUT_GLYPHS[activeAnatomy.layout]
+                        ? `${LAYOUT_GLYPHS[activeAnatomy.layout]} `
+                        : ""}
+                      ${(activeAnatomy.components || [])
+                        .map((c) => c.surface_glyph || c.canonical_glyph)
+                        .join(" + ")}
+                    </span>
+                    <span style="font-size:12px; color:var(--ink-muted);">
+                      (${activeAnatomy.hint_recipe})
+                    </span>
+                  `}
+            </div>
+          `}
 
           ${!isFreePractice &&
           completed &&
           html`
-            <div style="margin-top:12px;">
+            <div style="margin-top:10px;">
               <div class="grade-row">
                 <button
                   class=${`btn btn-grade btn-again ${suggestedGrade === "again" ? "btn-suggested" : ""}`}
@@ -692,116 +888,69 @@ export function StrokeView() {
             </div>
           `}
 
-          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px;">
-            ${!completed &&
-            html`
-              <button
-                class="btn btn-sm"
-                onClick=${escalateHint}
-                title="Step through hints: Recipe -> Components -> Outline (H)"
-              >
-                ${hintButtonLabel()} <span class="kbd">H</span>
-              </button>
-            `}
-            <button class="btn btn-sm" onClick=${animateStroke}>▶ Animate</button>
-            <button class="btn btn-sm" onClick=${toggleOutline}>
-              ${showOutline ? "Hide Outline" : "Outline"}
-            </button>
-            <button class="btn btn-sm" onClick=${toggleHighlightColors}>
-              ${highlightColors ? "Part Colors: On" : "Part Colors: Off"}
-            </button>
-            <button
-              class="btn btn-sm"
-              onClick=${() => setRetrySeq((s) => s + 1)}
-            >
-              ↺ Retry
-            </button>
-            ${activeAnatomy &&
-            html`
-              <button
-                class="btn btn-sm"
-                onClick=${() => setAnatomyOpen((v) => !v)}
-                title="Toggle character components & mnemonic"
-              >
-                ${anatomyOpen ? "Hide Anatomy" : "Anatomy"}
-              </button>
-            `}
-            <button
-              class="btn btn-sm"
-              onClick=${() => openWordDetail(currentChar)}
-              title="Open dictionary meanings & usage for this character"
-            >
-              📖 Dictionary
-            </button>
-          </div>
-
-          ${anatomyOpen &&
-          activeAnatomy &&
-          html`
-            <div style="margin-top:14px;">
-              <${AnatomyPanel}
-                char=${currentChar}
-                anatomy=${activeAnatomy}
-                initialNote=${activeCharNote}
-                compact=${true}
-                hoveredIdx=${hoveredCompIdx}
-                onHoverComponent=${(_comp, idx) => setHoveredCompIdx(idx)}
-                onNoteSaved=${(val) =>
-                  setNoteOverrides((prev) => ({ ...prev, [currentChar]: val }))}
-                showExplorerLink=${true}
-              />
-            </div>
-          `}
-
           ${!isFreePractice &&
           html`
-            <div class="card-actions" style="margin-top:12px; padding-top:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div class="card-actions stroke-bottom-actions">
+              <div class="stroke-more-row">
                 <button
-                  class="btn btn-sm btn-ghost"
+                  type="button"
+                  class="btn btn-sm btn-ghost stroke-more-chevron"
                   onClick=${() => setShowMoreActions((v) => !v)}
                   aria-expanded=${showMoreActions}
+                  aria-label=${showMoreActions ? "Hide extra actions" : "Show extra actions"}
+                  title=${showMoreActions ? "Hide extra actions" : "More actions"}
                 >
-                  ${showMoreActions ? "Less ▴" : "More ▾"}
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    ${showMoreActions
+                      ? html`<path d="M3.5 10 8 5.5 12.5 10" />`
+                      : html`<path d="M3.5 6 8 10.5 12.5 6" />`}
+                  </svg>
                 </button>
-                ${completed &&
+                ${showMoreActions &&
                 html`
-                  <span class="desktop-only-hint" style="font-size:12px; color:var(--ink-muted);">
+                  ${showFamiliarButton &&
+                  html`
+                    <button
+                      class="btn btn-sm btn-familiar stroke-extra-btn"
+                      onClick=${() => submitStrokeGrade("familiar")}
+                      title="Rusty / familiar — move to gentle review cadence (F)"
+                    >
+                      Familiar${previews?.familiar?.label ? ` (${previews.familiar.label})` : ""} <span class="kbd">F</span>
+                    </button>
+                  `}
+                  <button
+                    class="btn btn-sm btn-retire stroke-extra-btn"
+                    onClick=${() => submitStrokeGrade("retired")}
+                    title="Mark solid & retire from active writing SRS (K)"
+                  >
+                    Solid → Retire <span class="kbd">K</span>
+                  </button>
+                  <button
+                    class="btn btn-sm stroke-extra-btn"
+                    onClick=${() => jumpToCharacterExplorer(currentChar)}
+                    title="Open full Character Anatomy & Families view"
+                  >
+                    Full Anatomy
+                  </button>
+                `}
+                ${!showMoreActions &&
+                completed &&
+                html`
+                  <span class="desktop-only-hint" style="margin-left:auto; font-size:12px; color:var(--ink-muted);">
                     Press <span class="kbd">Enter</span> for suggested grade
                   </span>
                 `}
               </div>
-              ${showMoreActions &&
-              html`
-                <div class="utility-row">
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${showFamiliarButton &&
-                    html`
-                      <button
-                        class="btn btn-sm btn-familiar"
-                        onClick=${() => submitStrokeGrade("familiar")}
-                        title="Rusty / familiar — move to gentle review cadence (F)"
-                      >
-                        ≈ Familiar${previews?.familiar?.label ? ` (${previews.familiar.label})` : ""} <span class="kbd">F</span>
-                      </button>
-                    `}
-                    <button
-                      class="btn btn-sm btn-retire"
-                      onClick=${() => submitStrokeGrade("retired")}
-                      title="Mark solid & retire from active writing SRS (K)"
-                    >
-                      ✓ Solid → Retire <span class="kbd">K</span>
-                    </button>
-                    <button
-                      class="btn btn-sm"
-                      onClick=${() => jumpToCharacterExplorer(currentChar)}
-                      title="Open full Character Anatomy & Families view"
-                    >
-                      🧩 Full Anatomy
-                    </button>
-                  </div>
-                </div>
-              `}
             </div>
           `}
         </div>

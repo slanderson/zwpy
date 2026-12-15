@@ -72,6 +72,9 @@ export function AnatomyPanel({
   anatomy,
   initialNote = "",
   compact = false,
+  collapsible = false,
+  collapsed = false,
+  onToggleCollapse = null,
   hoveredIdx = null,
   onHoverComponent = null,
   onNoteSaved = null,
@@ -138,9 +141,41 @@ export function AnatomyPanel({
   const pulled = anatomy.pulled_meta;
 
   return html`
-    <div class=${`anatomy-panel ${compact ? "compact" : ""}`}>
-      <div class="anatomy-head">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+    <div class=${`anatomy-panel ${compact ? "compact" : ""} ${collapsible && collapsed ? "collapsed" : ""}`}>
+      <div
+        class=${`anatomy-head ${collapsible ? "clickable" : ""}`}
+        onClick=${collapsible && onToggleCollapse ? onToggleCollapse : undefined}
+      >
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;">
+          ${collapsible &&
+          html`
+            <button
+              type="button"
+              class="anat-collapse-btn"
+              aria-expanded=${!collapsed}
+              aria-label=${collapsed ? "Expand character anatomy" : "Collapse character anatomy"}
+              onClick=${(e) => {
+                e.stopPropagation();
+                if (onToggleCollapse) onToggleCollapse();
+              }}
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                ${collapsed
+                  ? html`<path d="M6 3.5 10.5 8 6 12.5" />`
+                  : html`<path d="M3.5 6 8 10.5 12.5 6" />`}
+              </svg>
+            </button>
+          `}
           <span class="pill anatomy-archetype">${archetypeLabel}</span>
           ${layoutGlyph &&
           anatomy.layout !== "single" &&
@@ -158,12 +193,19 @@ export function AnatomyPanel({
           <button
             class="link-btn"
             style="font-size:12.5px;"
-            onClick=${() => jumpToCharacterExplorer(char)}
+            onClick=${(e) => {
+              e.stopPropagation();
+              jumpToCharacterExplorer(char);
+            }}
           >
             Anatomy & Families →
           </button>
         `}
       </div>
+
+      ${(!collapsible || !collapsed) &&
+      html`
+        <div class="anatomy-body">
 
       ${comps.length > 0 &&
       html`
@@ -371,6 +413,8 @@ export function AnatomyPanel({
               </div>
             `}
       </div>
+        </div>
+      `}
     </div>
   `;
 }

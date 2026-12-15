@@ -104,6 +104,19 @@ export function CharactersView() {
   const [showColorRoles, setShowColorRoles] = useState(true);
   const [animating, setAnimating] = useState(false);
   const animHostRef = useRef(null);
+  const animTimersRef = useRef(/** @type {number[]} */ ([]));
+
+  function clearAnimTimers() {
+    for (const id of animTimersRef.current) clearTimeout(id);
+    animTimersRef.current = [];
+  }
+
+  useEffect(() => {
+    clearAnimTimers();
+    if (animHostRef.current) animHostRef.current.innerHTML = "";
+    setAnimating(false);
+    return () => clearAnimTimers();
+  }, [selectedChar, mode]);
 
   // Sync external deep links from StrokeView / DictionaryInspector
   useEffect(() => {
@@ -230,8 +243,9 @@ export function CharactersView() {
     const ch = charDetail?.char;
     const HW = /** @type {any} */ (window).HanziWriter;
     if (!ch || !HW) return;
+    clearAnimTimers();
     setAnimating(true);
-    setTimeout(() => {
+    const startId = window.setTimeout(() => {
       const el = animHostRef.current;
       if (!el) return;
       el.innerHTML = "";
@@ -244,6 +258,8 @@ export function CharactersView() {
         strokeColor: "#1f242c",
         radicalColor: "#1f242c",
         outlineColor: "#e4ded2",
+        strokeAnimationSpeed: 2.2,
+        delayBetweenStrokes: 250,
         charDataLoader: (character, onComplete, onError) => {
           fetch(`/static/hanzi/${encodeURIComponent(character)}.json?v=${HANZI_JSON_VERSION}`)
             .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Missing stroke data"))))
@@ -253,29 +269,33 @@ export function CharactersView() {
       });
       writer.animateCharacter({
         onComplete: () => {
-          setTimeout(() => setAnimating(false), 600);
+          const endId = window.setTimeout(() => {
+            if (animHostRef.current) animHostRef.current.innerHTML = "";
+            setAnimating(false);
+          }, 350);
+          animTimersRef.current.push(endId);
         },
       });
     }, 0);
+    animTimersRef.current.push(startId);
   }
 
   return html`
     <div class="chars-layout">
-      <div class="study-toolbar" style="margin-bottom:0;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          ${mode !== "atlas" &&
-          html`
-            <button class="btn btn-sm toolbar-compact-btn" onClick=${openAtlas}>
-              ← Component Atlas
-            </button>
-          `}
-        </div>
+      <div class="study-toolbar chars-toolbar" style="margin-bottom:0;">
+        ${mode !== "atlas" &&
+        html`
+          <button class="btn btn-sm toolbar-compact-btn" onClick=${openAtlas}>
+            ← Component Atlas
+          </button>
+        `}
 
         <form onSubmit=${onJumpSubmit} class="toolbar-inline-form toolbar-inspect-form">
           <input
             type="search"
             class="quick-search-input toolbar-inspect-input"
-            placeholder="Inspect char or keyword..."
+            placeholder="Char/keyword"
+            aria-label="Inspect character or keyword"
             value=${jumpInput}
             onInput=${(e) => setJumpInput(e.currentTarget.value)}
           />
@@ -424,6 +444,8 @@ export function CharactersView() {
                   ${compDetail.keyword &&
                   compDetail.sound_hint &&
                   html`<span style="color:var(--accent); font-size:16px; font-weight:600;">${compDetail.sound_hint}</span>`}
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:5px;">
                   <span class="pill">${KIND_LABELS[compDetail.kind] || compDetail.kind}</span>
                   ${compDetail.category &&
                   html`<span class="pill">${CATEGORY_LABELS[compDetail.category] || compDetail.category}</span>`}
@@ -507,19 +529,22 @@ export function CharactersView() {
           html`
             <div class="char-detail-hero">
               <div class="char-svg-stage">
-                ${animating
-                  ? html`<div class="char-anim-host" ref=${animHostRef}></div>`
-                  : html`
-                      <${CharacterSvg}
-                        char=${charDetail.char}
-                        size=${196}
-                        padding=${10}
-                        showGrid=${true}
-                        colorRoles=${showColorRoles}
-                        highlightComponentIdx=${hoveredCompIdx}
-                      />
-                    `}
-                <div style="display:flex; gap:6px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
+                <div class="char-svg-frame">
+                  ${animating
+                    ? html`<div key="anim-host" class="char-anim-host" ref=${animHostRef}></div>`
+                    : html`
+                        <${CharacterSvg}
+                          key="static-svg"
+                          char=${charDetail.char}
+                          size=${196}
+                          padding=${10}
+                          showGrid=${true}
+                          colorRoles=${showColorRoles}
+                          highlightComponentIdx=${hoveredCompIdx}
+                        />
+                      `}
+                </div>
+                <div key="stage-controls" style="display:flex; gap:6px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
                   <button class="btn btn-sm" onClick=${playAnimation}>▶ Animate</button>
                   <button class="btn btn-sm" onClick=${() => setShowColorRoles((v) => !v)}>
                     ${showColorRoles ? "Colors: On" : "Colors: Off"}
@@ -562,12 +587,26 @@ export function CharactersView() {
                   ${(charDetail.badges || []).slice(0, 4).map((b) => html`<span key=${b} class="pill">${b}</span>`)}
                 </div>
 
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
                   <button
                     class="btn btn-sm btn-primary"
                     onClick=${() => jumpToStrokePractice(charDetail.char)}
                   >
-                    ✍ Practice Strokes
+                    <svg
+                      viewBox="0 0 20 20"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M15.3 2.7a1.85 1.85 0 0 1 2 2l-7.5 7.5-2-2 7.5-7.5Z" />
+                      <path d="M7.8 10.2c-1.8.4-2.8 1.6-3 3.3-.2 1.2-.8 2-1.8 2.5 1.6.9 4.5.8 6-.7 1.1-1.1 1.3-2.5.8-3.1" />
+                    </svg>
+                    <span>Practice</span>
                   </button>
                   ${charDetail.audio_url &&
                   html`
@@ -576,7 +615,22 @@ export function CharactersView() {
                     </button>
                   `}
                   <button class="btn btn-sm" onClick=${() => openWordDetail(charDetail.char)}>
-                    📖 Dictionary Entry
+                    <svg
+                      viewBox="0 0 20 20"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 3.75A1.75 1.75 0 0 1 5.75 2H16v15.5H5.75A1.75 1.75 0 0 1 4 15.75V3.75Z" />
+                      <path d="M4 15.5A1.75 1.75 0 0 1 5.75 13.75H16" />
+                      <path d="M7.5 6.5h5M7.5 9.5h3.5" />
+                    </svg>
+                    <span>Dictionary</span>
                   </button>
                 </div>
               </div>

@@ -426,9 +426,22 @@ export function DictionaryInspector({ inputRef }) {
         <div style="display:flex; gap:6px; align-items:center;">
           <button
             class="btn btn-sm mobile-dict-toggle"
+            aria-label="Close dictionary"
+            title="Close"
             onClick=${() => (inspectorOpen.value = false)}
           >
-            Close
+            <svg
+              viewBox="0 0 20 20"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5l10 10M15 5 5 15" />
+            </svg>
           </button>
         </div>
       </div>

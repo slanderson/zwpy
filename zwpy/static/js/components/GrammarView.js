@@ -313,15 +313,19 @@ function GrammarLessonDetail({ conceptKey, onBack, onOpenConcept }) {
   const contrasts = detail.contrasts || [];
 
   return html`
-    <div class="panel gram-lesson-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="btn btn-sm" onClick=${onBack}>← All Grammar</button>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <span class="pill">Stage ${g.stage}</span>
-          <span class="pill">${g.category}</span>
-          <${StatusPill} state=${liveState} />
-        </div>
+    <div>
+      <div class="study-toolbar" style="margin-bottom:8px;">
+        <button class="btn btn-sm toolbar-compact-btn" onClick=${onBack}>← All Grammar</button>
       </div>
+
+      <div class="panel gram-lesson-panel">
+        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin-bottom:12px;">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <${StatusPill} state=${liveState} />
+            <span class="pill">Stage ${g.stage}</span>
+          </div>
+          <span class="pill">${g.category}</span>
+        </div>
 
       <h2 style="margin:0 0 8px; font-size:21px; line-height:1.3;">${g.title}</h2>
       <div class="gram-pattern-banner">
@@ -369,7 +373,7 @@ function GrammarLessonDetail({ conceptKey, onBack, onOpenConcept }) {
       html`
         <div class="gram-section">
           <div class="gram-section-title">
-            Spoken Examples (${examples.length}) · <span style="font-weight:400; text-transform:none;">Tap any character to look up in Dictionary</span>
+            Spoken Examples (${examples.length})
           </div>
           <div class="gram-example-list">
             ${examples.map(
@@ -500,6 +504,7 @@ function GrammarLessonDetail({ conceptKey, onBack, onOpenConcept }) {
         >
           ${savingNote ? "Saving..." : "Save Note"}
         </button>
+      </div>
       </div>
     </div>
   `;
@@ -1104,24 +1109,18 @@ export function GrammarView() {
                               class="gram-list-row"
                               onClick=${() => (grammarFocusKey.value = it.concept_key)}
                             >
-                              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                                <div style="min-width:0;">
-                                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                    <span class="pill" style="font-size:11px;">S${it.stage}</span>
-                                    <strong style="font-size:15px;">${it.title}</strong>
-                                    ${it.has_full_lesson
-                                      ? html`<span class="pill known" style="font-size:11px;">${it.sentence_count} sentences</span>`
-                                      : html`<span class="pill" style="font-size:11px; opacity:0.75;">Outline</span>`}
-                                  </div>
-                                  <div class="gram-list-pattern">${it.pattern}</div>
-                                  <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">
-                                    ${it.summary}
-                                  </div>
-                                </div>
-                                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
-                                  <${StatusPill} state=${live} />
-                                  <span style="font-size:11px; color:var(--ink-muted);">${it.category}</span>
-                                </div>
+                              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                                <${StatusPill} state=${live} />
+                                <span class="pill" style="font-size:11px;">S${it.stage}</span>
+                                ${it.has_full_lesson
+                                  ? html`<span class="pill known" style="font-size:11px;">${it.sentence_count} sentences</span>`
+                                  : html`<span class="pill" style="font-size:11px; opacity:0.75;">Outline</span>`}
+                              </div>
+                              <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px;">${it.category}</div>
+                              <div style="font-size:15px; font-weight:600; line-height:1.35; margin-top:3px;">${it.title}</div>
+                              <div class="gram-list-pattern">${it.pattern}</div>
+                              <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px; line-height:1.45;">
+                                ${it.summary}
                               </div>
                             </div>
                           `;

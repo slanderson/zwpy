@@ -30,13 +30,19 @@ export const HANZI_JSON_VERSION = "2";
 
 /** @type {Map<string, Promise<any>>} */
 const _hanziCache = new Map();
+/** @type {Map<string, any>} */
+const _hanziResolved = new Map();
 
 export function fetchHanziJson(char) {
   if (!char) return Promise.resolve(null);
   if (!_hanziCache.has(char)) {
     const p = fetch(`/static/hanzi/${encodeURIComponent(char)}.json?v=${HANZI_JSON_VERSION}`)
       .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
+      .catch(() => null)
+      .then((d) => {
+        _hanziResolved.set(char, d);
+        return d;
+      });
     _hanziCache.set(char, p);
   }
   return _hanziCache.get(char);
@@ -59,19 +65,36 @@ export function CharacterSvg({
   showGrid = true,
   className = "",
 }) {
-  const [data, setData] = useState(/** @type {any} */ (null));
+  const [state, setState] = useState(() => {
+    if (char && _hanziResolved.has(char)) {
+      const cached = _hanziResolved.get(char);
+      return { char, data: cached, missing: !cached };
+    }
+    return { char, data: null, missing: false };
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setData(null);
-    if (!char) return;
+    if (!char) {
+      setState({ char: "", data: null, missing: false });
+      return;
+    }
+    if (_hanziResolved.has(char)) {
+      const cached = _hanziResolved.get(char);
+      setState({ char, data: cached, missing: !cached });
+      return;
+    }
+    setState({ char, data: null, missing: false });
     fetchHanziJson(char).then((d) => {
-      if (!cancelled) setData(d);
+      if (!cancelled) setState({ char, data: d, missing: !d });
     });
     return () => {
       cancelled = true;
     };
   }, [char]);
+
+  const data = state.char === char ? state.data : null;
+  const isMissing = state.char === char && state.missing;
 
   const strokes = data?.strokes || [];
   const compStrokes = Array.isArray(data?.componentStrokes) ? data.componentStrokes : [];
@@ -148,7 +171,8 @@ export function CharacterSvg({
               })}
             </g>
           `
-        : char &&
+        : isMissing &&
+          char &&
           html`
             <text
               x="50%"

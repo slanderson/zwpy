@@ -185,15 +185,24 @@ def test_intraday_learning_cards_still_respect_exact_due_time(tmp_path: Path):
         ],
     )
 
-    # At 08:01 LA, the 10-minute learning card must NOT be pulled early into the due queue
+    # At 08:01 LA, the 10-minute learning card must NOT be pulled early into `cards` (due queue),
+    # but MUST be returned in `learning_cards` so tab switches / reloads restore its countdown timer.
     sess_early = build_study_session(conn, skill="reading", now_utc=_utc(2026, 12, 14, 8, 1))
     assert sess_early["counts"]["due_total"] == 0
     assert sess_early["cards"] == []
+    assert sess_early["counts"]["learning_waiting"] == 1
+    assert [c["concept_key"] for c in sess_early["learning_cards"]] == [ckey]
+    assert sess_early["learning_cards"][0]["queue_bucket"] == "learning"
+    assert sess_early["learning_cards"][0]["state"]["effective_due_at"] == _iso(
+        _utc(2026, 12, 14, 8, 10)
+    )
 
-    # At 08:10 LA, once the 10-minute step elapses, it IS due
+    # At 08:10 LA, once the 10-minute step elapses, it IS due in `cards` (not waiting)
     sess_ready = build_study_session(conn, skill="reading", now_utc=_utc(2026, 12, 14, 8, 10))
     assert sess_ready["counts"]["due_total"] == 1
     assert [c["concept_key"] for c in sess_ready["cards"]] == [ckey]
+    assert sess_ready["counts"]["learning_waiting"] == 0
+    assert sess_ready["learning_cards"] == []
     conn.close()
 
 

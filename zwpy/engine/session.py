@@ -14,6 +14,7 @@ from zwpy.engine.mastery import RETIRE_SUGGEST_STABILITY_DAYS
 from zwpy.engine.replay import (
     DEFAULT_MAX_INTERVAL_DAYS,
     get_scheduler_params,
+    parse_iso_utc,
     preview_card_intervals,
 )
 
@@ -714,6 +715,47 @@ def build_study_session(
                 included_keys.add(ckey)
                 added_new += 1
 
+    # 3. Pending intraday Learning / Relearning cards due later today (after `now`, before `day_end`).
+    #    Returned separately so switching tabs or reloading restores waiting timers and "Learn: N"
+    #    instead of hiding unfinished learning steps behind "All Done for Today".
+    learning_rows = conn.execute(
+        """
+        SELECT css.*, sc.fsrs_state, sc.step, sc.stability, sc.difficulty,
+               sc.fsrs_due_at, sc.effective_due_at, sc.last_review_at, sc.reps, sc.lapses
+        FROM concept_skill_state css
+        JOIN srs_cards sc ON sc.concept_key = css.concept_key AND sc.skill = css.skill
+        WHERE css.skill = ? AND css.srs_active = 1
+          AND sc.fsrs_state IN ('learning', 'relearning')
+          AND sc.effective_due_at IS NOT NULL
+          AND sc.effective_due_at > ?
+          AND sc.effective_due_at < ?
+        ORDER BY sc.effective_due_at ASC
+        """,
+        (skill, now_iso, day_end_iso),
+    ).fetchall()
+
+    learning_cards: list[dict[str, Any]] = []
+    for row in learning_rows:
+        rd = dict(row)
+        ckey = rd["concept_key"]
+        if ckey in included_keys:
+            continue
+        preview_now = parse_iso_utc(rd["effective_due_at"]) if rd.get("effective_due_at") else now
+        card = hydrate(
+            conn,
+            ckey,
+            skill,
+            "learning",
+            rd,
+            rd,
+            desired_retention=desired_retention,
+            maximum_interval=maximum_interval,
+            now_utc=preview_now,
+        )
+        if card:
+            learning_cards.append(card)
+            included_keys.add(ckey)
+
     # Summary stats for UI header
     total_due = conn.execute(
         f"""
@@ -746,6 +788,7 @@ def build_study_session(
         "counts": {
             "due_total": total_due,
             "refresh_due": total_refresh,
+            "learning_waiting": len(learning_cards),
             "reviews_today": reviews_today,
             "completed_today": completed_today,
             "new_today": new_today,
@@ -753,4 +796,5 @@ def build_study_session(
             "returned": len(cards),
         },
         "cards": cards,
+        "learning_cards": learning_cards,
     }

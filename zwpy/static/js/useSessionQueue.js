@@ -95,16 +95,51 @@ export function useSessionQueue({
       const data = await api.getSession({ skill, trackId: tid, stage: stg });
       if (seq !== sessionSeqRef.current) return;
       const fetched = data.cards || [];
-      const initialDue = fetched.filter((c) => c.queue_bucket !== "new");
-      const initialNew = fetched.filter((c) => c.queue_bucket === "new");
-      const next = popNextCard(initialDue, initialNew, [], Date.now());
+      const fetchedLearning = data.learning_cards || [];
+      const now = Date.now();
+      const initialDue = [];
+      const initialNew = [];
+      /** @type {Array<{ card: any, dueAtMs: number }>} */
+      const initialLearning = [];
+      const seenLearningKeys = new Set();
+
+      for (const c of fetched) {
+        if (c.queue_bucket === "new") {
+          initialNew.push(c);
+          continue;
+        }
+        const isActiveLearning =
+          !c.state?.prior_familiarity &&
+          (c.state?.fsrs_state === "learning" || c.state?.fsrs_state === "relearning");
+        if (isActiveLearning) {
+          const parsedDue = c.state?.effective_due_at ? Date.parse(c.state.effective_due_at) : NaN;
+          const dueAtMs = Number.isNaN(parsedDue) ? now : Math.min(parsedDue, now);
+          initialLearning.push({ card: c, dueAtMs });
+          seenLearningKeys.add(c.concept_key);
+        } else {
+          initialDue.push(c);
+        }
+      }
+
+      for (const c of fetchedLearning) {
+        if (seenLearningKeys.has(c.concept_key)) continue;
+        const parsedDue = c.state?.effective_due_at ? Date.parse(c.state.effective_due_at) : NaN;
+        const dueAtMs = Number.isNaN(parsedDue) ? now : parsedDue;
+        initialLearning.push({ card: c, dueAtMs });
+        seenLearningKeys.add(c.concept_key);
+      }
+
+      initialLearning.sort((a, b) => a.dueAtMs - b.dueAtMs);
+
+      const next = popNextCard(initialDue, initialNew, initialLearning, now);
       setActiveEntry(next.entry);
       setDueQueue(next.dueQ);
       setNewQueue(next.newQ);
-      setLearningQueue([]);
+      setLearningQueue(next.learnQ);
+      setNowMs(now);
       setCompletedToday(data.counts?.completed_today ?? 0);
       setShowFamiliarButton(data.settings?.show_familiar_button !== false);
-      setCardStartedAt(Date.now());
+      setCardStartedAt(now);
       setUndoStack([]);
       setBackfilling(false);
       retractedIdsRef.current.clear();

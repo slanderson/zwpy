@@ -456,6 +456,8 @@ def get_session(
     )
     for card in session["cards"]:
         _attach_audio_url(card, voice, speed)
+    for card in session.get("learning_cards", []):
+        _attach_audio_url(card, voice, speed)
     return session
 
 
